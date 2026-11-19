@@ -50,7 +50,6 @@ model User {
   emailVerified Boolean @default(false)
   image         String?
 
-  password String?
   role     UserRole @default(ADMIN)
   isActive Boolean  @default(true)
 
