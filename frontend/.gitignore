@@ -1,0 +1,49 @@
+/app/generated/prisma
+
+# Dependencies
+node_modules/
+
+# Build outputs
+.next/
+out/
+dist/
+build/
+
+# Deployment
+.vercel/
+.netlify/
+
+# Environment variables and secrets
+.env
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE / Editor
+.vscode/
+.idea/
+
+# Agents
+
+.agents
+.claude
+.windsurf
+
+# Cache
+.cache/
+.turbo/
+
+# Testing
+coverage/
+
+# Temporary files
+*.tmp
+*.bak
