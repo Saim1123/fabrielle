@@ -122,7 +122,8 @@ test("rejects negative inventory and reserved stock above on-hand stock", () => 
     }).success,
     false,
   );
-  assert.equal(updateProductVariantSchema.safeParse({ stockOnHand: 3 }).success, false);
+  assert.equal(updateProductVariantSchema.safeParse({ stockOnHand: 3 }).success, true);
+  assert.equal(updateProductVariantSchema.safeParse({ stockReserved: 1 }).success, true);
   assert.equal(
     updateProductVariantSchema.safeParse({ stockOnHand: 3, stockReserved: 2 }).success,
     true,

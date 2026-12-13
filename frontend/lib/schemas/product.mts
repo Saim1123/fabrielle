@@ -125,16 +125,6 @@ export const updateProductVariantSchema = z
       });
     }
 
-    const hasStockOnHand = variant.stockOnHand !== undefined;
-    const hasStockReserved = variant.stockReserved !== undefined;
-    if (hasStockOnHand !== hasStockReserved) {
-      ctx.addIssue({
-        code: "custom",
-        path: [hasStockOnHand ? "stockReserved" : "stockOnHand"],
-        message: "Provide both stock counts when updating inventory.",
-      });
-    }
-
     if (
       variant.stockOnHand !== undefined &&
       variant.stockReserved !== undefined &&
