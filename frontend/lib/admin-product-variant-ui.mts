@@ -6,6 +6,7 @@ import {
   type ProductSizeTypeInput,
   type UpdateProductVariantInput,
 } from "./schemas/product.mts";
+import { sortProductImages, type ProductImageSummary } from "./admin-product-image-ui.mts";
 
 export type ProductVariantFormValues = {
   sizeType: ProductSizeTypeInput;
@@ -52,6 +53,7 @@ export type ProductVariantPageData = {
   price: number | string;
   status: "DRAFT" | "ACTIVE" | "ARCHIVED";
   variants: ProductVariantSummary[];
+  images: ProductImageSummary[];
 };
 
 export type ProductVariantPageResult =
@@ -144,6 +146,19 @@ function isVariant(value: unknown): value is ProductVariantSummary {
   );
 }
 
+function isProductImage(value: unknown): value is ProductImageSummary {
+  return (
+    isRecord(value) &&
+    typeof value.id === "string" &&
+    typeof value.url === "string" &&
+    (typeof value.altText === "string" || value.altText === null) &&
+    typeof value.sortOrder === "number" &&
+    Number.isInteger(value.sortOrder) &&
+    value.sortOrder >= 0 &&
+    typeof value.isPrimary === "boolean"
+  );
+}
+
 function isProductStatus(value: unknown): value is ProductVariantPageData["status"] {
   return value === "DRAFT" || value === "ACTIVE" || value === "ARCHIVED";
 }
@@ -159,7 +174,9 @@ function parseProductVariantPage(value: unknown): ProductVariantPageData | null 
     !isMoney(product.price) ||
     !isProductStatus(product.status) ||
     !Array.isArray(product.variants) ||
-    !product.variants.every(isVariant)
+    !product.variants.every(isVariant) ||
+    !Array.isArray(product.images) ||
+    !product.images.every(isProductImage)
   ) {
     return null;
   }
@@ -171,6 +188,7 @@ function parseProductVariantPage(value: unknown): ProductVariantPageData | null 
     price: product.price,
     status: product.status,
     variants: product.variants,
+    images: sortProductImages(product.images),
   };
 }
 

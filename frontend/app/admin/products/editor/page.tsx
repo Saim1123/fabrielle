@@ -3,7 +3,7 @@ import { Suspense } from "react";
 
 import ProductVariantManager from "./product-variant-manager";
 
-export const metadata: Metadata = { title: "Product variants" };
+export const metadata: Metadata = { title: "Product variants and imagery" };
 
 async function ProductEditorContent({
   searchParams,

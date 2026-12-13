@@ -55,6 +55,7 @@ const productDetailResponse = {
     price: "15000.00",
     status: "ACTIVE",
     variants: [listedVariant],
+    images: [],
   },
 };
 

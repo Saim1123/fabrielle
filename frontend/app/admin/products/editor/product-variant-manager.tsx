@@ -16,6 +16,7 @@ import {
   type ProductVariantSummary,
   type ProductSizeType,
 } from "@/lib/admin-product-variant-ui.mts";
+import ProductImageManager from "./product-image-manager";
 
 type VariantFieldName = keyof ProductVariantFormValues;
 type PendingOperation = { kind: "create" } | { kind: "update" | "delete"; variantId: string } | null;
@@ -368,11 +369,11 @@ export default function ProductVariantManager({ productId }: { productId: string
     <section className="admin-variant-manager" aria-labelledby="admin-variant-title">
       <div className="admin-variant-manager__topline">
         <Link href="/admin/products" className="admin-variant-manager__back">← Products</Link>
-        <span className="admin-page-kicker">Catalog · Product variants</span>
+        <span className="admin-page-kicker">Catalog · Product editor</span>
       </div>
       <header className="admin-variant-manager__heading">
-        <h1 className="admin-page-title" id="admin-variant-title">Product variants</h1>
-        <p className="admin-page-intro">Manage sizing, inventory, and variant availability.</p>
+        <h1 className="admin-page-title" id="admin-variant-title">Product variants &amp; imagery</h1>
+        <p className="admin-page-intro">Manage product imagery, sizing, and inventory availability.</p>
       </header>
 
       {pageState === "loading" ? (
@@ -387,6 +388,8 @@ export default function ProductVariantManager({ productId }: { productId: string
       ) : product ? (
         <>
           <ProductSummary product={product} />
+
+          <ProductImageManager key={product.id} productId={product.id} initialImages={product.images} />
 
           {notice ? (
             <div className={`admin-variant-manager__notice admin-variant-manager__notice--${notice.kind}`} role={notice.kind === "error" ? "alert" : "status"}>

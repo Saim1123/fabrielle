@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test:admin-product-images": "node --test tests/admin-product-images.test.mts",
+    "test:admin-product-image-ui": "node --test tests/admin-product-image-ui.test.mts",
     "test:admin-categories": "node --test tests/admin-categories.test.mts",
     "test:admin-collections": "node --test tests/admin-collections.test.mts",
     "test:admin-page-access": "node --test tests/admin-page-access.test.mts",
