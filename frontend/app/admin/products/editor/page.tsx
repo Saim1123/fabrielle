@@ -1,15 +1,25 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Suspense } from "react";
 
-export const metadata: Metadata = { title: "Product editor" };
+import ProductVariantManager from "./product-variant-manager";
 
-export default function ProductEditorPlaceholderPage() {
+export const metadata: Metadata = { title: "Product variants" };
+
+async function ProductEditorContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ productId?: string | string[] }>;
+}) {
+  const { productId } = await searchParams;
+  return <ProductVariantManager productId={typeof productId === "string" ? productId : null} />;
+}
+
+export default function ProductEditorPage({
+  searchParams,
+}: PageProps<"/admin/products/editor">) {
   return (
-    <section className="admin-section-panel">
-      <span className="admin-section-panel__status">Next catalog step</span>
-      <h2>The product editor is coming next.</h2>
-      <p>Product updates will be available here in a future step.</p>
-      <Link className="admin-section-panel__back" href="/admin/products">Return to products</Link>
-    </section>
+    <Suspense fallback={<div className="admin-auth-loading" role="status">Loading product…</div>}>
+      <ProductEditorContent searchParams={searchParams} />
+    </Suspense>
   );
 }
