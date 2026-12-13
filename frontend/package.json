@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test:authorization": "node --test tests/authorization-policy.test.mts",
+    "test:product-schemas": "node --test tests/product-schemas.test.mts",
     "db:generate": "prisma generate",
     "postinstall": "prisma generate"
   },
@@ -20,7 +21,8 @@
     "next": "16.4.6",
     "pg": "^8.23.1",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
