@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test:admin-product-images": "node --test tests/admin-product-images.test.mts",
     "test:admin-categories": "node --test tests/admin-categories.test.mts",
+    "test:admin-collections": "node --test tests/admin-collections.test.mts",
     "test:admin-product-variants": "node --test tests/admin-product-variants.test.mts",
     "test:admin-product-restore": "node --test tests/admin-product-restore.test.mts",
     "test:admin-product-archive": "node --test tests/admin-product-archive.test.mts",
