@@ -12,6 +12,7 @@ datasource db {
 enum UserRole {
   ADMIN
   SUPER_ADMIN
+  CUSTOMER
 }
 
 enum SizeType {
@@ -50,7 +51,7 @@ model User {
   emailVerified Boolean @default(false)
   image         String?
 
-  role     UserRole @default(ADMIN)
+  role     UserRole @default(CUSTOMER)
   isActive Boolean  @default(true)
 
   sessions Session[]
