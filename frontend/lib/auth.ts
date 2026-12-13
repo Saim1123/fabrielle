@@ -24,7 +24,7 @@ export const auth = betterAuth({
       isActive: {
         type: "boolean",
         required: false,
-        defaultValue: false,
+        defaultValue: true,
         input: false,
       },
     },
