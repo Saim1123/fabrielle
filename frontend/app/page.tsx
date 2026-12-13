@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
+import { StorefrontAnnouncement, StorefrontFooter, StorefrontHeader } from "./storefront-chrome";
 import StorefrontImage from "./storefront-image";
 import { formatHomepagePrice, getHomepageCatalog } from "@/lib/homepage-catalog.mts";
 import { prisma } from "@/lib/prisma";
@@ -23,42 +24,8 @@ async function HomeContent() {
 
   return (
     <main className="storefront-shell">
-      <div className="storefront-announcement">
-        <p>A considered wardrobe for the moments that matter</p>
-      </div>
-
-      <header className="storefront-header">
-        <div className="storefront-header__inner">
-          <details className="storefront-mobile-menu">
-            <summary aria-label="Open navigation menu">
-              <span className="storefront-menu-mark" aria-hidden="true"><i /><i /></span>
-              <span>Menu</span>
-            </summary>
-            <nav className="storefront-mobile-menu__panel" aria-label="Mobile navigation">
-              <Link href="#new-arrivals">Shop</Link>
-              <Link href="#occasions">By Occasion</Link>
-              <Link href="#about">About</Link>
-              <Link href="/search">Search</Link>
-              <Link href="/account">Account</Link>
-              <Link href="/bag">Shopping bag</Link>
-            </nav>
-          </details>
-
-          <Link className="storefront-wordmark" href="/" aria-label="Fabrielle home">Fabrielle</Link>
-
-          <nav className="storefront-main-nav" aria-label="Main navigation">
-            <Link href="#new-arrivals">Shop</Link>
-            <Link href="#occasions">By Occasion</Link>
-            <Link href="#about">About</Link>
-          </nav>
-
-          <nav className="storefront-utilities" aria-label="Your account and bag">
-            <Link href="/search">Search</Link>
-            <Link href="/account">Account</Link>
-            <Link href="/bag">Bag</Link>
-          </nav>
-        </div>
-      </header>
+      <StorefrontAnnouncement />
+      <StorefrontHeader />
 
       <section className="storefront-hero" aria-labelledby="hero-title">
         <div className="storefront-hero__copy">
@@ -67,7 +34,7 @@ async function HomeContent() {
           <p className="storefront-hero__description">
             Considered womenswear for celebrations, gatherings and the everyday chapters in between.
           </p>
-          <Link className="storefront-button" href="#new-arrivals">
+          <Link className="storefront-button" href="/collections">
             Shop the collection <span aria-hidden="true">↗</span>
           </Link>
           <span className="storefront-hero__note">A point of view, made to be lived in.</span>
@@ -236,19 +203,7 @@ async function HomeContent() {
         </div>
       </section>
 
-      <footer className="storefront-footer">
-        <div className="storefront-footer__brand">
-          <Link className="storefront-wordmark" href="/">Fabrielle</Link>
-          <p>Pakistani ready-to-wear, for the moments that matter.</p>
-        </div>
-        <nav className="storefront-footer__nav" aria-label="Footer navigation">
-          <Link href="#new-arrivals">Shop</Link>
-          <Link href="#occasions">By Occasion</Link>
-          <Link href="#about">About</Link>
-          <Link href="/search">Search</Link>
-        </nav>
-        <p className="storefront-footer__copyright">© {new Date().getFullYear()} Fabrielle</p>
-      </footer>
+      <StorefrontFooter />
     </main>
   );
 }

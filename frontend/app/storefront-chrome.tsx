@@ -1,0 +1,64 @@
+import Link from "next/link";
+
+export function StorefrontAnnouncement() {
+  return (
+    <div className="storefront-announcement">
+      <p>A considered wardrobe for the moments that matter</p>
+    </div>
+  );
+}
+
+export function StorefrontHeader() {
+  return (
+    <header className="storefront-header">
+      <div className="storefront-header__inner">
+        <details className="storefront-mobile-menu">
+          <summary aria-label="Open navigation menu">
+            <span className="storefront-menu-mark" aria-hidden="true"><i /><i /></span>
+            <span>Menu</span>
+          </summary>
+          <nav className="storefront-mobile-menu__panel" aria-label="Mobile navigation">
+            <Link href="/collections">Shop</Link>
+            <Link href="/categories">By Occasion</Link>
+            <Link href="/#about">About</Link>
+            <Link href="/search">Search</Link>
+            <Link href="/account">Account</Link>
+            <Link href="/bag">Shopping bag</Link>
+          </nav>
+        </details>
+
+        <Link className="storefront-wordmark" href="/" aria-label="Fabrielle home">Fabrielle</Link>
+
+        <nav className="storefront-main-nav" aria-label="Main navigation">
+          <Link href="/collections">Shop</Link>
+          <Link href="/categories">By Occasion</Link>
+          <Link href="/#about">About</Link>
+        </nav>
+
+        <nav className="storefront-utilities" aria-label="Your account and bag">
+          <Link href="/search">Search</Link>
+          <Link href="/account">Account</Link>
+          <Link href="/bag">Bag</Link>
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+export function StorefrontFooter() {
+  return (
+    <footer className="storefront-footer">
+      <div className="storefront-footer__brand">
+        <Link className="storefront-wordmark" href="/">Fabrielle</Link>
+        <p>Pakistani ready-to-wear, for the moments that matter.</p>
+      </div>
+      <nav className="storefront-footer__nav" aria-label="Footer navigation">
+        <Link href="/collections">Shop</Link>
+        <Link href="/categories">By Occasion</Link>
+        <Link href="/#about">About</Link>
+        <Link href="/search">Search</Link>
+      </nav>
+      <p className="storefront-footer__copyright">© {new Date().getFullYear()} Fabrielle</p>
+    </footer>
+  );
+}
