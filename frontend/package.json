@@ -12,6 +12,7 @@
     "test:admin-categories": "node --test tests/admin-categories.test.mts",
     "test:admin-category-ui": "node --test tests/admin-category-ui.test.mts",
     "test:admin-collections": "node --test tests/admin-collections.test.mts",
+    "test:admin-collection-ui": "node --test tests/admin-collection-ui.test.mts",
     "test:admin-page-access": "node --test tests/admin-page-access.test.mts",
     "test:admin-product-variants": "node --test tests/admin-product-variants.test.mts",
     "test:admin-product-restore": "node --test tests/admin-product-restore.test.mts",
