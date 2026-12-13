@@ -16,7 +16,9 @@ import {
   type ProductVariantSummary,
   type ProductSizeType,
 } from "@/lib/admin-product-variant-ui.mts";
+import type { ProductEditRecord } from "@/lib/admin-product-edit-form.mts";
 import ProductImageManager from "./product-image-manager";
+import ProductInformationForm from "./product-information-form";
 
 type VariantFieldName = keyof ProductVariantFormValues;
 type PendingOperation = { kind: "create" } | { kind: "update" | "delete"; variantId: string } | null;
@@ -365,6 +367,19 @@ export default function ProductVariantManager({ productId }: { productId: string
     setRefreshVersion((version) => version + 1);
   }
 
+  function updateProductInformation(updatedProduct: ProductEditRecord) {
+    setSettled((current) => {
+      if (!current || current.key !== requestKey || current.result.kind !== "loaded") return current;
+      return {
+        ...current,
+        result: {
+          kind: "loaded",
+          product: { ...current.result.product, ...updatedProduct },
+        },
+      };
+    });
+  }
+
   return (
     <section className="admin-variant-manager" aria-labelledby="admin-variant-title">
       <div className="admin-variant-manager__topline">
@@ -372,8 +387,8 @@ export default function ProductVariantManager({ productId }: { productId: string
         <span className="admin-page-kicker">Catalog · Product editor</span>
       </div>
       <header className="admin-variant-manager__heading">
-        <h1 className="admin-page-title" id="admin-variant-title">Product variants &amp; imagery</h1>
-        <p className="admin-page-intro">Manage product imagery, sizing, and inventory availability.</p>
+        <h1 className="admin-page-title" id="admin-variant-title">Product editor</h1>
+        <p className="admin-page-intro">Manage product information, sizing, and imagery.</p>
       </header>
 
       {pageState === "loading" ? (
@@ -388,6 +403,12 @@ export default function ProductVariantManager({ productId }: { productId: string
       ) : product ? (
         <>
           <ProductSummary product={product} />
+
+          <ProductInformationForm
+            key={product.id}
+            product={product}
+            onSaved={updateProductInformation}
+          />
 
           <ProductImageManager key={product.id} productId={product.id} initialImages={product.images} />
 

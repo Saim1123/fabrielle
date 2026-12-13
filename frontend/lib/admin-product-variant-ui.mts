@@ -7,6 +7,7 @@ import {
   type UpdateProductVariantInput,
 } from "./schemas/product.mts";
 import { sortProductImages, type ProductImageSummary } from "./admin-product-image-ui.mts";
+import { isProductEditRecord, type ProductEditRecord } from "./admin-product-edit-form.mts";
 
 export type ProductVariantFormValues = {
   sizeType: ProductSizeTypeInput;
@@ -46,12 +47,7 @@ export function getProductVariantAvailability(
   return getProductVariantAvailableStock(variant) > 0 ? "Available" : "Out of stock";
 }
 
-export type ProductVariantPageData = {
-  id: string;
-  name: string;
-  slug: string;
-  price: number | string;
-  status: "DRAFT" | "ACTIVE" | "ARCHIVED";
+export type ProductVariantPageData = ProductEditRecord & {
   variants: ProductVariantSummary[];
   images: ProductImageSummary[];
 };
@@ -159,36 +155,25 @@ function isProductImage(value: unknown): value is ProductImageSummary {
   );
 }
 
-function isProductStatus(value: unknown): value is ProductVariantPageData["status"] {
-  return value === "DRAFT" || value === "ACTIVE" || value === "ARCHIVED";
-}
-
 function parseProductVariantPage(value: unknown): ProductVariantPageData | null {
   if (!isRecord(value) || !isRecord(value.product)) return null;
-  const product = value.product;
+  const rawProduct = value.product;
+  const productRelations = value.product;
 
   if (
-    typeof product.id !== "string" ||
-    typeof product.name !== "string" ||
-    typeof product.slug !== "string" ||
-    !isMoney(product.price) ||
-    !isProductStatus(product.status) ||
-    !Array.isArray(product.variants) ||
-    !product.variants.every(isVariant) ||
-    !Array.isArray(product.images) ||
-    !product.images.every(isProductImage)
+    !isProductEditRecord(rawProduct) ||
+    !Array.isArray(productRelations.variants) ||
+    !productRelations.variants.every(isVariant) ||
+    !Array.isArray(productRelations.images) ||
+    !productRelations.images.every(isProductImage)
   ) {
     return null;
   }
 
   return {
-    id: product.id,
-    name: product.name,
-    slug: product.slug,
-    price: product.price,
-    status: product.status,
-    variants: product.variants,
-    images: sortProductImages(product.images),
+    ...rawProduct,
+    variants: productRelations.variants,
+    images: sortProductImages(productRelations.images),
   };
 }
 

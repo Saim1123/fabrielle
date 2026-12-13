@@ -52,8 +52,17 @@ const productDetailResponse = {
     id: "product-1",
     name: "Summer Lawn Suit",
     slug: "summer-lawn-suit",
+    description: "A considered summer set.",
+    shortDescription: "Embroidered lawn.",
     price: "15000.00",
+    compareAtPrice: "18000.00",
     status: "ACTIVE",
+    isFeatured: true,
+    seoTitle: "Summer Lawn Suit",
+    seoDescription: "A summer collection by Fabrielle.",
+    categoryId: "category-1",
+    category: { id: "category-1", name: "Summer Lawn", slug: "summer-lawn" },
+    collections: [{ id: "collection-1", name: "Summer Edit", slug: "summer-edit" }],
     variants: [listedVariant],
     images: [],
   },
@@ -119,6 +128,9 @@ test("loads product and ordered variant details from the existing product detail
   if (result.kind === "loaded") {
     assert.equal(result.product.name, "Summer Lawn Suit");
     assert.equal(result.product.variants[0]?.sku, "FAB-SUMMER-M");
+    assert.equal(result.product.categoryId, "category-1");
+    assert.deepEqual(result.product.collections.map((collection) => collection.id), ["collection-1"]);
+    assert.equal(result.product.description, "A considered summer set.");
   }
 });
 

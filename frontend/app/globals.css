@@ -1518,6 +1518,30 @@ body {
   padding: 18px 2px 0;
 }
 
+.admin-product-edit-information > .admin-product-form__section-heading {
+  margin-bottom: 22px;
+}
+
+.admin-product-edit-subsection {
+  border-top: 1px solid var(--fabrielle-border);
+  padding-top: 21px;
+}
+
+.admin-product-edit-subsection .admin-product-form__section-heading {
+  margin-bottom: 18px;
+}
+
+.admin-product-edit__success {
+  margin: 0 0 16px;
+  border: 1px solid #cbd6c6;
+  border-left: 3px solid #687b60;
+  background: #f7faf5;
+  padding: 12px 14px;
+  color: #42543d;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
 .admin-product-form__actions > p {
   margin: 0;
   color: var(--fabrielle-ink-muted);
