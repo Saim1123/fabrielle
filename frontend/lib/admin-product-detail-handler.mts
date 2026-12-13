@@ -13,7 +13,7 @@ type ProductDetailRouteContext = {
   params: Promise<{ id: string }>;
 };
 
-const productDetailSelect = {
+export const productDetailSelect = {
   id: true,
   name: true,
   slug: true,

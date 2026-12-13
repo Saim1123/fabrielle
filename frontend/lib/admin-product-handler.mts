@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from "../app/generated/prisma/client";
 import { createProductSchema } from "./schemas/product.mts";
 
-const productResponseSelect = {
+export const productResponseSelect = {
   id: true,
   name: true,
   slug: true,
@@ -53,7 +53,7 @@ function errorResponse(message: string, status: number): Response {
   return Response.json({ error: message }, { status });
 }
 
-function isUniqueConstraintViolation(error: unknown): boolean {
+export function isUniqueConstraintViolation(error: unknown): boolean {
   return (
     typeof error === "object" &&
     error !== null &&
@@ -62,7 +62,7 @@ function isUniqueConstraintViolation(error: unknown): boolean {
   );
 }
 
-function uniqueConflictMessage(error: unknown): string {
+export function uniqueConflictMessage(error: unknown): string {
   if (
     typeof error === "object" &&
     error !== null &&

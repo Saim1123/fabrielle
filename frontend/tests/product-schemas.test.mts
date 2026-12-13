@@ -68,8 +68,8 @@ test("compare-at price must exceed selling price", () => {
     updateProductSchema.safeParse({ price: 100, compareAtPrice: 100 }).success,
     false,
   );
-  assert.equal(updateProductSchema.safeParse({ price: 100 }).success, false);
-  assert.equal(updateProductSchema.safeParse({ compareAtPrice: 150 }).success, false);
+  assert.equal(updateProductSchema.safeParse({ price: 100 }).success, true);
+  assert.equal(updateProductSchema.safeParse({ compareAtPrice: 150 }).success, true);
   assert.equal(updateProductSchema.safeParse({ compareAtPrice: null }).success, true);
   assert.equal(
     updateProductSchema.safeParse({ price: 100, compareAtPrice: 120 }).success,

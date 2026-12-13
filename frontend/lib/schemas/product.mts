@@ -218,26 +218,6 @@ export const updateProductSchema = z
       });
     }
 
-    const hasPrice = product.price !== undefined;
-    const hasCompareAtPrice = product.compareAtPrice !== undefined;
-    if (hasPrice && !hasCompareAtPrice) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["compareAtPrice"],
-        message: "Provide compare-at price (or null) when updating selling price.",
-      });
-    } else if (
-      !hasPrice &&
-      hasCompareAtPrice &&
-      product.compareAtPrice !== null
-    ) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["price"],
-        message: "Provide selling price when updating compare-at price.",
-      });
-    }
-
     if (
       product.price !== undefined &&
       product.compareAtPrice !== undefined &&

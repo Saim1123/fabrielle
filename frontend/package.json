@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test:admin-product-patch": "node --test tests/admin-product-patch.test.mts",
     "test:admin-products": "node --test tests/admin-products.test.mts",
     "test:admin-product-detail": "node --test tests/admin-product-detail.test.mts",
     "test:admin-product-list": "node --test tests/admin-product-list.test.mts",
