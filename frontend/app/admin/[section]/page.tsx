@@ -3,10 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 const sections = {
-  categories: {
-    title: "Categories",
-    description: "Category tools will be introduced here in a future step.",
-  },
   collections: {
     title: "Collections",
     description: "Collection tools will be introduced here in a future step.",
