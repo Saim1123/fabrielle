@@ -25,6 +25,7 @@
     "test:admin-product-form": "node --test tests/admin-product-form.test.mts",
     "test:admin-product-edit-form": "node --test tests/admin-product-edit-form.test.mts",
     "test:admin-product-variant-ui": "node --test tests/admin-product-variant-ui.test.mts",
+    "test:shopping-bag": "node --test tests/shopping-bag.test.mts tests/shopping-bag-validation.test.mts",
     "test:homepage-catalog": "node --test tests/homepage-catalog.test.mts",
     "test:public-browse": "node --test tests/public-browse.test.mts",
     "test:authorization": "node --test tests/authorization-policy.test.mts",
