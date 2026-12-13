@@ -20,6 +20,12 @@ enum SizeType {
   CUSTOM
 }
 
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
 enum OrderStatus {
   PENDING
   CONFIRMED
@@ -125,32 +131,55 @@ model Category {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@index([isActive])
   @@map("categories")
 }
 
-model Product {
+model Collection {
   id          String  @id @default(cuid())
   name        String
   slug        String  @unique
   description String? @db.Text
+  imageUrl    String?
+  isActive    Boolean @default(true)
 
-  price Decimal @db.Decimal(10, 2)
+  products Product[]
 
-  isActive   Boolean @default(false)
-  isFeatured Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive])
+  @@map("collections")
+}
+
+model Product {
+  id               String        @id @default(cuid())
+  name             String
+  slug             String        @unique
+  description      String?       @db.Text
+  shortDescription String?       @db.VarChar(500)
+
+  price          Decimal       @db.Decimal(10, 2)
+  compareAtPrice Decimal?      @db.Decimal(10, 2)
+  status         ProductStatus @default(DRAFT)
+  isFeatured     Boolean       @default(false)
+
+  seoTitle       String? @db.VarChar(70)
+  seoDescription String? @db.VarChar(160)
 
   categoryId String?
   category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
 
-  images     ProductImage[]
-  variants   ProductVariant[]
-  orderItems OrderItem[]
+  images      ProductImage[]
+  variants    ProductVariant[]
+  collections Collection[]
+  orderItems  OrderItem[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([categoryId])
-  @@index([isActive])
+  @@index([status, isFeatured])
   @@map("products")
 }
 
@@ -166,19 +195,23 @@ model ProductImage {
 
   createdAt DateTime @default(now())
 
-  @@index([productId])
+  @@index([productId, sortOrder])
   @@map("product_images")
 }
 
 model ProductVariant {
   id String @id @default(cuid())
 
-  sku       String   @unique
-  sizeType  SizeType
-  sizeLabel String
+  sku          String   @unique
+  sizeType     SizeType
+  sizeLabel    String
+  priceOverride Decimal? @db.Decimal(10, 2)
 
   stockOnHand   Int @default(0)
   stockReserved Int @default(0)
+
+  /// Manual sellability toggle; inventory availability is derived from stockOnHand - stockReserved.
+  isAvailable Boolean @default(true)
 
   productId String
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
@@ -189,7 +222,7 @@ model ProductVariant {
   updatedAt DateTime @updatedAt
 
   @@unique([productId, sizeType, sizeLabel])
-  @@index([productId])
+  @@index([productId, isAvailable])
   @@map("product_variants")
 }
 
