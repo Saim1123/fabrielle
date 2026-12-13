@@ -9,6 +9,39 @@ const DECIMAL_10_2_MAX = 99_999_999.99;
 
 export const productStatusSchema = z.enum(PRODUCT_STATUSES);
 export const productSizeTypeSchema = z.enum(PRODUCT_SIZE_TYPES);
+export const productIdSchema = z.string().trim().min(1);
+
+const positiveIntegerQuerySchema = (defaultValue: number, maximum: number) =>
+  z.preprocess(
+    (value) => value === undefined ? String(defaultValue) : value,
+    z
+      .string()
+      .regex(/^[1-9]\d*$/)
+      .transform(Number)
+      .pipe(z.number().int().min(1).max(maximum)),
+  );
+
+export const productListQuerySchema = z
+  .strictObject({
+    page: positiveIntegerQuerySchema(1, Number.MAX_SAFE_INTEGER),
+    limit: positiveIntegerQuerySchema(20, 100),
+    search: z.string().trim().max(200).optional(),
+    status: productStatusSchema.optional(),
+    categoryId: productIdSchema.optional(),
+    collectionId: productIdSchema.optional(),
+    featured: z.enum(["true", "false"]).transform((value) => value === "true").optional(),
+    sortBy: z.enum(["createdAt", "updatedAt", "name", "price"]).default("createdAt"),
+    sortOrder: z.enum(["asc", "desc"]).default("desc"),
+  })
+  .superRefine(({ page, limit }, ctx) => {
+    if (!Number.isSafeInteger((page - 1) * limit)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["page"],
+        message: "The requested page is too large.",
+      });
+    }
+  });
 
 export const productNameSchema = z.string().trim().min(1).max(200);
 
@@ -29,8 +62,6 @@ export const productPriceSchema = z
   .refine((value) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-8, {
     message: "Use no more than two decimal places.",
   });
-
-export const productIdSchema = z.string().trim().min(1);
 
 export const collectionIdsSchema = z.array(productIdSchema).superRefine((ids, ctx) => {
   if (new Set(ids).size !== ids.length) {
@@ -223,6 +254,7 @@ export const updateProductSchema = z
 
 export type ProductStatusInput = z.infer<typeof productStatusSchema>;
 export type ProductSizeTypeInput = z.infer<typeof productSizeTypeSchema>;
+export type ProductListQuery = z.infer<typeof productListQuerySchema>;
 export type CreateProductInput = z.infer<typeof createProductSchema>;
 export type UpdateProductInput = z.infer<typeof updateProductSchema>;
 export type CreateProductVariantInput = z.infer<typeof createProductVariantSchema>;
