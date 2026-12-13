@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test:authorization": "node --test tests/authorization-policy.test.mts",
     "db:generate": "prisma generate",
     "postinstall": "prisma generate"
   },
