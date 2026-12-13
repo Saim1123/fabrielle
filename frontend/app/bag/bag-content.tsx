@@ -93,6 +93,7 @@ export default function BagContent() {
           <span className="storefront-bag-summary__note">
             Prices are display snapshots in USD. They must be revalidated before any future checkout.
           </span>
+          <Link className="storefront-bag-summary__checkout" href="/checkout">Continue to checkout <span aria-hidden="true">↗</span></Link>
           <Link className="storefront-bag-summary__continue" href="/collections">Continue shopping</Link>
         </aside>
       </div>
