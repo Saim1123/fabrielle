@@ -162,6 +162,23 @@ test("validates image URLs and nonnegative display order", () => {
   );
 });
 
+test("product creation accepts at most one primary image", () => {
+  const images = [
+    { url: "https://cdn.fabrielle.com/one.webp", isPrimary: true },
+    { url: "https://cdn.fabrielle.com/two.webp", isPrimary: true },
+  ];
+
+  assert.equal(
+    createProductSchema.safeParse({
+      name: "Embroidered Lawn Suit",
+      slug: "embroidered-lawn-suit",
+      price: 125.5,
+      images,
+    }).success,
+    false,
+  );
+});
+
 test("product updates are partial but cannot be empty or contain invalid values", () => {
   assert.equal(updateProductSchema.safeParse({ name: "Updated name" }).success, true);
   assert.equal(updateProductSchema.safeParse({}).success, false);

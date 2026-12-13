@@ -138,16 +138,54 @@ export const updateProductVariantSchema = z
     }
   });
 
+const productImageUrlSchema = z
+  .string()
+  .url()
+  .refine((url) => /^https?:\/\//i.test(url), {
+    message: "Image URL must use HTTP or HTTPS.",
+  });
+const productImageAltTextSchema = z.string().trim().max(500).nullable();
+const productImageSortOrderSchema = z
+  .number()
+  .int()
+  .min(0)
+  .max(PRISMA_INT_MAX);
+
 export const productImageSchema = z.strictObject({
-  url: z
-    .string()
-    .url()
-    .refine((url) => /^https?:\/\//i.test(url), {
-      message: "Image URL must use HTTP or HTTPS.",
-    }),
-  altText: z.string().trim().max(500).nullable().optional(),
-  sortOrder: z.number().int().min(0).max(PRISMA_INT_MAX).default(0),
+  url: productImageUrlSchema,
+  altText: productImageAltTextSchema.optional(),
+  sortOrder: productImageSortOrderSchema.default(0),
   isPrimary: z.boolean().default(false),
+});
+
+export const updateProductImageSchema = z
+  .strictObject({
+    url: productImageUrlSchema.optional(),
+    altText: productImageAltTextSchema.optional(),
+    sortOrder: productImageSortOrderSchema.optional(),
+    isPrimary: z.boolean().optional(),
+  })
+  .superRefine((image, ctx) => {
+    if (Object.values(image).every((value) => value === undefined)) {
+      ctx.addIssue({
+        code: "custom",
+        message: "At least one image field must be provided.",
+      });
+    }
+  });
+
+const createProductImagesSchema = z.array(productImageSchema).superRefine((images, ctx) => {
+  const primaryIndexes = images.flatMap((image, index) =>
+    image.isPrimary ? [index] : [],
+  );
+
+  for (const index of primaryIndexes.slice(1)) {
+    ctx.addIssue({
+      code: "custom",
+      path: [index, "isPrimary"],
+      message: "A product can have at most one primary image.",
+    });
+  }
 });
 
 const createProductFields = {
@@ -169,7 +207,7 @@ export const createProductSchema = z
   .strictObject({
     ...createProductFields,
     variants: z.array(createProductVariantSchema).default([]),
-    images: z.array(productImageSchema).default([]),
+    images: createProductImagesSchema.default([]),
   })
   .superRefine((product, ctx) => {
     if (
@@ -230,3 +268,4 @@ export type UpdateProductInput = z.infer<typeof updateProductSchema>;
 export type CreateProductVariantInput = z.infer<typeof createProductVariantSchema>;
 export type UpdateProductVariantInput = z.infer<typeof updateProductVariantSchema>;
 export type ProductImageInput = z.infer<typeof productImageSchema>;
+export type UpdateProductImageInput = z.infer<typeof updateProductImageSchema>;
