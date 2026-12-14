@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { AccountIcon, SearchIcon } from "./storefront-icons";
 import ShoppingBagLink from "./shopping-bag-link";
 
 export function StorefrontAnnouncement() {
@@ -38,8 +39,12 @@ export function StorefrontHeader() {
         </nav>
 
         <nav className="storefront-utilities" aria-label="Your account and bag">
-          <Link href="/search">Search</Link>
-          <Link href="/account">Account</Link>
+          <Link aria-label="Search" className="storefront-utility-icon" href="/search" title="Search">
+            <SearchIcon />
+          </Link>
+          <Link aria-label="Account" className="storefront-utility-icon" href="/account" title="Account">
+            <AccountIcon />
+          </Link>
           <ShoppingBagLink />
         </nav>
       </div>

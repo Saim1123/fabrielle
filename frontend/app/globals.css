@@ -2966,6 +2966,8 @@ body {
 .storefront-utilities a:hover,
 .storefront-footer__nav a:hover { color: var(--storefront-accent) !important; }
 .storefront-utilities { justify-content: flex-end; }
+.storefront-utility-icon { display: inline-flex; min-width: 38px; min-height: 38px; align-items: center; justify-content: center; }
+.storefront-utility-icon svg { display: block; width: 19px; height: 19px; }
 .storefront-mobile-menu { display: none; }
 
 .storefront-hero {
