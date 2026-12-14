@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 
 import {
   validateCheckoutInformation,
@@ -15,9 +16,9 @@ function FieldError({ field, errors }: { field: InformationField; errors: Checko
 }
 
 export default function CheckoutInformationForm() {
+  const router = useRouter();
   const { information, ready } = useCheckoutInformation();
   const [errors, setErrors] = useState<CheckoutInformationErrors>({});
-  const [saved, setSaved] = useState(false);
 
   function updateField<Field extends InformationField>(field: Field, value: string) {
     updateCheckoutInformation({ [field]: value });
@@ -26,7 +27,6 @@ export default function CheckoutInformationForm() {
       delete next[field];
       return next;
     });
-    setSaved(false);
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -34,11 +34,11 @@ export default function CheckoutInformationForm() {
     const result = validateCheckoutInformation(information);
     if (!result.success) {
       setErrors(result.errors);
-      setSaved(false);
       return;
     }
     setErrors({});
-    setSaved(true);
+    updateCheckoutInformation(result.data);
+    router.push("/checkout/review");
   }
 
   if (!ready) {
@@ -195,14 +195,9 @@ export default function CheckoutInformationForm() {
       <div className="storefront-checkout-form__actions">
         <p>Saved automatically for this session.</p>
         <button className="storefront-button" type="submit">
-          Save information <span aria-hidden="true">↗</span>
+          Continue to Review <span aria-hidden="true">↗</span>
         </button>
       </div>
-      {saved ? (
-        <p className="storefront-checkout-success" role="status">
-          Your details are saved for this session and ready for the next checkout step.
-        </p>
-      ) : null}
     </form>
   );
 }

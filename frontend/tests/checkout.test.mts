@@ -4,7 +4,10 @@ import test from "node:test";
 import {
   buildCheckoutSummary,
   CHECKOUT_INFORMATION_STORAGE_VERSION,
+  CHECKOUT_PAYMENT_SETUP_AVAILABLE,
+  CHECKOUT_REVIEW_LINKS,
   EMPTY_CHECKOUT_INFORMATION,
+  getCheckoutReviewRedirect,
   restoreCheckoutInformation,
   serializeCheckoutInformation,
   shouldRedirectEmptyCheckout,
@@ -97,4 +100,41 @@ test("checkout summary calculates line totals, quantity, and subtotal from bag s
   assert.deepEqual(summary.lines.map((line) => line.lineSubtotalCents), [2_500_050, 3_030]);
   assert.equal(summary.subtotalCents, 2_503_080);
   assert.equal(summary.lines[1]?.sizeType, "CUSTOM");
+});
+
+test("review redirects only after hydration when information is invalid or bag is empty", () => {
+  assert.equal(getCheckoutReviewRedirect(false, true, 1, EMPTY_CHECKOUT_INFORMATION), null);
+  assert.equal(getCheckoutReviewRedirect(true, false, 1, EMPTY_CHECKOUT_INFORMATION), null);
+  assert.equal(getCheckoutReviewRedirect(true, true, 1, EMPTY_CHECKOUT_INFORMATION), "/checkout");
+  assert.equal(getCheckoutReviewRedirect(true, true, 1, { ...validInformation, email: "invalid" }), "/checkout");
+  assert.equal(getCheckoutReviewRedirect(true, true, 0, validInformation), "/bag");
+  assert.equal(getCheckoutReviewRedirect(true, true, 1, validInformation), null);
+});
+
+test("review reflects bag changes and recalculates its subtotal", () => {
+  const before = buildCheckoutSummary([firstBagItem]);
+  const updated = buildCheckoutSummary([
+    { ...firstBagItem, quantity: 4 },
+    {
+      ...firstBagItem,
+      productId: "product-2",
+      variantId: "variant-2",
+      productName: "Silk Set",
+      sizeType: "CUSTOM",
+      sizeLabel: "Made to measure",
+      unitPrice: "10.10",
+      quantity: 1,
+    },
+  ]);
+
+  assert.equal(before.lines.length, 1);
+  assert.equal(before.subtotalCents, 2_500_050);
+  assert.equal(updated.lines.length, 2);
+  assert.equal(updated.itemCount, 5);
+  assert.equal(updated.subtotalCents, 5_001_110);
+});
+
+test("review provides edit navigation and keeps payment unavailable", () => {
+  assert.deepEqual(CHECKOUT_REVIEW_LINKS, { editInformation: "/checkout", editBag: "/bag" });
+  assert.equal(CHECKOUT_PAYMENT_SETUP_AVAILABLE, false);
 });

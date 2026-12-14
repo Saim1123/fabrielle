@@ -8,6 +8,11 @@ import {
 
 export const CHECKOUT_INFORMATION_STORAGE_KEY = "fabrielle-checkout-information:v1";
 export const CHECKOUT_INFORMATION_STORAGE_VERSION = 1;
+export const CHECKOUT_REVIEW_LINKS = {
+  editInformation: "/checkout",
+  editBag: "/bag",
+} as const;
+export const CHECKOUT_PAYMENT_SETUP_AVAILABLE = false;
 
 const phoneSchema = z
   .string()
@@ -134,4 +139,17 @@ export function buildCheckoutSummary(items: ShoppingBagItem[]): CheckoutSummary 
 
 export function shouldRedirectEmptyCheckout(ready: boolean, itemCount: number): boolean {
   return ready && itemCount === 0;
+}
+
+export function getCheckoutReviewRedirect(
+  informationReady: boolean,
+  bagReady: boolean,
+  itemCount: number,
+  information: CheckoutInformationDraft,
+): "/bag" | "/checkout" | null {
+  if (!informationReady || !bagReady) return null;
+  if (itemCount === 0) return CHECKOUT_REVIEW_LINKS.editBag;
+  return validateCheckoutInformation(information).success
+    ? null
+    : CHECKOUT_REVIEW_LINKS.editInformation;
 }

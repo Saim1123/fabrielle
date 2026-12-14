@@ -3444,3 +3444,46 @@ body {
   .storefront-checkout-form__actions .storefront-button { width: 100%; justify-content: space-between; }
   .storefront-checkout-summary { padding: 15px; }
 }
+
+.storefront-checkout-review-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 290px); align-items: start; gap: clamp(28px, 5vw, 64px); }
+.storefront-checkout-review-sections { display: grid; gap: 29px; min-width: 0; }
+.storefront-checkout-review-section { border-top: 1px solid var(--storefront-border); padding-top: 19px; }
+.storefront-checkout-review-section__heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; margin-bottom: 18px; }
+.storefront-checkout-review-section__heading .storefront-eyebrow { margin-bottom: 6px; font-size: 8px; }
+.storefront-checkout-review-section__heading h2,
+.storefront-checkout-payment h2 { margin: 0; font-family: var(--fabrielle-serif); font-size: 29px; font-weight: 400; letter-spacing: -0.035em; }
+.storefront-checkout-review-section__heading > a { color: var(--storefront-accent) !important; font-size: 8px; text-underline-offset: 3px; white-space: nowrap; }
+.storefront-checkout-review-details { display: grid; gap: 13px; margin: 0; }
+.storefront-checkout-review-details > div { display: grid; grid-template-columns: minmax(115px, 0.34fr) minmax(0, 1fr); gap: 14px; font-size: 10px; line-height: 1.7; }
+.storefront-checkout-review-details dt { color: var(--storefront-muted); }
+.storefront-checkout-review-details dd { min-width: 0; margin: 0; color: var(--storefront-ink); overflow-wrap: anywhere; }
+.storefront-checkout-review-details address { font-style: normal; }
+.storefront-checkout-review-items { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.storefront-checkout-review-item { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: start; gap: 14px; border-bottom: 1px solid var(--storefront-border); padding-bottom: 14px; }
+.storefront-checkout-review-item__image { position: relative; aspect-ratio: 0.78; overflow: hidden; background: var(--storefront-secondary); }
+.storefront-checkout-review-item__image img { object-fit: cover; }
+.storefront-checkout-review-item__image > span { display: grid; width: 100%; height: 100%; place-items: center; color: #9a8878; font-family: var(--fabrielle-serif); font-size: 24px; }
+.storefront-checkout-review-item__copy { min-width: 0; }
+.storefront-checkout-review-item__copy h3 { margin: 1px 0 0; font-family: var(--fabrielle-serif); font-size: 19px; font-weight: 400; line-height: 1.2; overflow-wrap: anywhere; }
+.storefront-checkout-review-item__copy p { margin: 6px 0 0; color: var(--storefront-muted); font-size: 9px; line-height: 1.5; }
+.storefront-checkout-review-item > strong { padding-top: 4px; color: var(--storefront-ink); font-size: 9px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.storefront-checkout-review-subtotal { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding-top: 15px; color: var(--storefront-muted); font-size: 10px; }
+.storefront-checkout-review-subtotal strong { color: var(--storefront-ink); font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.storefront-checkout-review-note { margin: 12px 0 0; color: var(--storefront-muted); font-size: 8px; line-height: 1.6; }
+.storefront-checkout-payment { position: sticky; top: 20px; border-top: 1px solid var(--storefront-ink); background: var(--storefront-secondary); padding: 20px; }
+.storefront-checkout-payment .storefront-eyebrow { margin-bottom: 8px; }
+.storefront-checkout-payment__button { width: 100%; min-height: 47px; margin-top: 22px; border: 1px solid var(--storefront-border); background: #e6dfd7; padding: 0 12px; color: #827a72; cursor: not-allowed; font: inherit; font-size: 9px; }
+.storefront-checkout-payment > p:last-child { margin: 11px 0 0; color: var(--storefront-muted); font-size: 9px; line-height: 1.6; }
+
+@media (max-width: 760px) {
+  .storefront-checkout-review-layout { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .storefront-checkout-payment { position: static; }
+}
+
+@media (max-width: 460px) {
+  .storefront-checkout-review-section__heading h2 { font-size: 26px; }
+  .storefront-checkout-review-details > div { grid-template-columns: minmax(94px, 0.35fr) minmax(0, 1fr); gap: 9px; font-size: 9px; }
+  .storefront-checkout-review-item { grid-template-columns: 62px minmax(0, 1fr) auto; gap: 10px; }
+  .storefront-checkout-review-item__copy h3 { font-size: 17px; }
+  .storefront-checkout-review-item__copy p { font-size: 8px; }
+}
