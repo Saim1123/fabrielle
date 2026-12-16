@@ -4,18 +4,57 @@ import { prismaAdapter } from "@better-auth/prisma-adapter";
 
 import { prisma } from "./prisma";
 import { evaluateAuthorization } from "./authorization-policy.mts";
+import {
+  authorizeInitialGoogleUserCreation,
+  getInitialSetupEnvironment,
+  getGoogleOAuthCredentials,
+} from "./initial-setup.mts";
+
+const googleOAuthCredentials = getGoogleOAuthCredentials(getInitialSetupEnvironment());
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
 
-  emailAndPassword: {
-    enabled: true,
-    disableSignUp: true,
-  },
+  emailAndPassword: { enabled: false },
+
+  ...(googleOAuthCredentials
+    ? { socialProviders: { google: googleOAuthCredentials } }
+    : {}),
 
   databaseHooks: {
+    user: {
+      create: {
+        before: async (user, context) => {
+          let existingUserCount: number;
+          try {
+            existingUserCount = await prisma.user.count();
+          } catch {
+            throw APIError.from("INTERNAL_SERVER_ERROR", {
+              message: "Authentication could not be completed.",
+              code: "AUTHENTICATION_UNAVAILABLE",
+            });
+          }
+
+          const decision = authorizeInitialGoogleUserCreation({
+            user,
+            context,
+            existingUserCount,
+            environment: getInitialSetupEnvironment(),
+          });
+
+          if (!decision.ok) {
+            throw APIError.from("FORBIDDEN", {
+              message: "New account setup is unavailable.",
+              code: "INITIAL_SETUP_UNAVAILABLE",
+            });
+          }
+
+          return { data: decision.data };
+        },
+      },
+    },
     session: {
       create: {
         before: async (session) => {
