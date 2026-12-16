@@ -6,7 +6,7 @@ import { useEffect } from "react";
 
 import StorefrontImage from "@/app/storefront-image";
 import { useShoppingBag } from "@/app/shopping-bag-provider";
-import { formatHomepagePrice } from "@/lib/homepage-catalog.mts";
+import { formatUsd, formatUsdCents } from "@/lib/currency.mts";
 import {
   buildCheckoutSummary,
   CHECKOUT_PAYMENT_SETUP_AVAILABLE,
@@ -14,7 +14,6 @@ import {
   getCheckoutReviewRedirect,
   validateCheckoutInformation,
 } from "@/lib/checkout.mts";
-import { shoppingBagCentsToDecimal } from "@/lib/shopping-bag.mts";
 import { useCheckoutInformation } from "../checkout-information-store";
 
 export default function CheckoutReviewContent() {
@@ -113,15 +112,15 @@ export default function CheckoutReviewContent() {
                   <div className="storefront-checkout-review-item__copy">
                     <h3>{line.productName}</h3>
                     <p>{line.sizeType === "CUSTOM" ? "Custom sizing" : "Standard sizing"} · {line.sizeLabel}</p>
-                    <p>Quantity {line.quantity} · {formatHomepagePrice(line.unitPrice)} each</p>
+                    <p>Quantity {line.quantity} · {formatUsd(line.unitPrice)} each</p>
                   </div>
-                  <strong>{formatHomepagePrice(shoppingBagCentsToDecimal(line.lineSubtotalCents))}</strong>
+                  <strong>{formatUsdCents(line.lineSubtotalCents)}</strong>
                 </li>
               ))}
             </ul>
             <div className="storefront-checkout-review-subtotal">
               <span>Subtotal</span>
-              <strong>{formatHomepagePrice(shoppingBagCentsToDecimal(summary.subtotalCents))}</strong>
+              <strong>{formatUsdCents(summary.subtotalCents)}</strong>
             </div>
             <p className="storefront-checkout-review-note">
               Prices are display snapshots in USD. They must be revalidated before any future checkout.

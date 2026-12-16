@@ -293,19 +293,22 @@ export default function ProductInformationForm({
               <p>Set the base price and optional comparison price.</p>
             </div>
           </div>
+          <p className="admin-products__notice" role="note">
+            This product’s existing stored amounts have not been verified against the earlier PKR labels. Confirm their source currency before changing a price; unchanged values are preserved.
+          </p>
           <div className="admin-product-form__fields admin-product-form__fields--two">
             <label className="admin-product-form__field">
-              <span>Base price <b aria-hidden="true">*</b></span>
+              <span>Base price (USD) <b aria-hidden="true">*</b></span>
               <div className="admin-product-form__price-input">
-                <span aria-hidden="true">PKR</span>
+                <span aria-hidden="true">USD</span>
                 <input type="number" inputMode="decimal" min="0" step="0.01" {...fieldProps("price")} />
               </div>
               {fieldError(errors, "price")}
             </label>
             <label className="admin-product-form__field">
-              <span>Compare-at price</span>
+              <span>Compare-at price (USD)</span>
               <div className="admin-product-form__price-input">
-                <span aria-hidden="true">PKR</span>
+                <span aria-hidden="true">USD</span>
                 <input type="number" inputMode="decimal" min="0" step="0.01" {...fieldProps("compareAtPrice")} />
               </div>
               <span className="admin-product-form__hint">Must be higher than the base price.</span>

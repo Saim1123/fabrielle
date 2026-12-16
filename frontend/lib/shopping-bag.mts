@@ -103,12 +103,6 @@ export function calculateShoppingBagLineCents(item: ShoppingBagItem): number {
   return decimalStringToCents(item.unitPrice) * item.quantity;
 }
 
-export function shoppingBagCentsToDecimal(cents: number): string {
-  const whole = Math.floor(cents / 100);
-  const fraction = String(cents % 100).padStart(2, "0");
-  return `${whole}.${fraction}`;
-}
-
 export function serializeShoppingBag(items: ShoppingBagItem[]): string {
   return JSON.stringify({ version: SHOPPING_BAG_STORAGE_VERSION, items });
 }

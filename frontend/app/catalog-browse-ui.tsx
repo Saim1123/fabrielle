@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { formatHomepagePrice } from "@/lib/homepage-catalog.mts";
+import { formatUsd } from "@/lib/currency.mts";
 import {
   buildPublicBrowsePageHref,
   type PublicBrowseDetailResult,
@@ -222,7 +222,7 @@ export function CatalogDetailView({
                     />
                     <span className="storefront-product__details">
                       <span className="storefront-product__name">{product.name}</span>
-                      <span className="storefront-product__price">{formatHomepagePrice(product.price)}</span>
+                      <span className="storefront-product__price">{formatUsd(product.price)}</span>
                     </span>
                   </Link>
                 ))}

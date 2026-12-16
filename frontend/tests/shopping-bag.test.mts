@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { formatUsdCents } from "../lib/currency.mts";
 import {
   addShoppingBagItem,
   calculateShoppingBagLineCents,
@@ -11,7 +12,6 @@ import {
   restoreShoppingBag,
   serializeShoppingBag,
   setShoppingBagQuantity,
-  shoppingBagCentsToDecimal,
   validateBagQuantity,
   type NewShoppingBagItem,
   type ShoppingBagItem,
@@ -89,7 +89,7 @@ test("subtotal math uses integer cents for line and bag totals", () => {
   ];
   assert.equal(calculateShoppingBagLineCents(items[0]!), 2_500_050);
   assert.equal(calculateShoppingBagSubtotalCents(items), 2_503_080);
-  assert.equal(shoppingBagCentsToDecimal(calculateShoppingBagSubtotalCents(items)), "25030.80");
+  assert.equal(formatUsdCents(calculateShoppingBagSubtotalCents(items)), "$25,030.80");
 });
 
 test("bag persistence restores valid lines and safely rejects corrupt or unsupported data", () => {

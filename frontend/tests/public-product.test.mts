@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { formatUsd } from "../lib/currency.mts";
 import {
   buildPublicProductMetadata,
   getPublicProductDetail,
@@ -156,6 +157,8 @@ test("variant availability combines sellability with unreserved stock and preser
   assert.equal(getPublicProductPrice(result.product, null), "12500.00");
   assert.equal(getPublicProductPrice(result.product, "standard-small"), "13000.00");
   assert.equal(getPublicProductPrice(result.product, "standard-medium"), "12500.00");
+  assert.equal(formatUsd(getPublicProductPrice(result.product, null)), "$12,500.00");
+  assert.equal(formatUsd(getPublicProductPrice(result.product, "standard-small")), "$13,000.00");
 });
 
 test("images place the primary image first, then respect display order", async () => {

@@ -4,16 +4,11 @@ import Link from "next/link";
 
 import StorefrontImage from "@/app/storefront-image";
 import { useShoppingBag } from "@/app/shopping-bag-provider";
-import { formatHomepagePrice } from "@/lib/homepage-catalog.mts";
+import { formatUsd, formatUsdCents } from "@/lib/currency.mts";
 import {
   calculateShoppingBagLineCents,
   MAX_BAG_QUANTITY,
-  shoppingBagCentsToDecimal,
 } from "@/lib/shopping-bag.mts";
-
-function formatCents(cents: number): string {
-  return formatHomepagePrice(shoppingBagCentsToDecimal(cents));
-}
 
 export default function BagContent() {
   const { items, count, subtotalCents, ready, setQuantity, removeItem, clear } = useShoppingBag();
@@ -60,7 +55,7 @@ export default function BagContent() {
               <div className="storefront-bag-item__information">
                 <h2>{item.productName}</h2>
                 <p>{item.sizeType === "CUSTOM" ? "Custom sizing" : "Standard sizing"} · {item.sizeLabel}</p>
-                <span className="storefront-bag-item__unit-price">{formatHomepagePrice(item.unitPrice)} each</span>
+                <span className="storefront-bag-item__unit-price">{formatUsd(item.unitPrice)} each</span>
                 <div className="storefront-bag-item__controls">
                   <div className="storefront-bag-quantity" aria-label={`Quantity for ${item.productName}`}>
                     <button
@@ -82,14 +77,14 @@ export default function BagContent() {
                   </button>
                 </div>
               </div>
-              <span className="storefront-bag-item__subtotal">{formatCents(calculateShoppingBagLineCents(item))}</span>
+              <span className="storefront-bag-item__subtotal">{formatUsdCents(calculateShoppingBagLineCents(item))}</span>
             </li>
           ))}
         </ul>
 
         <aside className="storefront-bag-summary" aria-labelledby="bag-summary-title">
           <h2 id="bag-summary-title">Summary</h2>
-          <p><span>Subtotal</span><strong>{formatCents(subtotalCents)}</strong></p>
+          <p><span>Subtotal</span><strong>{formatUsdCents(subtotalCents)}</strong></p>
           <span className="storefront-bag-summary__note">
             Prices are display snapshots in USD. They must be revalidated before any future checkout.
           </span>

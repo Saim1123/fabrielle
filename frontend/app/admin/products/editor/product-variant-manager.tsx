@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 
+import { formatUnverifiedAmount } from "@/lib/currency.mts";
 import {
   createProductVariantApi,
   getProductVariantAvailability,
@@ -45,15 +46,9 @@ function variantToFormValues(variant: ProductVariantSummary): ProductVariantForm
   };
 }
 
-function formatPrice(value: number | string | null): string {
+function formatVariantPrice(value: number | string | null): string {
   if (value === null) return "Use base price";
-  const amount = typeof value === "number" ? value : Number(value);
-  if (!Number.isFinite(amount)) return "—";
-  return new Intl.NumberFormat("en-PK", {
-    style: "currency",
-    currency: "PKR",
-    maximumFractionDigits: 2,
-  }).format(amount);
+  return formatUnverifiedAmount(value);
 }
 
 function formatStatus(status: ProductVariantPageData["status"]): string {
@@ -118,9 +113,9 @@ function VariantFields({
         {errorFor("sku")}
       </label>
       <label className="admin-variant-form__field">
-        <span>Price override <small>Optional</small></span>
+        <span>Price override (USD) <small>Optional</small></span>
         <div className="admin-variant-form__price-input">
-          <span aria-hidden="true">PKR</span>
+          <span aria-hidden="true">USD</span>
           <input
             type="number"
             inputMode="decimal"
@@ -193,7 +188,7 @@ function ProductSummary({ product }: { product: ProductVariantPageData }) {
         <p>/{product.slug}</p>
       </div>
       <dl>
-        <div><dt>Base price</dt><dd>{formatPrice(product.price)}</dd></div>
+        <div><dt>Stored base amount</dt><dd>{formatUnverifiedAmount(product.price)}</dd></div>
         <div><dt>Status</dt><dd>{formatStatus(product.status)}</dd></div>
         <div><dt>Variants</dt><dd>{product.variants.length}</dd></div>
       </dl>
@@ -427,6 +422,10 @@ export default function ProductVariantManager({ productId }: { productId: string
               <span>{product.variants.length} {product.variants.length === 1 ? "variant" : "variants"}</span>
             </div>
 
+          <p className="admin-products__notice" role="note">
+            Existing base and variant price amounts may have been entered in PKR. Verify their original currency before treating or replacing them as USD; unchanged values are preserved.
+          </p>
+
             {product.variants.length === 0 ? (
               <div className="admin-variant-manager__empty">
                 <h3>No variants have been added.</h3>
@@ -439,7 +438,7 @@ export default function ProductVariantManager({ productId }: { productId: string
                     <tr>
                       <th scope="col">Size</th>
                       <th scope="col">SKU</th>
-                      <th scope="col">Price override</th>
+                      <th scope="col">Stored override (currency unverified)</th>
                       <th scope="col">On hand</th>
                       <th scope="col">Reserved</th>
                       <th scope="col">Available stock</th>
@@ -484,7 +483,7 @@ export default function ProductVariantManager({ productId }: { productId: string
                         <tr key={variant.id}>
                           <td data-label="Size">{displaySize(variant)}</td>
                           <td className="admin-variant-table__sku" data-label="SKU">{variant.sku}</td>
-                          <td data-label="Price override">{formatPrice(variant.priceOverride)}</td>
+                          <td data-label="Stored override">{formatVariantPrice(variant.priceOverride)}</td>
                           <td data-label="On hand">{variant.stockOnHand}</td>
                           <td data-label="Reserved">{variant.stockReserved}</td>
                           <td data-label="Available stock">{getProductVariantAvailableStock(variant)}</td>

@@ -4,7 +4,8 @@ import { Suspense } from "react";
 
 import { StorefrontAnnouncement, StorefrontFooter, StorefrontHeader } from "./storefront-chrome";
 import StorefrontImage from "./storefront-image";
-import { formatHomepagePrice, getHomepageCatalog } from "@/lib/homepage-catalog.mts";
+import { formatUsd } from "@/lib/currency.mts";
+import { getHomepageCatalog } from "@/lib/homepage-catalog.mts";
 import { prisma } from "@/lib/prisma";
 
 const heroImage =
@@ -129,7 +130,7 @@ async function HomeContent() {
                 <span className="storefront-product__details">
                   <span className="storefront-product__name">{product.name}</span>
                   {product.shortDescription ? <span className="storefront-product__description">{product.shortDescription}</span> : null}
-                  <span className="storefront-product__price">{formatHomepagePrice(product.price)}</span>
+                  <span className="storefront-product__price">{formatUsd(product.price)}</span>
                 </span>
               </Link>
             ))}

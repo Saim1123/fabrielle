@@ -184,13 +184,3 @@ export async function getHomepageCatalog(prisma: HomepagePrisma): Promise<Homepa
     return { products: [], occasions: [], featuredCollection: null, unavailable: true };
   }
 }
-
-export function formatHomepagePrice(price: string): string {
-  const amount = Number(price);
-  if (!Number.isFinite(amount)) return price;
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-  }).format(amount);
-}

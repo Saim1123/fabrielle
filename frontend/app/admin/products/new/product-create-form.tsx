@@ -359,9 +359,9 @@ export default function ProductCreateForm() {
           </div>
           <div className="admin-product-form__fields admin-product-form__fields--two">
             <label className="admin-product-form__field">
-              <span>Base price <b aria-hidden="true">*</b></span>
+              <span>Base price (USD) <b aria-hidden="true">*</b></span>
               <div className="admin-product-form__price-input">
-                <span aria-hidden="true">PKR</span>
+                <span aria-hidden="true">USD</span>
                 <input
                   type="number"
                   inputMode="decimal"
@@ -377,9 +377,9 @@ export default function ProductCreateForm() {
               {fieldError(fieldErrors, "price")}
             </label>
             <label className="admin-product-form__field">
-              <span>Compare-at price</span>
+              <span>Compare-at price (USD)</span>
               <div className="admin-product-form__price-input">
-                <span aria-hidden="true">PKR</span>
+                <span aria-hidden="true">USD</span>
                 <input
                   type="number"
                   inputMode="decimal"

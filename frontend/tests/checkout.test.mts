@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { formatUsdCents } from "../lib/currency.mts";
 import {
   buildCheckoutSummary,
   CHECKOUT_INFORMATION_STORAGE_VERSION,
@@ -99,6 +100,8 @@ test("checkout summary calculates line totals, quantity, and subtotal from bag s
   assert.equal(summary.itemCount, 5);
   assert.deepEqual(summary.lines.map((line) => line.lineSubtotalCents), [2_500_050, 3_030]);
   assert.equal(summary.subtotalCents, 2_503_080);
+  assert.equal(formatUsdCents(summary.lines[0]!.lineSubtotalCents), "$25,000.50");
+  assert.equal(formatUsdCents(summary.subtotalCents), "$25,030.80");
   assert.equal(summary.lines[1]?.sizeType, "CUSTOM");
 });
 

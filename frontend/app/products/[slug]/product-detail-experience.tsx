@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
-import { formatHomepagePrice } from "@/lib/homepage-catalog.mts";
+import { formatUsd } from "@/lib/currency.mts";
 import { getPublicProductPrice, type PublicProduct } from "@/lib/public-product.mts";
 import type { NewShoppingBagItem } from "@/lib/shopping-bag.mts";
 import StorefrontImage from "@/app/storefront-image";
@@ -203,8 +203,8 @@ export default function ProductDetailExperience({ product }: { product: PublicPr
           <p className="storefront-eyebrow">Fabrielle · Ready to wear</p>
           <h1 id="product-detail-title">{product.name}</h1>
           <div className="storefront-product-detail__price-line" aria-live="polite">
-            <span className="storefront-product-detail__price">{formatHomepagePrice(currentPrice)}</span>
-            {showCompareAt ? <s className="storefront-product-detail__compare-price">{formatHomepagePrice(compareAtPrice)}</s> : null}
+            <span className="storefront-product-detail__price">{formatUsd(currentPrice)}</span>
+            {showCompareAt ? <s className="storefront-product-detail__compare-price">{formatUsd(compareAtPrice)}</s> : null}
           </div>
           {selectedVariant?.priceOverride ? (
             <span className="storefront-product-detail__price-note">Price reflects the selected size.</span>

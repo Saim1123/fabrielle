@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import { formatUnverifiedAmount } from "@/lib/currency.mts";
 import {
   buildAdminProductListUrl,
   getProductListViewState,
@@ -35,17 +36,6 @@ function readError(value: unknown, fallback: string): string {
 
 function productStatusLabel(status: AdminProductStatus): string {
   return status === "DRAFT" ? "Draft" : status === "ACTIVE" ? "Active" : "Archived";
-}
-
-function formatPrice(value: number | string): string {
-  const amount = typeof value === "number" ? value : Number(value);
-  if (!Number.isFinite(amount)) return "—";
-
-  return new Intl.NumberFormat("en-PK", {
-    style: "currency",
-    currency: "PKR",
-    maximumFractionDigits: 2,
-  }).format(amount);
 }
 
 function formatDate(value: string): string {
@@ -105,7 +95,7 @@ function ProductRows({
           <tr>
             <th scope="col">Product</th>
             <th scope="col">Category</th>
-            <th scope="col">Price</th>
+            <th scope="col">Stored amount (currency unverified)</th>
             <th scope="col">Status</th>
             <th scope="col">Created</th>
             <th scope="col"><span className="admin-sr-only">Actions</span></th>
@@ -135,7 +125,7 @@ function ProductRows({
                   </div>
                 </td>
                 <td data-label="Category">{product.category?.name ?? "Uncategorized"}</td>
-                <td className="admin-product-table__price" data-label="Price">{formatPrice(product.price)}</td>
+                <td className="admin-product-table__price" data-label="Stored amount">{formatUnverifiedAmount(product.price)}</td>
                 <td data-label="Status">
                   <span className={`admin-product-status admin-product-status--${product.status.toLowerCase()}`}>
                     {productStatusLabel(product.status)}
@@ -319,6 +309,10 @@ export default function ProductListing() {
           {actionMessage.text}
         </div>
       ) : null}
+
+      <p className="admin-products__notice" role="note">
+        Existing catalog prices were entered while the admin showed PKR. Their currency has not been verified, so stored amounts are shown without a currency label.
+      </p>
 
       <div className="admin-products__controls" aria-label="Product list controls">
         <label className="admin-products__search">

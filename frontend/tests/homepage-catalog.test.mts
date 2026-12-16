@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { formatHomepagePrice, getHomepageCatalog } from "../lib/homepage-catalog.mts";
+import { formatUsd } from "../lib/currency.mts";
+import { getHomepageCatalog } from "../lib/homepage-catalog.mts";
 
 function makePrismaStub(options: {
   products?: Array<Record<string, unknown> & { status: string }>;
@@ -116,7 +117,7 @@ test("renders a safe unavailable state when the catalog database cannot be reach
   assert.deepEqual(catalog, { products: [], occasions: [], featuredCollection: null, unavailable: true });
 });
 
-test("formats catalog prices in the existing order currency default", () => {
-  assert.equal(formatHomepagePrice("12500.00"), "$12,500.00");
-  assert.equal(formatHomepagePrice("not-a-price"), "not-a-price");
+test("formats catalog prices in Fabrielle's USD convention", () => {
+  assert.equal(formatUsd("12500.00"), "$12,500.00");
+  assert.equal(formatUsd("not-a-price"), "—");
 });
