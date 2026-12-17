@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { io } from "next/cache";
+import { Suspense } from "react";
 
 import { AccountIcon, SearchIcon } from "./storefront-icons";
 import ShoppingBagLink from "./shopping-bag-link";
@@ -65,7 +67,14 @@ export function StorefrontFooter() {
         <Link href="/#about">About</Link>
         <Link href="/search">Search</Link>
       </nav>
-      <p className="storefront-footer__copyright">© {new Date().getFullYear()} Fabrielle</p>
+      <Suspense fallback={<p className="storefront-footer__copyright">© Fabrielle</p>}>
+        <CopyrightNotice />
+      </Suspense>
     </footer>
   );
+}
+
+async function CopyrightNotice() {
+  await io();
+  return <p className="storefront-footer__copyright">© {new Date().getFullYear()} Fabrielle</p>;
 }
