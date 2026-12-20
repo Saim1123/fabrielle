@@ -8,6 +8,7 @@ export type AdminHeaderAction = {
   icon: LucideIcon;
   form: string;
   disabled?: boolean;
+  title?: string;
 };
 
 type RegisterAdminHeaderAction = (action: AdminHeaderAction | null) => void;

@@ -112,9 +112,10 @@ export default function ProductInformationForm({
       icon: SaveIcon,
       form: "product-information-form",
       disabled: saving,
+      title: product.name,
     });
     return () => setHeaderAction(null);
-  }, [saving, setHeaderAction]);
+  }, [product.name, saving, setHeaderAction]);
 
   useEffect(() => {
     const controller = new AbortController();

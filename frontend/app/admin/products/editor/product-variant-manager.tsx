@@ -378,10 +378,6 @@ export default function ProductVariantManager({ productId }: { productId: string
 
   return (
     <section className="admin-variant-manager" aria-labelledby="admin-variant-title">
-      <Link href="/admin/products">
-        <ChevronLeftIcon size={30} className="p-1.5 rounded-full border border-gray-400 m-1" />
-      </Link>
-
       {pageState === "loading" ? (
         <div className="admin-variant-manager__state" role="status">
           <LoaderIcon />

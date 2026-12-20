@@ -959,13 +959,6 @@
     padding: 12px 17px;
   }
 
-  .admin-header__left {
-    display: flex;
-    min-width: 0;
-    align-items: center;
-    gap: 12px;
-  }
-
   .admin-header__page-title {
     overflow: hidden;
     font-size: 21px;

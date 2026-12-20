@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { PlusIcon, XIcon } from "lucide-react";
@@ -123,6 +122,7 @@ export default function ProductCreateForm() {
       icon: PlusIcon,
       form: "product-create-form",
       disabled: saving,
+      title: "New product",
     });
     return () => setHeaderAction(null);
   }, [saving, setHeaderAction]);
@@ -208,11 +208,6 @@ export default function ProductCreateForm() {
     clearErrors(["status"]);
   }
 
-  function setFeatured(isFeatured: boolean) {
-    setValues((current) => ({ ...current, isFeatured }));
-    clearErrors(["isFeatured"]);
-  }
-
   function setCategory(categoryId: string) {
     setValues((current) => ({ ...current, categoryId }));
     clearErrors(["categoryId"]);
@@ -233,16 +228,7 @@ export default function ProductCreateForm() {
 
   return (
     <div className="admin-product-create">
-      <div className="admin-product-create__topline">
-        <Link href="/admin/products" className="admin-product-create__back">← Products</Link>
-        <p className="admin-page-kicker">Catalog · New product</p>
-      </div>
-      <header className="admin-product-create__heading">
-        <h2 className="admin-page-title">Add a product</h2>
-        <p className="admin-page-intro">Give each piece a clear place in the Fabrielle collection.</p>
-      </header>
-
-      {formError ? <p className="admin-product-create__alert" role="alert">{formError}</p> : null}
+      {formError && <p className="admin-product-create__alert" role="alert">{formError}</p>}
 
       <form id="product-create-form" className="admin-product-form" noValidate onSubmit={handleSubmit}>
         <section className="admin-product-form__section admin-product-form__information" aria-labelledby="product-information-title">
@@ -277,7 +263,6 @@ export default function ProductCreateForm() {
                 rows={3}
                 {...fieldProps("shortDescription")}
               />
-              <span className="admin-product-form__hint">A concise introduction for catalog and product previews.</span>
               {fieldError(fieldErrors, "shortDescription")}
             </label>
 
@@ -409,33 +394,6 @@ export default function ProductCreateForm() {
             </div>
             {fieldError(fieldErrors, "status")}
           </fieldset>
-
-          <label className="admin-product-form__featured">
-            <span>
-              <strong>Feature this product</strong>
-              <small>Give it a prominent place in the catalog.</small>
-            </span>
-            <input
-              type="checkbox"
-              checked={values.isFeatured}
-              onChange={(event) => setFeatured(event.target.checked)}
-            />
-          </label>
-
-          <div className="admin-product-form__fields admin-product-form__fields--two admin-product-form__seo">
-            <label className="admin-product-form__field">
-              <span>SEO title</span>
-              <input maxLength={70} name="seoTitle" {...fieldProps("seoTitle")} />
-              <span className="admin-product-form__hint">Up to 70 characters.</span>
-              {fieldError(fieldErrors, "seoTitle")}
-            </label>
-            <label className="admin-product-form__field">
-              <span>SEO description</span>
-              <textarea maxLength={160} name="seoDescription" rows={3} {...fieldProps("seoDescription")} />
-              <span className="admin-product-form__hint">Up to 160 characters.</span>
-              {fieldError(fieldErrors, "seoDescription")}
-            </label>
-          </div>
         </section>
 
         <div className="admin-product-form__actions">

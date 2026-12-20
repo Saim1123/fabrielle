@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import {
+  ChevronLeftIcon,
   FolderIcon,
   FolderOpenIcon,
   LayoutDashboardIcon,
@@ -154,7 +155,7 @@ export default function AdminShell({ account, children }: AdminShellProps) {
         <div className="admin-main-column">
           <AdminHeaderActionContext.Provider value={registerHeaderAction}>
             <header className="admin-header">
-              <div className="admin-header__left">
+              <div className="flex min-w-0 items-center gap-3.5 max-[760px]:gap-3">
                 <button
                   className="admin-mobile-toggle"
                   type="button"
@@ -176,12 +177,40 @@ export default function AdminShell({ account, children }: AdminShellProps) {
                     />
                   </svg>
                 </button>
-                <h1 className="flex items-center gap-1.5 font-black">
-                  <span>
-                    <TagIcon size={16} />
-                  </span>
-                  <span>{pageTitle}</span>
-                </h1>
+                {headerAction?.title ? (
+                  <>
+                    <Link
+                      className="inline-grid size-8 flex-none place-items-center rounded-full border border-(--fabrielle-border) bg-white text-(--fabrielle-ink) transition-colors duration-150 hover:border-[#c9c9c9] hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
+                      href="/admin/products"
+                      aria-label="Back to products"
+                    >
+                      <ChevronLeftIcon size={18} strokeWidth={1.8} />
+                    </Link>
+                    <nav
+                      className="flex min-w-0 items-center gap-2.5 text-sm font-medium text-(--fabrielle-ink-muted)"
+                      aria-label="Breadcrumb"
+                    >
+                      <TagIcon size={18} strokeWidth={1.8} aria-hidden="true" />
+                      <Link
+                        className="text-inherit no-underline hover:text-(--fabrielle-ink)"
+                        href="/admin/products"
+                      >
+                        Products
+                      </Link>
+                      <span className="text-[#aaa]" aria-hidden="true">/</span>
+                      <h1 className="m-0 max-w-[min(48vw,460px)] truncate text-base font-semibold tracking-normal text-(--fabrielle-ink)">
+                        {headerAction.title}
+                      </h1>
+                    </nav>
+                  </>
+                ) : (
+                  <h1 className="flex items-center gap-1.5 font-black">
+                    <span>
+                      <TagIcon size={16} />
+                    </span>
+                    <span>{pageTitle}</span>
+                  </h1>
+                )}
               </div>
 
               <div className="admin-header__account">
