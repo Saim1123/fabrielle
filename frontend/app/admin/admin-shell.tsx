@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
+  FolderIcon,
   FolderOpenIcon,
   LayoutDashboardIcon,
   PlusIcon,
@@ -25,6 +26,7 @@ type AdminShellProps = {
 const navigation = [
   { label: "Overview", href: "/admin", icon: LayoutDashboardIcon },
   { label: "Products", href: "/admin/products", icon: TagIcon },
+  { label: "Categories", href: "/admin/categories", icon: FolderIcon },
   { label: "Collections", href: "/admin/collections", icon: FolderOpenIcon },
   { label: "Settings", href: "/admin/settings", icon: SettingsIcon },
 ] as const;
@@ -154,7 +156,14 @@ export default function AdminShell({ account, children }: AdminShellProps) {
                   />
                 </svg>
               </button>
-              <h1 className="admin-header__page-title">{pageTitle}</h1>
+              <h1 className="flex items-center gap-1.5 font-black">
+                <span>
+                  <TagIcon size={16} />
+                </span>
+                <span>
+                  {pageTitle}
+                </span>
+              </h1>
             </div>
 
             <div className="admin-header__account">
