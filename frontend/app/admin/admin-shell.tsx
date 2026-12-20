@@ -172,6 +172,11 @@ export default function AdminShell({ account, children }: AdminShellProps) {
             </div>
 
             <div className="admin-header__account">
+              {pathname === "/admin/products" ? (
+                <Link className="admin-header__add" href="/admin/products/new" aria-label="Add product">
+                  <span aria-hidden="true">+</span> Product
+                </Link>
+              ) : null}
               <div className="admin-account__details">
                 <span className="admin-account__name">{account.name}</span>
                 <span className="admin-account__meta">{account.email}</span>

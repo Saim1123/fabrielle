@@ -83,10 +83,14 @@ function ProductRows({
   products,
   busyProductId,
   onAction,
+  onClearFilters,
+  emptyState = null,
 }: {
   products: AdminProductListResponse["products"];
   busyProductId: string | null;
   onAction: (productId: string, action: ProductStatusAction) => void;
+  onClearFilters: () => void;
+  emptyState?: "empty" | "no-results" | null;
 }) {
   return (
     <div className="admin-product-table-wrap">
@@ -95,13 +99,41 @@ function ProductRows({
           <tr>
             <th scope="col">Product</th>
             <th scope="col">Category</th>
-            <th scope="col">Stored amount (currency unverified)</th>
+            <th scope="col">Price</th>
             <th scope="col">Status</th>
             <th scope="col">Created</th>
             <th scope="col"><span className="admin-sr-only">Actions</span></th>
           </tr>
         </thead>
         <tbody>
+          {emptyState ? (
+            <tr className="admin-product-table__empty-row">
+              <td className="admin-product-table__empty-cell" colSpan={6}>
+                <div className="admin-products__table-empty">
+                  {emptyState === "empty" ? (
+                    <>
+                      <span className="admin-products__empty-mark" aria-hidden="true">F</span>
+                      <h3>Your catalog is ready for its first piece.</h3>
+                      <p>New products will appear here as soon as they are added.</p>
+                      <Link className="admin-products__state-link" href="/admin/products/new">Add your first product</Link>
+                    </>
+                  ) : (
+                    <>
+                      <h3>No products match these filters.</h3>
+                      <p>Try another name, slug, or status.</p>
+                      <button
+                        className="admin-products__retry"
+                        type="button"
+                        onClick={onClearFilters}
+                      >
+                        Clear filters
+                      </button>
+                    </>
+                  )}
+                </div>
+              </td>
+            </tr>
+          ) : null}
           {products.map((product) => {
             const action = product.status === "ARCHIVED" ? "restore" : "archive";
             const actionPending = busyProductId === product.id;
@@ -125,7 +157,7 @@ function ProductRows({
                   </div>
                 </td>
                 <td data-label="Category">{product.category?.name ?? "Uncategorized"}</td>
-                <td className="admin-product-table__price" data-label="Stored amount">{formatUnverifiedAmount(product.price)}</td>
+                <td className="admin-product-table__price" data-label="Price">{formatUnverifiedAmount(product.price)}</td>
                 <td data-label="Status">
                   <span className={`admin-product-status admin-product-status--${product.status.toLowerCase()}`}>
                     {productStatusLabel(product.status)}
@@ -282,6 +314,13 @@ export default function ProductListing() {
     setPage(1);
   }
 
+  function clearFilters() {
+    setSearchInput("");
+    setSearch("");
+    setStatus("ALL");
+    setPage(1);
+  }
+
   const viewState = getProductListViewState({
     loading: isLoading,
     error,
@@ -292,14 +331,7 @@ export default function ProductListing() {
 
   return (
     <section className="admin-products" aria-labelledby="admin-products-title">
-      <div className="admin-products__heading">
-        <div>
-          <p className="admin-page-kicker">Catalog</p>
-          <h2 className="admin-page-title" id="admin-products-title">Products</h2>
-          <p className="admin-page-intro">Review product details, availability, and the pieces in your catalog.</p>
-        </div>
-        <Link className="admin-products__add" href="/admin/products/new">Add Product</Link>
-      </div>
+      <h2 className="admin-sr-only" id="admin-products-title">Products</h2>
 
       {actionMessage ? (
         <div
@@ -310,31 +342,37 @@ export default function ProductListing() {
         </div>
       ) : null}
 
-      <p className="admin-products__notice" role="note">
-        Existing catalog prices were entered while the admin showed PKR. Their currency has not been verified, so stored amounts are shown without a currency label.
-      </p>
+      <div className="admin-products__tabs" role="group" aria-label="Filter products by status">
+        {([
+          ["ALL", "All"],
+          ["ACTIVE", "Active"],
+          ["DRAFT", "Draft"],
+          ["ARCHIVED", "Archived"],
+        ] as const).map(([value, label]) => (
+          <button
+            className="admin-products__tab"
+            type="button"
+            key={value}
+            aria-pressed={status === value}
+            onClick={() => updateStatus(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
-      <div className="admin-products__controls" aria-label="Product list controls">
+      <div className="admin-products__controls" role="group" aria-label="Product list controls">
         <label className="admin-products__search">
-          <span>Search catalog</span>
+          <span className="admin-sr-only">Search products</span>
           <input
             type="search"
             value={searchInput}
-            placeholder="Search by name or slug"
+            placeholder="Search products"
             onChange={(event) => {
               setSearchInput(event.target.value);
               setPage(1);
             }}
           />
-        </label>
-        <label>
-          <span>Status</span>
-          <select value={status} onChange={(event) => updateStatus(event.target.value)}>
-            <option value="ALL">All statuses</option>
-            <option value="DRAFT">Draft</option>
-            <option value="ACTIVE">Active</option>
-            <option value="ARCHIVED">Archived</option>
-          </select>
         </label>
         <label>
           <span>Sort by</span>
@@ -354,6 +392,10 @@ export default function ProductListing() {
         </label>
       </div>
 
+      <p className="admin-products__notice admin-products__notice--info" role="note">
+        Currency for existing prices is unverified; stored amounts are shown without a currency label.
+      </p>
+
       {viewState === "loading" ? <ProductLoadingRows /> : null}
 
       {viewState === "error" ? (
@@ -367,36 +409,28 @@ export default function ProductListing() {
       ) : null}
 
       {viewState === "empty" ? (
-        <div className="admin-products__state">
-          <span className="admin-products__empty-mark" aria-hidden="true">F</span>
-          <h3>Your catalog is ready for its first piece.</h3>
-          <p>New products will appear here as soon as they are added.</p>
-          <Link className="admin-products__state-link" href="/admin/products/new">Add your first product</Link>
-        </div>
+        <ProductRows
+          products={[]}
+          busyProductId={busyProductId}
+          onAction={handleStatusAction}
+          onClearFilters={clearFilters}
+          emptyState="empty"
+        />
       ) : null}
 
       {viewState === "no-results" ? (
-        <div className="admin-products__state">
-          <h3>No products match these filters.</h3>
-          <p>Try another name, slug, or status.</p>
-          <button
-            className="admin-products__retry"
-            type="button"
-            onClick={() => {
-              setSearchInput("");
-              setSearch("");
-              setStatus("ALL");
-              setPage(1);
-            }}
-          >
-            Clear filters
-          </button>
-        </div>
+        <ProductRows
+          products={[]}
+          busyProductId={busyProductId}
+          onAction={handleStatusAction}
+          onClearFilters={clearFilters}
+          emptyState="no-results"
+        />
       ) : null}
 
       {viewState === "results" && data ? (
         <>
-          <ProductRows products={data.products} busyProductId={busyProductId} onAction={handleStatusAction} />
+          <ProductRows products={data.products} busyProductId={busyProductId} onAction={handleStatusAction} onClearFilters={clearFilters} />
           <div className="admin-products__pagination">
             <p>
               Showing {data.pagination.total === 0 ? 0 : (data.pagination.page - 1) * data.pagination.limit + 1}
