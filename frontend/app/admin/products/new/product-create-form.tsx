@@ -459,16 +459,21 @@ export default function ProductCreateForm() {
         <div className="admin-product-form__actions">
           <p>Variants and images can be added after the product is created.</p>
           <div>
-            <Link className="admin-product-form__cancel-link" href="/admin/products">
-              <Button text="Cancel" icon={XIcon} variant="secondary" />
-            </Link>
-            <button
-              className="admin-product-form__submit"
+            <Button
+              type="link"
+              href="/admin/products"
+              className="admin-product-form__cancel-link"
+              text="Cancel"
+              icon={XIcon}
+              variant="secondary"
+            />
+            <Button
               type="submit"
+              className="admin-product-form__submit"
               disabled={saving}
-            >
-              <Button text={saving ? "Creating product…" : "Create product"} icon={PlusIcon} />
-            </button>
+              text={saving ? "Creating product…" : "Create product"}
+              icon={PlusIcon}
+            />
           </div>
         </div>
       </form>

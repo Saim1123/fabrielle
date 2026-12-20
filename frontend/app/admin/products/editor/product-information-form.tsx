@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { ArrowLeftIcon, SaveIcon } from "lucide-react";
 import { Button } from "@/components/button";
@@ -368,16 +367,21 @@ export default function ProductInformationForm({
         <div className="admin-product-form__actions">
           <p>Variant inventory and product imagery are managed in their own sections below.</p>
           <div>
-            <Link className="admin-product-form__cancel-link" href="/admin/products">
-              <Button text="Return to products" icon={ArrowLeftIcon} variant="secondary" />
-            </Link>
-            <button
-              className="admin-product-form__submit"
+            <Button
+              type="link"
+              href="/admin/products"
+              className="admin-product-form__cancel-link"
+              text="Return to products"
+              icon={ArrowLeftIcon}
+              variant="secondary"
+            />
+            <Button
               type="submit"
+              className="admin-product-form__submit"
               disabled={saving}
-            >
-              <Button text={saving ? "Saving changes…" : "Save product information"} icon={SaveIcon} />
-            </button>
+              text={saving ? "Saving changes…" : "Save product information"}
+              icon={SaveIcon}
+            />
           </div>
         </div>
       </form>

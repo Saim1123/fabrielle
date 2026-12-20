@@ -1535,12 +1535,6 @@
 }
 
 .admin-product-form__submit {
-  display: inline-flex;
-  border: 0;
-  background: transparent;
-  padding: 0;
-  color: inherit;
-  font: inherit;
   cursor: pointer;
 }
 

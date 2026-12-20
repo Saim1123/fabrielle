@@ -70,9 +70,13 @@ export const ProductRows = ({
                       <p>
                         New products will appear here as soon as they are added.
                       </p>
-                      <Link href="/admin/products/new" aria-label="Add product">
-                        <Button text="Add your first product" icon={PlusIcon} />
-                      </Link>
+                      <Button
+                        type="link"
+                        href="/admin/products/new"
+                        ariaLabel="Add product"
+                        text="Add your first product"
+                        icon={PlusIcon}
+                      />
                     </>
                   ) : (
                     <>

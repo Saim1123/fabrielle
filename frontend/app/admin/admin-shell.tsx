@@ -169,9 +169,13 @@ export default function AdminShell({ account, children }: AdminShellProps) {
 
             <div className="admin-header__account">
               {pathname === "/admin/products" && (
-                <Link href="/admin/products/new" aria-label="Add product">
-                  <Button text="Product" icon={PlusIcon} />
-                </Link>
+                <Button
+                  type="link"
+                  href="/admin/products/new"
+                  ariaLabel="Add product"
+                  text="Product"
+                  icon={PlusIcon}
+                />
               )}
             </div>
           </header>
