@@ -231,9 +231,9 @@ export default function ProductInformationForm({
             {fieldError(errors, "name")}
           </label>
           <label className="admin-product-form__field">
-            <span>Slug <b aria-hidden="true">*</b></span>
+            <span>URL handle <b aria-hidden="true">*</b></span>
             <input autoComplete="off" maxLength={200} {...fieldProps("slug")} />
-            {!errors.slug ? <span className="admin-product-form__hint">Lowercase words separated by hyphens.</span> : null}
+            {!errors.slug ? <span className="admin-product-form__hint">This appears in the product page address.</span> : null}
             {fieldError(errors, "slug")}
           </label>
           <label className="admin-product-form__field admin-product-form__field--wide">

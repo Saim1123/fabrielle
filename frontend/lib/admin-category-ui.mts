@@ -192,14 +192,19 @@ export function validateCategoryForm(
 
   const errors: CategoryFormErrors = {};
   for (const issue of parsed.error.issues) {
-    const field = issue.path.length ? String(issue.path[0]) : "form";
+    const sourceField = issue.path.length ? String(issue.path[0]) : "form";
+    const hiddenSlug = sourceField === "slug" && mode === "create";
+    const field = hiddenSlug ? "name" : sourceField;
     let message = issue.message;
-    if (field === "name" && issue.code === "too_small") message = "Enter a category name.";
-    else if (field === "slug" && issue.code === "too_small") message = "Enter a category slug.";
+    if (hiddenSlug) message = "Choose a category name with letters or numbers.";
+    else if (field === "name" && issue.code === "too_small") message = "Enter a category name.";
+    else if (field === "slug" && issue.code === "too_small") message = "Enter a URL handle.";
     else if (field === "slug" && issue.code === "invalid_format") message = "Use lowercase letters and numbers separated by single hyphens.";
     else if (field === "imageUrl") message = "Enter a valid HTTP or HTTPS image URL, or leave it blank.";
     else if (field === "form") message = "Please review the category details.";
-    errors[field] ??= message;
+    if (hiddenSlug) errors.name ??= message;
+    else if (field === "name" && issue.code === "too_small") errors.name = message;
+    else errors[field] ??= message;
   }
   return { success: false, errors };
 }
@@ -241,9 +246,9 @@ function safeMutationError(
       return "This category has products assigned to it. Reassign or remove those product references before deleting the category.";
     }
     if (action === "delete") return "The category changed while you were working. Refresh and try again.";
-    return "A category with this slug already exists.";
+    return "A category with a similar name already exists. Try a different name.";
   }
-  if (status === 400) return "Review the category name, slug, description, and image URL.";
+  if (status === 400) return "Review the category name, description, and image URL.";
   return action === "create"
     ? "Unable to create category. Please try again."
     : action === "update"

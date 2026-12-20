@@ -1274,13 +1274,6 @@
   border-color: #a14539;
 }
 
-.admin-product-form__slug-control {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
-}
-
-.admin-product-form__slug-control button,
 .admin-product-form__retry {
   min-height: 43px;
   border: 1px solid var(--fabrielle-border);
@@ -1546,7 +1539,6 @@
 .admin-product-form__submit:focus-visible,
 .admin-product-form__cancel-link:focus-visible,
 .admin-product-form__back:focus-visible,
-.admin-product-form__slug-control button:focus-visible,
 .admin-product-form__retry:focus-visible {
   outline: 2px solid #c89475;
   outline-offset: 2px;
@@ -3264,7 +3256,7 @@
   background: #111;
 }
 
-.admin-root :is(.admin-variant-manager__secondary-button, .admin-products__retry, .admin-product-form__retry, .admin-product-form__slug-control button) {
+.admin-root :is(.admin-variant-manager__secondary-button, .admin-products__retry, .admin-product-form__retry) {
   min-height: 36px;
   border: 1px solid #d6d6d6;
   border-radius: 7px;

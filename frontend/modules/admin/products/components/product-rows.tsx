@@ -81,7 +81,7 @@ export const ProductRows = ({
                   ) : (
                     <>
                       <h3>No products match these filters.</h3>
-                      <p>Try another name, slug, or status.</p>
+                      <p>Try another product name or status.</p>
                       <button
                         className="admin-products__retry"
                         type="button"
@@ -119,9 +119,7 @@ export const ProductRows = ({
                     >
                       {product.name}
                     </Link>
-                    <span className="admin-product-table__slug">
-                      /{product.slug}
-                    </span>
+                    <span className="admin-product-table__slug">/{product.slug}</span>
                     <span className="admin-product-table__variants">
                       {product.variantCount}{" "}
                       {product.variantCount === 1 ? "variant" : "variants"}

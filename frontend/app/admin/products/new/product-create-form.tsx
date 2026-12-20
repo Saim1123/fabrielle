@@ -21,7 +21,7 @@ import {
 type LookupLoadingState = { status: "loading"; options: [] };
 type LookupViewState = ProductLookupState | LookupLoadingState;
 type ProductLookupsView = { categories: LookupViewState; collections: LookupViewState };
-type TextField = Exclude<keyof ProductCreateFormValues, "status" | "isFeatured" | "collectionIds">;
+type TextField = Exclude<keyof ProductCreateFormValues, "status" | "isFeatured" | "collectionIds" | "name" | "slug">;
 
 const initialValues: ProductCreateFormValues = {
   name: "",
@@ -105,7 +105,6 @@ function CollectionOptions({
 export default function ProductCreateForm() {
   const router = useRouter();
   const [values, setValues] = useState(initialValues);
-  const [slugEdited, setSlugEdited] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<ProductCreateFormErrors>({});
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -144,20 +143,9 @@ export default function ProductCreateForm() {
     setValues((current) => ({
       ...current,
       name,
-      ...(slugEdited ? {} : { slug: slugifyProductName(name) }),
+      slug: slugifyProductName(name),
     }));
     clearErrors(["name", "slug"]);
-  }
-
-  function handleSlugChange(slug: string) {
-    setSlugEdited(true);
-    updateTextField("slug", slug);
-  }
-
-  function regenerateSlug() {
-    setSlugEdited(false);
-    setValues((current) => ({ ...current, slug: slugifyProductName(current.name) }));
-    clearErrors(["slug"]);
   }
 
   function toggleCollection(id: string) {
@@ -267,24 +255,6 @@ export default function ProductCreateForm() {
                 onChange={(event) => handleNameChange(event.target.value)}
               />
               {fieldError(fieldErrors, "name")}
-            </label>
-
-            <label className="admin-product-form__field">
-              <span>Slug <b aria-hidden="true">*</b></span>
-              <div className="admin-product-form__slug-control">
-                <input
-                  autoComplete="off"
-                  maxLength={200}
-                  name="slug"
-                  value={values.slug}
-                  aria-invalid={Boolean(fieldErrors.slug)}
-                  aria-describedby={fieldErrors.slug ? "slug-error" : "slug-hint"}
-                  onChange={(event) => handleSlugChange(event.target.value)}
-                />
-                <button type="button" onClick={regenerateSlug}>Generate</button>
-              </div>
-              {!fieldErrors.slug ? <span className="admin-product-form__hint" id="slug-hint">Lowercase letters and hyphens, for example: embroidered-lawn-suit</span> : null}
-              {fieldError(fieldErrors, "slug")}
             </label>
 
             <label className="admin-product-form__field admin-product-form__field--wide">

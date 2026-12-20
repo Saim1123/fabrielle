@@ -32,7 +32,7 @@ import {
 import type { CreateCategoryInput, UpdateCategoryInput } from "@/lib/schemas/category.mts";
 
 type PendingAction = "create" | "update" | "delete" | null;
-type CategoryField = Exclude<keyof CategoryFormValues, "isActive">;
+type CategoryField = Exclude<keyof CategoryFormValues, "isActive" | "name">;
 
 const initialQuery: AdminCategoryListQuery = {
   page: 1,
@@ -85,7 +85,6 @@ export default function CategoryManager() {
   const [values, setValues] = useState<CategoryFormValues>(() => toCategoryFormValues());
   const [errors, setErrors] = useState<CategoryFormErrors>({});
   const [editCategory, setEditCategory] = useState<AdminCategory | null>(null);
-  const [slugEdited, setSlugEdited] = useState(false);
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [busyCategoryId, setBusyCategoryId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ kind: "success" | "error"; text: string } | null>(null);
@@ -138,12 +137,12 @@ export default function CategoryManager() {
     setValues((current) => ({
       ...current,
       name,
-      ...(!editCategory && !slugEdited ? { slug: slugifyCategoryName(name) } : {}),
+      ...(!editCategory ? { slug: slugifyCategoryName(name) } : {}),
     }));
     setErrors((current) => {
       const next = { ...current };
       delete next.name;
-      if (!slugEdited) delete next.slug;
+      delete next.slug;
       return next;
     });
     setNotice(null);
@@ -153,7 +152,6 @@ export default function CategoryManager() {
     setEditCategory(null);
     setValues(toCategoryFormValues());
     setErrors({});
-    setSlugEdited(false);
     setNotice(null);
   }
 
@@ -161,7 +159,6 @@ export default function CategoryManager() {
     setEditCategory(category);
     setValues(toCategoryFormValues(category));
     setErrors({});
-    setSlugEdited(true);
     setNotice(null);
   }
 
@@ -196,7 +193,6 @@ export default function CategoryManager() {
         if (response.kind !== "success") return;
         setEditCategory(null);
         setValues(toCategoryFormValues());
-        setSlugEdited(false);
         setErrors({});
         setNotice({ kind: "success", text: "Category updated." });
         setRefreshVersion((version) => version + 1);
@@ -218,7 +214,6 @@ export default function CategoryManager() {
       }
       if (response.kind !== "success") return;
       setValues(toCategoryFormValues());
-      setSlugEdited(false);
       setErrors({});
       setNotice({ kind: "success", text: "Category created." });
       setQuery((current) => ({ ...current, page: 1 }));
@@ -318,22 +313,21 @@ export default function CategoryManager() {
               />
               <CategoryFormFieldError errors={errors} name="name" />
             </label>
-            <label className="admin-category-form__field">
-              <span>Slug <b aria-hidden="true">*</b></span>
-              <input
-                value={values.slug}
-                maxLength={200}
-                disabled={saving}
-                aria-invalid={Boolean(errors.slug)}
-                aria-describedby={errors.slug ? "slug-error" : "category-slug-hint"}
-                onChange={(event) => {
-                  setSlugEdited(true);
-                  updateField("slug", event.target.value);
-                }}
-              />
-              {!errors.slug ? <span className="admin-category-form__hint" id="category-slug-hint">Lowercase words separated by single hyphens.</span> : null}
-              <CategoryFormFieldError errors={errors} name="slug" />
-            </label>
+            {editCategory ? (
+              <label className="admin-category-form__field">
+                <span>URL handle <b aria-hidden="true">*</b></span>
+                <input
+                  value={values.slug}
+                  maxLength={200}
+                  disabled={saving}
+                  aria-invalid={Boolean(errors.slug)}
+                  aria-describedby={errors.slug ? "slug-error" : "category-slug-hint"}
+                  onChange={(event) => updateField("slug", event.target.value)}
+                />
+                {!errors.slug ? <span className="admin-category-form__hint" id="category-slug-hint">This appears in the category page address.</span> : null}
+                <CategoryFormFieldError errors={errors} name="slug" />
+              </label>
+            ) : null}
             <label className="admin-category-form__field admin-category-form__field--wide">
               <span>Description</span>
               <textarea
@@ -397,7 +391,7 @@ export default function CategoryManager() {
         </div>
         <div className="admin-category-controls">
           <label className="admin-category-search">
-            <span className="admin-sr-only">Search categories by name or slug</span>
+            <span className="admin-sr-only">Search categories by name</span>
             <input
               type="search"
               value={searchInput}

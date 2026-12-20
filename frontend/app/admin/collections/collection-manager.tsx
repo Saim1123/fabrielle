@@ -32,7 +32,7 @@ import {
 import type { CreateCollectionInput, UpdateCollectionInput } from "@/lib/schemas/collection.mts";
 
 type PendingAction = "create" | "update" | "delete" | null;
-type CollectionField = Exclude<keyof CollectionFormValues, "isActive">;
+type CollectionField = Exclude<keyof CollectionFormValues, "isActive" | "name">;
 
 const initialQuery: AdminCollectionListQuery = {
   page: 1,
@@ -85,7 +85,6 @@ export default function CollectionManager() {
   const [values, setValues] = useState<CollectionFormValues>(() => toCollectionFormValues());
   const [errors, setErrors] = useState<CollectionFormErrors>({});
   const [editCollection, setEditCollection] = useState<AdminCollection | null>(null);
-  const [slugEdited, setSlugEdited] = useState(false);
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [busyCollectionId, setBusyCollectionId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ kind: "success" | "error"; text: string } | null>(null);
@@ -138,12 +137,12 @@ export default function CollectionManager() {
     setValues((current) => ({
       ...current,
       name,
-      ...(!editCollection && !slugEdited ? { slug: slugifyCollectionName(name) } : {}),
+      ...(!editCollection ? { slug: slugifyCollectionName(name) } : {}),
     }));
     setErrors((current) => {
       const next = { ...current };
       delete next.name;
-      if (!slugEdited) delete next.slug;
+      delete next.slug;
       return next;
     });
     setNotice(null);
@@ -153,7 +152,6 @@ export default function CollectionManager() {
     setEditCollection(null);
     setValues(toCollectionFormValues());
     setErrors({});
-    setSlugEdited(false);
     setNotice(null);
   }
 
@@ -161,7 +159,6 @@ export default function CollectionManager() {
     setEditCollection(collection);
     setValues(toCollectionFormValues(collection));
     setErrors({});
-    setSlugEdited(true);
     setNotice(null);
   }
 
@@ -196,7 +193,6 @@ export default function CollectionManager() {
         if (response.kind !== "success") return;
         setEditCollection(null);
         setValues(toCollectionFormValues());
-        setSlugEdited(false);
         setErrors({});
         setNotice({ kind: "success", text: "Collection updated." });
         setRefreshVersion((version) => version + 1);
@@ -218,7 +214,6 @@ export default function CollectionManager() {
       }
       if (response.kind !== "success") return;
       setValues(toCollectionFormValues());
-      setSlugEdited(false);
       setErrors({});
       setNotice({ kind: "success", text: "Collection created." });
       setQuery((current) => ({ ...current, page: 1 }));
@@ -318,22 +313,21 @@ export default function CollectionManager() {
               />
               <CollectionFormFieldError errors={errors} name="name" />
             </label>
-            <label className="admin-collection-form__field">
-              <span>Slug <b aria-hidden="true">*</b></span>
-              <input
-                value={values.slug}
-                maxLength={200}
-                disabled={saving}
-                aria-invalid={Boolean(errors.slug)}
-                aria-describedby={errors.slug ? "collection-slug-error" : "collection-slug-hint"}
-                onChange={(event) => {
-                  setSlugEdited(true);
-                  updateField("slug", event.target.value);
-                }}
-              />
-              {!errors.slug ? <span className="admin-collection-form__hint" id="collection-slug-hint">Lowercase words separated by single hyphens.</span> : null}
-              <CollectionFormFieldError errors={errors} name="slug" />
-            </label>
+            {editCollection ? (
+              <label className="admin-collection-form__field">
+                <span>URL handle <b aria-hidden="true">*</b></span>
+                <input
+                  value={values.slug}
+                  maxLength={200}
+                  disabled={saving}
+                  aria-invalid={Boolean(errors.slug)}
+                  aria-describedby={errors.slug ? "collection-slug-error" : "collection-slug-hint"}
+                  onChange={(event) => updateField("slug", event.target.value)}
+                />
+                {!errors.slug ? <span className="admin-collection-form__hint" id="collection-slug-hint">This appears in the collection page address.</span> : null}
+                <CollectionFormFieldError errors={errors} name="slug" />
+              </label>
+            ) : null}
             <label className="admin-collection-form__field admin-collection-form__field--wide">
               <span>Description</span>
               <textarea
@@ -395,7 +389,7 @@ export default function CollectionManager() {
         </div>
         <div className="admin-collection-controls">
           <label className="admin-collection-search">
-            <span className="admin-sr-only">Search collections by name or slug</span>
+            <span className="admin-sr-only">Search collections by name</span>
             <input
               type="search"
               value={searchInput}

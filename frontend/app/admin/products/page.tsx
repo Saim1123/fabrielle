@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import AdminProductsPage from "@/app/modules/admin/products";
+import AdminProductsPage from "@/modules/admin/products"
 
 export const metadata: Metadata = { title: "Products" };
 

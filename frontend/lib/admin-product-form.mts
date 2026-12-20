@@ -78,24 +78,26 @@ export function validateProductCreateForm(values: ProductCreateFormValues): Prod
 
   const errors: ProductCreateFormErrors = {};
   for (const issue of parsed.error.issues) {
-    const field = issue.path.length > 0 ? String(issue.path[0]) : "form";
+    const sourceField = issue.path.length > 0 ? String(issue.path[0]) : "form";
+    const field = sourceField === "slug" ? "name" : sourceField;
     let message = issue.message;
 
-    if (issue.code === "too_small" && field === "name") message = "Enter a product name.";
-    else if (issue.code === "too_small" && field === "slug") message = "Enter a product slug.";
+    if (sourceField === "slug") message = "Choose a product name with letters or numbers.";
+    else if (issue.code === "too_small" && field === "name") message = "Enter a product name.";
     else if (issue.code === "invalid_type" && field === "price") message = "Enter a valid base price.";
     else if (issue.code === "too_small" && field === "price") message = "Base price cannot be negative.";
     else if (issue.code === "invalid_type" && field === "compareAtPrice") message = "Enter a valid compare-at price.";
     else if (issue.code === "too_small" && field === "compareAtPrice") message = "Compare-at price cannot be negative.";
     else if (issue.code === "too_big" && field === "name") message = "Product name must be 200 characters or fewer.";
-    else if (issue.code === "too_big" && field === "slug") message = "Product slug must be 200 characters or fewer.";
     else if (issue.code === "too_big" && field === "shortDescription") message = "Short description must be 500 characters or fewer.";
     else if (issue.code === "too_big" && field === "description") message = "Description must be 10,000 characters or fewer.";
     else if (issue.code === "too_big" && field === "seoTitle") message = "SEO title must be 70 characters or fewer.";
     else if (issue.code === "too_big" && field === "seoDescription") message = "SEO description must be 160 characters or fewer.";
     else if (field === "form") message = "Please review the product details.";
 
-    errors[field] ??= message;
+    if (sourceField === "slug") errors.name ??= message;
+    else if (field === "name" && issue.code === "too_small") errors.name = message;
+    else errors[field] ??= message;
   }
 
   return { success: false, errors };
@@ -196,7 +198,7 @@ function safeCreateError(status: number, body: unknown): string {
   let serverError: string | null = null;
   if (isRecord(body) && typeof body.error === "string") serverError = body.error;
 
-  if (status === 409) return "A product with this slug already exists.";
+  if (status === 409) return "A product with a similar name already exists. Try a different name.";
   if (status === 401) return "Your session has expired. Sign in again and retry.";
   if (status === 403) return "You do not have permission to create products.";
   if (status === 400) {

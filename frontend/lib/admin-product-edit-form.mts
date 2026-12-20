@@ -121,7 +121,9 @@ export function validateProductEditForm(
   for (const issue of parsed.error.issues) {
     const field = issue.path.length > 0 ? String(issue.path[0]) : "form";
     let message = issue.message;
-    if (field === "price" && issue.code === "invalid_type") message = "Enter a valid base price.";
+    if (field === "slug" && issue.code === "too_small") message = "Enter a URL handle.";
+    else if (field === "slug" && issue.code === "invalid_format") message = "Use lowercase letters and numbers separated by single hyphens.";
+    else if (field === "price" && issue.code === "invalid_type") message = "Enter a valid base price.";
     else if (field === "price" && issue.code === "too_small") message = "Base price cannot be negative.";
     else if (field === "compareAtPrice" && issue.message.includes("greater than")) message = issue.message;
     else if (field === "compareAtPrice" && issue.code === "invalid_type") message = "Enter a valid compare-at price.";
@@ -189,7 +191,7 @@ function safeUpdateError(status: number, body: unknown): string {
   if (status === 401) return "Your session has expired. Sign in again and retry.";
   if (status === 403) return "You do not have permission to edit this product.";
   if (status === 404) return "Product not found. Return to the product list and reopen it.";
-  if (status === 409) return "A product with this slug already exists.";
+  if (status === 409) return "A product with a similar name already exists. Try a different name.";
   if (status === 400) {
     if (serverError === "Compare-at price must be greater than selling price.") return serverError;
     if (serverError === "The selected category does not exist.") return serverError;

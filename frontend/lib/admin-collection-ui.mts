@@ -192,14 +192,19 @@ export function validateCollectionForm(
 
   const errors: CollectionFormErrors = {};
   for (const issue of parsed.error.issues) {
-    const field = issue.path.length ? String(issue.path[0]) : "form";
+    const sourceField = issue.path.length ? String(issue.path[0]) : "form";
+    const hiddenSlug = sourceField === "slug" && mode === "create";
+    const field = hiddenSlug ? "name" : sourceField;
     let message = issue.message;
-    if (field === "name" && issue.code === "too_small") message = "Enter a collection name.";
-    else if (field === "slug" && issue.code === "too_small") message = "Enter a collection slug.";
+    if (hiddenSlug) message = "Choose a collection name with letters or numbers.";
+    else if (field === "name" && issue.code === "too_small") message = "Enter a collection name.";
+    else if (field === "slug" && issue.code === "too_small") message = "Enter a URL handle.";
     else if (field === "slug" && issue.code === "invalid_format") message = "Use lowercase letters and numbers separated by single hyphens.";
     else if (field === "imageUrl") message = "Enter a valid HTTP or HTTPS image URL, or leave it blank.";
     else if (field === "form") message = "Please review the collection details.";
-    errors[field] ??= message;
+    if (hiddenSlug) errors.name ??= message;
+    else if (field === "name" && issue.code === "too_small") errors.name = message;
+    else errors[field] ??= message;
   }
   return { success: false, errors };
 }
@@ -241,9 +246,9 @@ function safeMutationError(
       return "This collection could not be removed because a relationship is still in use. Its products were not deleted.";
     }
     if (action === "delete") return "The collection changed while you were working. Refresh and try again.";
-    return "A collection with this slug already exists.";
+    return "A collection with a similar name already exists. Try a different name.";
   }
-  if (status === 400) return "Review the collection name, slug, description, and image URL.";
+  if (status === 400) return "Review the collection name, description, and image URL.";
   return action === "create"
     ? "Unable to create collection. Please try again."
     : action === "update"
