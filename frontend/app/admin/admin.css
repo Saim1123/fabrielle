@@ -1529,27 +1529,19 @@
   gap: 15px;
 }
 
-.admin-product-form__cancel {
-  color: var(--fabrielle-ink-muted);
-  font-size: 12px;
+.admin-product-form__cancel-link {
+  display: inline-flex;
   text-decoration: none;
 }
 
 .admin-product-form__submit {
-  min-height: 45px;
-  border: 1px solid var(--fabrielle-accent-dark);
-  background: var(--fabrielle-accent-dark);
-  padding: 0 19px;
-  color: #fff;
-  cursor: pointer;
+  display: inline-flex;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: inherit;
   font: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  transition: background-color 140ms ease;
-}
-
-.admin-product-form__submit:hover {
-  background: #62311f;
+  cursor: pointer;
 }
 
 .admin-product-form__submit:disabled {
@@ -1558,7 +1550,7 @@
 }
 
 .admin-product-form__submit:focus-visible,
-.admin-product-form__cancel:focus-visible,
+.admin-product-form__cancel-link:focus-visible,
 .admin-product-form__back:focus-visible,
 .admin-product-form__slug-control button:focus-visible,
 .admin-product-form__retry:focus-visible {
@@ -1614,9 +1606,6 @@
     justify-content: space-between;
   }
 
-  .admin-product-form__submit {
-    flex: 1;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3315,7 +3304,7 @@
   border-color: #e3e3e3;
 }
 
-.admin-root :is(.admin-products__add, .admin-products__state-link, .admin-category-save, .admin-collection-save, .admin-variant-manager__primary-button, .admin-product-form__submit) {
+.admin-root :is(.admin-products__add, .admin-products__state-link, .admin-category-save, .admin-collection-save, .admin-variant-manager__primary-button) {
   min-height: 38px;
   border: 1px solid var(--admin-primary);
   border-radius: 7px;
@@ -3329,12 +3318,12 @@
   box-shadow: 0 1px 0 rgb(0 0 0 / 10%);
 }
 
-.admin-root :is(.admin-products__add, .admin-products__state-link, .admin-category-save, .admin-collection-save, .admin-variant-manager__primary-button, .admin-product-form__submit):hover:not(:disabled) {
+.admin-root :is(.admin-products__add, .admin-products__state-link, .admin-category-save, .admin-collection-save, .admin-variant-manager__primary-button):hover:not(:disabled) {
   border-color: #111;
   background: #111;
 }
 
-.admin-root :is(.admin-category-secondary, .admin-collection-secondary, .admin-variant-manager__secondary-button, .admin-products__retry, .admin-product-form__cancel, .admin-product-form__retry, .admin-product-form__slug-control button) {
+.admin-root :is(.admin-category-secondary, .admin-collection-secondary, .admin-variant-manager__secondary-button, .admin-products__retry, .admin-product-form__retry, .admin-product-form__slug-control button) {
   min-height: 36px;
   border: 1px solid #d6d6d6;
   border-radius: 7px;
@@ -3502,7 +3491,7 @@
   .admin-root :is(.admin-category-form__fields, .admin-collection-form__fields, .admin-product-form__fields, .admin-product-form__fields--two) { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .admin-root :is(.admin-category-form__field--wide, .admin-collection-form__field--wide, .admin-product-form__field--wide) { grid-column: auto; }
   .admin-category-controls, .admin-collection-controls { grid-template-columns: minmax(0, 1fr); }
-  .admin-root :is(.admin-products__add, .admin-products__state-link, .admin-category-save, .admin-collection-save, .admin-product-form__submit) { width: 100%; }
+  .admin-root :is(.admin-products__add, .admin-products__state-link, .admin-category-save, .admin-collection-save) { width: 100%; }
   .admin-root :is(.admin-category-form__footer, .admin-collection-form__footer) { align-items: stretch; flex-direction: column; }
   .admin-header__account { gap: 7px; }
 }

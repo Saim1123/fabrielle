@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { PlusIcon, XIcon } from "lucide-react";
+import { Button } from "@/components/button";
 
 import {
   createProductSubmitter,
@@ -457,9 +459,15 @@ export default function ProductCreateForm() {
         <div className="admin-product-form__actions">
           <p>Variants and images can be added after the product is created.</p>
           <div>
-            <Link className="admin-product-form__cancel" href="/admin/products">Cancel</Link>
-            <button className="admin-product-form__submit" type="submit" disabled={saving}>
-              {saving ? "Creating product…" : "Create product"}
+            <Link className="admin-product-form__cancel-link" href="/admin/products">
+              <Button text="Cancel" icon={XIcon} variant="secondary" />
+            </Link>
+            <button
+              className="admin-product-form__submit"
+              type="submit"
+              disabled={saving}
+            >
+              <Button text={saving ? "Creating product…" : "Create product"} icon={PlusIcon} />
             </button>
           </div>
         </div>

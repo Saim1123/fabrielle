@@ -11,6 +11,7 @@ import {
   SettingsIcon,
   TagIcon,
 } from "lucide-react";
+import { Button } from "@/components/button";
 
 import type { UserRole } from "@/app/generated/prisma/enums";
 
@@ -169,10 +170,7 @@ export default function AdminShell({ account, children }: AdminShellProps) {
             <div className="admin-header__account">
               {pathname === "/admin/products" && (
                 <Link href="/admin/products/new" aria-label="Add product">
-                  <span className="flex items-center gap-1 bg-black text-white py-1.5 px-3 rounded-3xl opacity-90 hover:opacity-100">
-                    <PlusIcon size={16} />
-                    <span>Product</span>
-                  </span>
+                  <Button text="Product" icon={PlusIcon} />
                 </Link>
               )}
             </div>

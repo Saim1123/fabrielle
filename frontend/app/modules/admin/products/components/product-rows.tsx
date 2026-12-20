@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PlusIcon } from "lucide-react";
+import { Button } from "@/components/button";
 
 import { ProductImage } from "./product-image";
 
@@ -70,10 +71,7 @@ export const ProductRows = ({
                         New products will appear here as soon as they are added.
                       </p>
                       <Link href="/admin/products/new" aria-label="Add product">
-                        <span className="flex items-center gap-1 bg-black text-white py-1.5 px-3 rounded-3xl opacity-90 hover:opacity-100">
-                          <PlusIcon size={16} />
-                          <span>Add your first product</span>
-                        </span>
+                        <Button text="Add your first product" icon={PlusIcon} />
                       </Link>
                     </>
                   ) : (
