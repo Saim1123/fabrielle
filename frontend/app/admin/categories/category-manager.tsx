@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useEffect, useState, type FormEvent } from "react";
 import {
-  ArrowLeftIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   PencilIcon,
@@ -276,31 +275,15 @@ export default function CategoryManager() {
 
   return (
     <div className="admin-category-manager">
-      <div className="admin-category-manager__topline">
-        <p className="admin-page-kicker">Catalog · Organization</p>
-        <span>Category management</span>
-      </div>
-      <header className="admin-category-manager__heading">
-        <div>
-          <h1 className="admin-page-title">Categories</h1>
-          <p className="admin-page-intro">Shape a clear path through the Fabrielle collection.</p>
-        </div>
-        <Button type="link" href="/admin" text="Return to overview" icon={ArrowLeftIcon} variant="secondary" />
-      </header>
-
-      {notice ? (
+      {notice && (
         <p className={notice.kind === "error" ? "admin-category-notice admin-category-notice--error" : "admin-category-notice admin-category-notice--success"} role={notice.kind === "error" ? "alert" : "status"}>
           {notice.text}
         </p>
-      ) : null}
+      )}
 
       <section className="admin-category-form-panel" aria-labelledby="category-form-title">
         <div className="admin-category-form-panel__heading">
-          <div>
-            <p className="admin-page-kicker">{editCategory ? "Category details" : "New category"}</p>
-            <h2 id="category-form-title">{editCategory ? "Edit “" + editCategory.name + "”" : "Add a category"}</h2>
-          </div>
-          {editCategory ? (
+          {editCategory && (
             <Button
               type="button"
               disabled={saving}
@@ -309,7 +292,7 @@ export default function CategoryManager() {
               icon={XIcon}
               variant="secondary"
             />
-          ) : null}
+          )}
         </div>
         <form id="category-form" className="admin-category-form" noValidate onSubmit={(event) => void handleSubmit(event)}>
           <div className="admin-category-form__fields">
@@ -325,7 +308,7 @@ export default function CategoryManager() {
               />
               <CategoryFormFieldError errors={errors} name="name" />
             </label>
-            {editCategory ? (
+            {editCategory && (
               <label className="admin-category-form__field">
                 <span>URL handle <b aria-hidden="true">*</b></span>
                 <input
@@ -336,10 +319,10 @@ export default function CategoryManager() {
                   aria-describedby={errors.slug ? "slug-error" : "category-slug-hint"}
                   onChange={(event) => updateField("slug", event.target.value)}
                 />
-                {!errors.slug ? <span className="admin-category-form__hint" id="category-slug-hint">This appears in the category page address.</span> : null}
+                {!errors.slug && <span className="admin-category-form__hint" id="category-slug-hint">This appears in the category page address.</span>}
                 <CategoryFormFieldError errors={errors} name="slug" />
               </label>
-            ) : null}
+            )}
             <label className="admin-category-form__field admin-category-form__field--wide">
               <span>Description</span>
               <textarea
@@ -478,7 +461,7 @@ export default function CategoryManager() {
           </div>
         )}
 
-        {data && data.pagination.totalPages > 0 ? (
+        {(data && data.pagination.totalPages > 0) && (
           <nav className="admin-category-pagination" aria-label="Category pages">
             <span>Page {data.pagination.page} of {data.pagination.totalPages}</span>
             <div>
@@ -486,7 +469,7 @@ export default function CategoryManager() {
               <Button type="button" disabled={!data.pagination.hasNextPage || loading} onClick={() => setQuery((current) => ({ ...current, page: current.page + 1 }))} text="Next" icon={ChevronRightIcon} variant="secondary" />
             </div>
           </nav>
-        ) : null}
+        )}
       </section>
     </div>
   );

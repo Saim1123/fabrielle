@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useEffect, useState, type FormEvent } from "react";
 import {
-  ArrowLeftIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   PencilIcon,
@@ -276,31 +275,15 @@ export default function CollectionManager() {
 
   return (
     <div className="admin-collection-manager">
-      <div className="admin-collection-manager__topline">
-        <p className="admin-page-kicker">Catalog · Organization</p>
-        <span>Collection management</span>
-      </div>
-      <header className="admin-collection-manager__heading">
-        <div>
-          <h1 className="admin-page-title">Collections</h1>
-          <p className="admin-page-intro">Gather seasonal edits and stories in one considered place.</p>
-        </div>
-        <Button type="link" href="/admin" text="Return to overview" icon={ArrowLeftIcon} variant="secondary" />
-      </header>
-
-      {notice ? (
+      {notice && (
         <p className={notice.kind === "error" ? "admin-collection-notice admin-collection-notice--error" : "admin-collection-notice admin-collection-notice--success"} role={notice.kind === "error" ? "alert" : "status"}>
           {notice.text}
         </p>
-      ) : null}
+      )}
 
       <section className="admin-collection-form-panel" aria-labelledby="collection-form-title">
         <div className="admin-collection-form-panel__heading">
-          <div>
-            <p className="admin-page-kicker">{editCollection ? "Collection details" : "New collection"}</p>
-            <h2 id="collection-form-title">{editCollection ? "Edit “" + editCollection.name + "”" : "Add a collection"}</h2>
-          </div>
-          {editCollection ? (
+          {editCollection && (
             <Button
               type="button"
               disabled={saving}
@@ -309,7 +292,7 @@ export default function CollectionManager() {
               icon={XIcon}
               variant="secondary"
             />
-          ) : null}
+          )}
         </div>
         <form id="collection-form" className="admin-collection-form" noValidate onSubmit={(event) => void handleSubmit(event)}>
           <div className="admin-collection-form__fields">
@@ -325,7 +308,7 @@ export default function CollectionManager() {
               />
               <CollectionFormFieldError errors={errors} name="name" />
             </label>
-            {editCollection ? (
+            {editCollection && (
               <label className="admin-collection-form__field">
                 <span>URL handle <b aria-hidden="true">*</b></span>
                 <input
@@ -336,10 +319,11 @@ export default function CollectionManager() {
                   aria-describedby={errors.slug ? "collection-slug-error" : "collection-slug-hint"}
                   onChange={(event) => updateField("slug", event.target.value)}
                 />
-                {!errors.slug ? <span className="admin-collection-form__hint" id="collection-slug-hint">This appears in the collection page address.</span> : null}
+                {!errors.slug && <span className="admin-collection-form__hint" id="collection-slug-hint">This appears in the collection page address.</span>}
                 <CollectionFormFieldError errors={errors} name="slug" />
               </label>
-            ) : null}
+            )}
+
             <label className="admin-collection-form__field admin-collection-form__field--wide">
               <span>Description</span>
               <textarea
@@ -476,7 +460,7 @@ export default function CollectionManager() {
           </div>
         )}
 
-        {data && data.pagination.totalPages > 0 ? (
+        {(data && data.pagination.totalPages > 0) && (
           <nav className="admin-collection-pagination" aria-label="Collection pages">
             <span>Page {data.pagination.page} of {data.pagination.totalPages}</span>
             <div>
@@ -484,7 +468,7 @@ export default function CollectionManager() {
               <Button type="button" disabled={!data.pagination.hasNextPage || loading} onClick={() => setQuery((current) => ({ ...current, page: current.page + 1 }))} text="Next" icon={ChevronRightIcon} variant="secondary" />
             </div>
           </nav>
-        ) : null}
+        )}
       </section>
     </div>
   );
