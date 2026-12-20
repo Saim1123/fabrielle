@@ -4,6 +4,7 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { ArrowLeftIcon, SaveIcon } from "lucide-react";
 import { Button } from "@/components/button";
 import { useAdminHeaderAction } from "@/app/admin/admin-header-action";
+import CollectionPicker from "@/app/admin/products/components/collection-picker";
 
 import {
   buildProductEditPayload,
@@ -36,53 +37,6 @@ function mergedOptions(
   const options = new Map(state.options.map((option) => [option.id, option]));
   for (const option of current) options.set(option.id, options.get(option.id) ?? option);
   return [...options.values()].sort((left, right) => left.name.localeCompare(right.name));
-}
-
-function CollectionOptions({
-  state,
-  options,
-  selected,
-  disabled,
-  onToggle,
-  onRetry,
-}: {
-  state: LookupViewState;
-  options: ProductLookupOption[];
-  selected: string[];
-  disabled: boolean;
-  onToggle: (id: string) => void;
-  onRetry: () => void;
-}) {
-  if (state.status === "loading") {
-    return <p className="admin-product-form__lookup-note" role="status">Loading collections…</p>;
-  }
-  if (state.status === "error") {
-    return (
-      <div className="admin-product-form__lookup-error" role="alert">
-        <span>Collections could not be loaded. Existing selections are preserved.</span>
-        <button className="admin-product-form__retry" type="button" onClick={onRetry}>Retry</button>
-      </div>
-    );
-  }
-  if (options.length === 0) {
-    return <p className="admin-product-form__lookup-note">No collections are available.</p>;
-  }
-
-  return (
-    <div className="admin-product-form__collection-list">
-      {options.map((collection) => (
-        <label className="admin-product-form__collection-option" key={collection.id}>
-          <input
-            type="checkbox"
-            checked={selected.includes(collection.id)}
-            disabled={disabled}
-            onChange={() => onToggle(collection.id)}
-          />
-          <span>{collection.name}</span>
-        </label>
-      ))}
-    </div>
-  );
 }
 
 export default function ProductInformationForm({
@@ -284,10 +238,8 @@ export default function ProductInformationForm({
             )}
             {fieldError(errors, "categoryId")}
           </label>
-          <fieldset className="admin-product-form__field admin-product-form__field--wide admin-product-form__collections">
-            <legend>Collections</legend>
-            <p className="admin-product-form__hint">Choose the editorial and seasonal collections for this piece.</p>
-            <CollectionOptions
+          <div className="col-span-full min-w-0">
+            <CollectionPicker
               state={lookups.collections}
               options={collectionOptions}
               selected={values.collectionIds}
@@ -296,7 +248,7 @@ export default function ProductInformationForm({
               onRetry={retryLookups}
             />
             {fieldError(errors, "collectionIds")}
-          </fieldset>
+          </div>
         </div>
 
         <section className="admin-product-edit-subsection" aria-labelledby="edit-product-pricing-title">

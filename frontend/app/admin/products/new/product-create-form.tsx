@@ -5,6 +5,7 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { PlusIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/button";
 import { useAdminHeaderAction } from "@/app/admin/admin-header-action";
+import CollectionPicker from "@/app/admin/products/components/collection-picker";
 
 import {
   createProductSubmitter,
@@ -57,48 +58,6 @@ function LookupRetry({ onRetry }: { onRetry: () => void }) {
     <button className="admin-product-form__retry" type="button" onClick={onRetry}>
       Retry
     </button>
-  );
-}
-
-function CollectionOptions({
-  state,
-  selected,
-  onToggle,
-  onRetry,
-}: {
-  state: LookupViewState;
-  selected: string[];
-  onToggle: (id: string) => void;
-  onRetry: () => void;
-}) {
-  if (state.status === "loading") {
-    return <p className="admin-product-form__lookup-note" role="status">Loading collections…</p>;
-  }
-  if (state.status === "error") {
-    return (
-      <div className="admin-product-form__lookup-error" role="alert">
-        <span>{lookupErrorText("Collections")}</span>
-        <LookupRetry onRetry={onRetry} />
-      </div>
-    );
-  }
-  if (state.options.length === 0) {
-    return <p className="admin-product-form__lookup-note">No collections are available yet. You can still create this product.</p>;
-  }
-
-  return (
-    <div className="admin-product-form__collection-list">
-      {state.options.map((collection) => (
-        <label className="admin-product-form__collection-option" key={collection.id}>
-          <input
-            type="checkbox"
-            checked={selected.includes(collection.id)}
-            onChange={() => onToggle(collection.id)}
-          />
-          <span>{collection.name}</span>
-        </label>
-      ))}
-    </div>
   );
 }
 
@@ -304,17 +263,15 @@ export default function ProductCreateForm() {
               {fieldError(fieldErrors, "categoryId")}
             </label>
 
-            <fieldset className="admin-product-form__field admin-product-form__field--wide admin-product-form__collections">
-              <legend>Collections</legend>
-              <p className="admin-product-form__hint">Choose any seasonal or editorial collections for this piece.</p>
-              <CollectionOptions
+            <div className="col-span-full min-w-0">
+              <CollectionPicker
                 state={collections}
                 selected={values.collectionIds}
                 onToggle={toggleCollection}
                 onRetry={retryLookups}
               />
               {fieldError(fieldErrors, "collectionIds")}
-            </fieldset>
+            </div>
           </div>
         </section>
 
