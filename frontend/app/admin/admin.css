@@ -3287,30 +3287,6 @@
   background-color: #fff;
 }
 
-.admin-products__tabs {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  border-bottom: 1px solid #e8e8e8;
-  margin: 0 0 12px;
-  padding: 0 4px 8px;
-}
-
-.admin-products__tab {
-  min-height: 32px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  padding: 0 11px;
-  color: #555;
-  cursor: pointer;
-  font: inherit;
-  font-size: 12px;
-}
-
-.admin-products__tab:hover { background: #f4f4f4; }
-.admin-products__tab[aria-pressed="true"] { background: #ededed; color: #202223; font-weight: 600; }
-
 .admin-products__notice--info {
   border: 0 !important;
   border-radius: 8px !important;
@@ -3600,7 +3576,7 @@
   line-height: 1.5 !important;
 }
 
-.admin-root :where(.admin-account__name, .admin-sidebar__footer-value, .admin-nav__link, .admin-product-table th, .admin-product-status, .admin-category-status, .admin-collection-status, .admin-variant-status, .admin-products__tab),
+.admin-root :where(.admin-account__name, .admin-sidebar__footer-value, .admin-nav__link, .admin-product-table th, .admin-product-status, .admin-category-status, .admin-collection-status, .admin-variant-status),
 .admin-login-root :where(.admin-login-field > span) {
   font-size: 13px !important;
   font-weight: 500 !important;
@@ -3610,10 +3586,6 @@
 .admin-root :where(.admin-brand__name) {
   font-size: 14px !important;
   font-weight: 700 !important;
-}
-
-.admin-root :where(.admin-products__tab) {
-  font-size: 14px !important;
 }
 
 .admin-root :where(strong, b),

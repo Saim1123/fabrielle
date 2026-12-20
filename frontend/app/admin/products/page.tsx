@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
-import ProductListing from "./product-listing";
+import AdminProductsPage from "@/app/modules/admin/products";
 
 export const metadata: Metadata = { title: "Products" };
 
-export default function AdminProductsPage() {
-  return <ProductListing />;
+export default function Page() {
+  return <AdminProductsPage />;
 }
