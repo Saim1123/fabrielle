@@ -17,12 +17,28 @@ type AdminShellProps = {
 };
 
 const navigation = [
-  { label: "Overview", href: "/admin" },
-  { label: "Products", href: "/admin/products" },
-  { label: "Categories", href: "/admin/categories" },
-  { label: "Collections", href: "/admin/collections" },
-  { label: "Settings", href: "/admin/settings" },
+  { label: "Overview", href: "/admin", icon: "overview" },
+  { label: "Products", href: "/admin/products", icon: "products" },
+  { label: "Categories", href: "/admin/categories", icon: "categories" },
+  { label: "Collections", href: "/admin/collections", icon: "collections" },
+  { label: "Settings", href: "/admin/settings", icon: "settings" },
 ] as const;
+
+function NavigationIcon({ name }: { name: (typeof navigation)[number]["icon"] }) {
+  const paths = {
+    overview: <><path d="m3.5 10 8.5-7 8.5 7" /><path d="M5.5 9v11h13V9M9.5 20v-6h5v6" /></>,
+    products: <><path d="m12 2.8 8.2 4.4v9.6L12 21.2l-8.2-4.4V7.2L12 2.8Z" /><path d="m3.8 7.2 8.2 4.5 8.2-4.5M12 11.7v9.5" /></>,
+    categories: <><rect x="3.5" y="3.5" width="7" height="7" rx="1" /><rect x="13.5" y="3.5" width="7" height="7" rx="1" /><rect x="3.5" y="13.5" width="7" height="7" rx="1" /><rect x="13.5" y="13.5" width="7" height="7" rx="1" /></>,
+    collections: <><path d="M3.5 7.5h6l2 2h9v9.8h-17V7.5Z" /><path d="M3.5 7.5V5.2h6l2 2h6" /></>,
+    settings: <><path d="M4 6h16M4 12h16M4 18h16" /><circle cx="9" cy="6" r="2" /><circle cx="15" cy="12" r="2" /><circle cx="8" cy="18" r="2" /></>,
+  };
+
+  return (
+    <svg className="admin-nav__icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      {paths[name]}
+    </svg>
+  );
+}
 
 function titleForPath(pathname: string): string {
   const current = navigation.find(
@@ -123,6 +139,7 @@ export default function AdminShell({ account, children }: AdminShellProps) {
                   aria-current={active ? "page" : undefined}
                   onClick={() => setMobileMenuOpen(false)}
                 >
+                  <NavigationIcon name={item.icon} />
                   {item.label}
                 </Link>
               );
