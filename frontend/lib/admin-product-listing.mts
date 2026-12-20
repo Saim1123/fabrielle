@@ -8,8 +8,6 @@ export type AdminProductListQuery = {
   limit: number;
   search: string;
   status: AdminProductStatusFilter;
-  sortBy: AdminProductSortField;
-  sortOrder: AdminProductSortOrder;
 };
 
 export type AdminProductListItem = {
@@ -49,8 +47,6 @@ export function buildAdminProductListUrl(query: AdminProductListQuery): string {
   const params = new URLSearchParams({
     page: String(query.page),
     limit: String(query.limit),
-    sortBy: query.sortBy,
-    sortOrder: query.sortOrder,
   });
   const search = query.search.trim();
 

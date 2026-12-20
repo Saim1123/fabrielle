@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PlusIcon } from "lucide-react";
 
 import { ProductImage } from "./product-image";
 
@@ -64,21 +65,15 @@ export const ProductRows = ({
                 <div className="admin-products__table-empty">
                   {emptyState === "empty" ? (
                     <>
-                      <span
-                        className="admin-products__empty-mark"
-                        aria-hidden="true"
-                      >
-                        F
-                      </span>
                       <h3>Your catalog is ready for its first piece.</h3>
                       <p>
                         New products will appear here as soon as they are added.
                       </p>
-                      <Link
-                        className="admin-products__state-link"
-                        href="/admin/products/new"
-                      >
-                        Add your first product
+                      <Link href="/admin/products/new" aria-label="Add product">
+                        <span className="flex items-center gap-1 bg-black text-white py-1.5 px-3 rounded-3xl opacity-90 hover:opacity-100">
+                          <PlusIcon size={16} />
+                          <span>Add your first product</span>
+                        </span>
                       </Link>
                     </>
                   ) : (

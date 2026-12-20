@@ -11,8 +11,6 @@ import {
   ProductStatusAction,
   submitProductStatusAction,
   type AdminProductListQuery,
-  type AdminProductSortField,
-  type AdminProductSortOrder,
   type AdminProductStatusFilter,
 } from "@/lib/admin-product-listing.mts";
 
@@ -41,8 +39,6 @@ const AdminProductsPage = () => {
   const [searchInput, setSearchInput] = React.useState("");
   const [search, setSearch] = React.useState("");
   const [status, setStatus] = React.useState<AdminProductStatusFilter>("ALL");
-  const [sortBy, setSortBy] = React.useState<AdminProductSortField>("createdAt");
-  const [sortOrder, setSortOrder] = React.useState<AdminProductSortOrder>("desc");
   const [page, setPage] = React.useState(1);
   const [refreshVersion, setRefreshVersion] = React.useState(0);
   const [settled, setSettled] = React.useState<{
@@ -61,8 +57,6 @@ const AdminProductsPage = () => {
     limit: 20,
     search,
     status,
-    sortBy,
-    sortOrder,
   };
   const requestUrl = buildAdminProductListUrl(query);
   const requestKey = `${requestUrl}::${refreshVersion}`;
@@ -157,16 +151,6 @@ const AdminProductsPage = () => {
     setBusyProductId(null);
   }
 
-  function updateSortBy(value: string) {
-    setSortBy(value as AdminProductSortField);
-    setPage(1);
-  }
-
-  function updateSortOrder(value: string) {
-    setSortOrder(value as AdminProductSortOrder);
-    setPage(1);
-  }
-
   function clearFilters() {
     setSearchInput("");
     setSearch("");
@@ -183,11 +167,7 @@ const AdminProductsPage = () => {
   });
 
   return (
-    <section className="admin-products" aria-labelledby="admin-products-title">
-      <h2 className="admin-sr-only" id="admin-products-title">
-        Products
-      </h2>
-
+    <section className="flex flex-col gap-3" aria-labelledby="admin-products-title">
       {actionMessage && (
         <div
           className={`admin-products__notice admin-products__notice--${actionMessage.kind}`}
@@ -197,54 +177,13 @@ const AdminProductsPage = () => {
         </div>
       )}
 
-      <div
-        className="admin-products__controls"
-        role="group"
-        aria-label="Product list controls"
-      >
-        <label className="admin-products__search">
-          <span className="admin-sr-only">Search products</span>
-          <input
-            type="search"
-            value={searchInput}
-            placeholder="Search products"
-            onChange={(event) => {
-              setSearchInput(event.target.value);
-              setPage(1);
-            }}
-          />
-        </label>
-        <label>
-          <span>Sort by</span>
-          <select
-            value={sortBy}
-            onChange={(event) => updateSortBy(event.target.value)}
-          >
-            <option value="createdAt">Created date</option>
-            <option value="updatedAt">Updated date</option>
-            <option value="name">Name</option>
-            <option value="price">Price</option>
-          </select>
-        </label>
-        <label>
-          <span>Order</span>
-          <select
-            value={sortOrder}
-            onChange={(event) => updateSortOrder(event.target.value)}
-          >
-            <option value="desc">Descending</option>
-            <option value="asc">Ascending</option>
-          </select>
-        </label>
+      <div>
+        <input
+          type="search"
+          placeholder="Search and filter"
+          className="w-full border border-gray-400 px-4 py-1.5 rounded-3xl"
+        />
       </div>
-
-      <p
-        className="admin-products__notice admin-products__notice--info"
-        role="note"
-      >
-        Currency for existing prices is unverified; stored amounts are shown
-        without a currency label.
-      </p>
 
       {viewState === "loading" && <ProductLoadingRows />}
 
