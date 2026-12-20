@@ -119,11 +119,6 @@ export const ProductRows = ({
                     >
                       {product.name}
                     </Link>
-                    <span className="admin-product-table__slug">/{product.slug}</span>
-                    <span className="admin-product-table__variants">
-                      {product.variantCount}{" "}
-                      {product.variantCount === 1 ? "variant" : "variants"}
-                    </span>
                   </div>
                 </td>
                 <td data-label="Category">
