@@ -41,7 +41,7 @@ body {
   min-height: 100vh;
   background: var(--fabrielle-canvas);
   color: var(--fabrielle-ink);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--admin-font);
 }
 
 .admin-sr-only {
@@ -221,7 +221,7 @@ body {
   overflow: hidden;
   background: var(--fabrielle-surface-muted);
   color: #b5a596;
-  font-family: var(--fabrielle-serif);
+  font-family: var(--admin-font);
   font-size: 25px;
 }
 
@@ -333,11 +333,11 @@ body {
   place-items: center;
   border: 1px solid var(--fabrielle-border);
   color: var(--fabrielle-accent);
-  font-family: var(--fabrielle-serif);
+  font-family: var(--admin-font);
   font-size: 21px;
 }
 
-.admin-products__state h3 { margin: 0; color: var(--fabrielle-ink); font-family: var(--fabrielle-serif); font-size: 21px; font-weight: 400; }
+.admin-products__state h3 { margin: 0; color: var(--fabrielle-ink); font-family: var(--admin-font); font-size: 21px; font-weight: 400; }
 .admin-products__state p { margin: 9px 0 18px; color: var(--fabrielle-ink-muted); font-size: 12px; line-height: 1.6; }
 .admin-products__state-link { min-height: 39px; font-size: 11px; }
 
@@ -389,7 +389,7 @@ body {
   min-height: 100vh;
   background: var(--fabrielle-canvas);
   color: var(--fabrielle-ink);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--admin-font);
 }
 
 .admin-root *,
@@ -424,7 +424,7 @@ body {
 
 .admin-brand__name {
   display: block;
-  font-family: var(--fabrielle-serif);
+  font-family: var(--admin-font);
   font-size: 24px;
   font-weight: 600;
   letter-spacing: 0.18em;
@@ -496,7 +496,7 @@ body {
 .admin-sidebar__footer-value {
   display: block;
   margin-top: 7px;
-  font-family: var(--fabrielle-serif);
+  font-family: var(--admin-font);
   font-size: 16px;
 }
 
@@ -522,7 +522,7 @@ body {
 
 .admin-header__page-title {
   margin: 0;
-  font-family: var(--fabrielle-serif);
+  font-family: var(--admin-font);
   font-size: 25px;
   font-weight: 500;
   letter-spacing: -0.02em;
@@ -564,7 +564,7 @@ body {
   border: 1px solid #d8c4b4;
   background: #f5eee7;
   color: var(--fabrielle-accent-dark);
-  font-family: var(--fabrielle-serif);
+  font-family: var(--admin-font);
   font-size: 15px;
 }
 
@@ -612,7 +612,7 @@ body {
   place-items: center;
   background: var(--fabrielle-canvas);
   color: var(--fabrielle-ink-muted);
-  font-family: var(--fabrielle-serif);
+  font-family: var(--admin-font);
   font-size: 18px;
 }
 
@@ -633,7 +633,7 @@ body {
 
 .admin-page-title {
   margin: 0;
-  font-family: var(--fabrielle-serif);
+  font-family: var(--admin-font);
   font-size: clamp(30px, 3.5vw, 44px);
   font-weight: 500;
   letter-spacing: -0.035em;
@@ -669,7 +669,7 @@ body {
 .admin-welcome-panel__title {
   max-width: 690px;
   margin: 0;
-  font-family: var(--fabrielle-serif);
+  font-family: var(--admin-font);
   font-size: clamp(33px, 5vw, 57px);
   font-weight: 400;
   letter-spacing: -0.04em;
@@ -694,7 +694,7 @@ body {
 
 .admin-workspace-heading h2 {
   margin: 0;
-  font-family: var(--fabrielle-serif);
+  font-family: var(--admin-font);
   font-size: 22px;
   font-weight: 500;
 }
@@ -737,7 +737,7 @@ body {
 
 .admin-workspace-card h3 {
   margin: 20px 0 0;
-  font-family: var(--fabrielle-serif);
+  font-family: var(--admin-font);
   font-size: 21px;
   font-weight: 500;
 }
@@ -768,7 +768,7 @@ body {
 
 .admin-section-panel h2 {
   margin: 20px 0 0;
-  font-family: var(--fabrielle-serif);
+  font-family: var(--admin-font);
   font-size: clamp(28px, 4vw, 38px);
   font-weight: 500;
 }
@@ -813,7 +813,7 @@ body {
   display: block;
   margin-bottom: 40px;
   color: var(--fabrielle-ink);
-  font-family: var(--fabrielle-serif);
+  font-family: var(--admin-font);
   font-size: 23px;
   font-weight: 600;
   letter-spacing: 0.18em;
@@ -822,7 +822,7 @@ body {
 
 .admin-login-title {
   margin: 0;
-  font-family: var(--fabrielle-serif);
+  font-family: var(--admin-font);
   font-size: 34px;
   font-weight: 500;
   letter-spacing: -0.03em;
@@ -1225,14 +1225,14 @@ body {
 .admin-product-form__section-heading > span {
   padding-top: 3px;
   color: var(--fabrielle-accent);
-  font-family: var(--fabrielle-serif);
+  font-family: var(--admin-font);
   font-size: 13px;
 }
 
 .admin-product-form__section-heading h3 {
   margin: 0;
   color: var(--fabrielle-ink);
-  font-family: var(--fabrielle-serif);
+  font-family: var(--admin-font);
   font-size: 21px;
   font-weight: 500;
 }
@@ -1723,7 +1723,7 @@ body {
 .admin-variant-product-summary h2 {
   margin: 5px 0 3px;
   color: var(--fabrielle-ink);
-  font-family: var(--fabrielle-serif);
+  font-family: var(--admin-font);
   font-size: 24px;
   font-weight: 500;
 }
@@ -1799,7 +1799,7 @@ body {
 .admin-variant-section__heading h2 {
   margin: 0;
   color: var(--fabrielle-ink);
-  font-family: var(--fabrielle-serif);
+  font-family: var(--admin-font);
   font-size: 21px;
   font-weight: 500;
 }
@@ -1820,7 +1820,7 @@ body {
 .admin-variant-manager__state h2 {
   margin: 0;
   color: var(--fabrielle-ink);
-  font-family: var(--fabrielle-serif);
+  font-family: var(--admin-font);
   font-size: 18px;
   font-weight: 500;
 }
@@ -2198,7 +2198,7 @@ body {
 .admin-product-image-add__heading h3 {
   margin: 0;
   color: var(--fabrielle-ink);
-  font-family: var(--fabrielle-serif);
+  font-family: var(--admin-font);
   font-size: 22px;
   font-weight: 500;
 }
@@ -2233,7 +2233,7 @@ body {
 .admin-product-image-gallery__state h3 {
   margin: 0 0 7px;
   color: var(--fabrielle-ink);
-  font-family: var(--fabrielle-serif);
+  font-family: var(--admin-font);
   font-size: 18px;
   font-weight: 500;
 }
@@ -2273,7 +2273,7 @@ body {
   place-items: center;
   padding: 16px;
   color: var(--fabrielle-ink-muted);
-  font-family: var(--fabrielle-serif);
+  font-family: var(--admin-font);
   font-size: 14px;
   text-align: center;
 }
@@ -2534,7 +2534,7 @@ body {
 .admin-category-list__heading h2 {
   margin: 0;
   color: var(--fabrielle-ink);
-  font-family: var(--fabrielle-serif);
+  font-family: var(--admin-font);
   font-size: 21px;
   font-weight: 500;
 }
@@ -2667,7 +2667,7 @@ body {
 .admin-category-table__identity > span { display: grid; min-width: 0; gap: 3px; }
 .admin-category-table__identity strong { color: var(--fabrielle-ink); font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
 .admin-category-table__identity small { color: var(--fabrielle-ink-muted); font-size: 10px; overflow-wrap: anywhere; }
-.admin-category-image { position: relative; display: grid; width: 43px; height: 53px; flex: 0 0 auto; place-items: center; overflow: hidden; background: var(--fabrielle-surface-muted); color: var(--fabrielle-accent-dark); font-family: var(--fabrielle-serif); font-size: 15px; }
+.admin-category-image { position: relative; display: grid; width: 43px; height: 53px; flex: 0 0 auto; place-items: center; overflow: hidden; background: var(--fabrielle-surface-muted); color: var(--fabrielle-accent-dark); font-family: var(--admin-font); font-size: 15px; }
 .admin-category-image img { object-fit: cover; }
 .admin-category-table__description { max-width: 290px; line-height: 1.5; overflow-wrap: anywhere; }
 .admin-category-status { display: inline-flex; align-items: center; border: 1px solid var(--fabrielle-border); padding: 5px 8px; font-size: 9px; font-weight: 600; }
@@ -2680,7 +2680,7 @@ body {
 .admin-category-table__actions .admin-category-table__delete { color: #8b352b; }
 
 .admin-category-state { border: 1px solid #eee8e1; background: var(--fabrielle-canvas); padding: 28px 18px; color: var(--fabrielle-ink-muted); text-align: center; }
-.admin-category-state h3 { margin: 0 0 7px; color: var(--fabrielle-ink); font-family: var(--fabrielle-serif); font-size: 19px; font-weight: 500; }
+.admin-category-state h3 { margin: 0 0 7px; color: var(--fabrielle-ink); font-family: var(--admin-font); font-size: 19px; font-weight: 500; }
 .admin-category-state p { margin: 0 0 14px; font-size: 11px; line-height: 1.55; }
 .admin-category-secondary { border-color: var(--fabrielle-border); background: var(--fabrielle-surface-muted); color: var(--fabrielle-ink); }
 .admin-category-secondary:hover:not(:disabled) { border-color: var(--fabrielle-accent); }
@@ -2784,7 +2784,7 @@ body {
 .admin-collection-list__heading h2 {
   margin: 0;
   color: var(--fabrielle-ink);
-  font-family: var(--fabrielle-serif);
+  font-family: var(--admin-font);
   font-size: 21px;
   font-weight: 500;
 }
@@ -2872,7 +2872,7 @@ body {
 .admin-collection-table__identity > span { display: grid; min-width: 0; gap: 3px; }
 .admin-collection-table__identity strong { color: var(--fabrielle-ink); font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
 .admin-collection-table__identity small { color: var(--fabrielle-ink-muted); font-size: 10px; overflow-wrap: anywhere; }
-.admin-collection-image { position: relative; display: grid; width: 43px; height: 53px; flex: 0 0 auto; place-items: center; overflow: hidden; background: var(--fabrielle-surface-muted); color: var(--fabrielle-accent-dark); font-family: var(--fabrielle-serif); font-size: 15px; }
+.admin-collection-image { position: relative; display: grid; width: 43px; height: 53px; flex: 0 0 auto; place-items: center; overflow: hidden; background: var(--fabrielle-surface-muted); color: var(--fabrielle-accent-dark); font-family: var(--admin-font); font-size: 15px; }
 .admin-collection-image img { object-fit: cover; }
 .admin-collection-table__description { max-width: 290px; line-height: 1.5; overflow-wrap: anywhere; }
 .admin-collection-status { display: inline-flex; align-items: center; border: 1px solid var(--fabrielle-border); padding: 5px 8px; font-size: 9px; font-weight: 600; }
@@ -2885,7 +2885,7 @@ body {
 .admin-collection-table__actions .admin-collection-table__delete { color: #8b352b; }
 
 .admin-collection-state { border: 1px solid #eee8e1; background: var(--fabrielle-canvas); padding: 28px 18px; color: var(--fabrielle-ink-muted); text-align: center; }
-.admin-collection-state h3 { margin: 0 0 7px; color: var(--fabrielle-ink); font-family: var(--fabrielle-serif); font-size: 19px; font-weight: 500; }
+.admin-collection-state h3 { margin: 0 0 7px; color: var(--fabrielle-ink); font-family: var(--admin-font); font-size: 19px; font-weight: 500; }
 .admin-collection-state p { margin: 0 0 14px; font-size: 11px; line-height: 1.55; }
 .admin-collection-secondary { border-color: var(--fabrielle-border); background: var(--fabrielle-surface-muted); color: var(--fabrielle-ink); }
 .admin-collection-secondary:hover:not(:disabled) { border-color: var(--fabrielle-accent); }
@@ -3517,7 +3517,7 @@ body {
   background: #292929;
   color: var(--fabrielle-ink);
   color-scheme: light;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--admin-font);
   font-size: 13px;
   -webkit-font-smoothing: antialiased;
 }
@@ -3566,7 +3566,7 @@ body {
   grid-column: 2;
   align-self: end;
   color: #f6f6f7;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--admin-font);
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -3637,7 +3637,7 @@ body {
 .admin-sidebar__footer-value {
   margin-top: 5px;
   color: #e5e5e5;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--admin-font);
   font-size: 12px;
   font-weight: 600;
 }
@@ -3658,7 +3658,7 @@ body {
 }
 
 .admin-header__page-title {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--admin-font);
   font-size: 15px;
   font-weight: 600;
   letter-spacing: 0;
@@ -3695,7 +3695,7 @@ body {
   border-radius: 7px;
   background: #f0f0f0;
   color: #3d3d3d;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--admin-font);
   font-size: 12px;
   font-weight: 600;
 }
@@ -3722,7 +3722,7 @@ body {
 }
 
 .admin-page-title {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--admin-font);
   font-size: clamp(25px, 2.4vw, 31px);
   font-weight: 650;
   letter-spacing: -0.035em;
@@ -3784,7 +3784,7 @@ body {
 
 .admin-welcome-panel__title {
   max-width: 720px;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--admin-font);
   font-size: clamp(24px, 3vw, 34px);
   font-weight: 650;
   letter-spacing: -0.035em;
@@ -3800,7 +3800,7 @@ body {
 }
 
 .admin-workspace-heading { margin: 25px 0 12px; }
-.admin-workspace-heading h2 { font-family: Arial, Helvetica, sans-serif; font-size: 16px; font-weight: 600; }
+.admin-workspace-heading h2 { font-family: var(--admin-font); font-size: 16px; font-weight: 600; }
 .admin-workspace-heading p { color: #666; font-size: 12px; }
 .admin-workspace-grid { gap: 12px; }
 
@@ -3820,7 +3820,7 @@ body {
 }
 
 .admin-workspace-card__number { color: #666; font-size: 10px; }
-.admin-workspace-card h3 { margin-top: 15px; font-family: Arial, Helvetica, sans-serif; font-size: 15px; font-weight: 600; }
+.admin-workspace-card h3 { margin-top: 15px; font-family: var(--admin-font); font-size: 15px; font-weight: 600; }
 .admin-workspace-card p { margin-top: 5px; color: #626262; font-size: 12px; line-height: 1.55; }
 
 .admin-category-form-panel,
@@ -3836,7 +3836,7 @@ body {
 
 .admin-root :is(.admin-category-form-panel__heading h2, .admin-category-list__heading h2, .admin-collection-form-panel__heading h2, .admin-collection-list__heading h2, .admin-product-form__section-heading h3, .admin-variant-section__heading h2, .admin-product-image-section__heading h2, .admin-product-image-add__heading h3, .admin-variant-product-summary h2, .admin-section-panel h2, .admin-category-state h3, .admin-collection-state h3, .admin-variant-manager__empty h3, .admin-variant-manager__state h2) {
   color: #202223;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--admin-font);
   font-size: 16px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -3851,7 +3851,7 @@ body {
 .admin-root :is(.admin-product-form__fields, .admin-product-form__fields--two) { gap: 17px 16px; }
 .admin-product-form { gap: 12px; }
 .admin-product-form__section-heading { gap: 12px; }
-.admin-product-form__section-heading > span { color: #666; font-family: Arial, Helvetica, sans-serif; font-size: 11px; font-weight: 600; }
+.admin-product-form__section-heading > span { color: #666; font-family: var(--admin-font); font-size: 11px; font-weight: 600; }
 
 .admin-root :is(.admin-product-form__field, .admin-category-form__field, .admin-collection-form__field, .admin-variant-form__field, .admin-product-image-form__field) {
   color: #303030;
@@ -3977,7 +3977,7 @@ body {
   background: var(--admin-primary);
   padding: 0 14px;
   color: #fff;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--admin-font);
   font-size: 12px;
   font-weight: 600;
   text-decoration: none;
@@ -3996,7 +3996,7 @@ body {
   background: #fff;
   padding: 0 12px;
   color: #303030;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--admin-font);
   font-size: 12px;
   font-weight: 500;
   box-shadow: 0 1px 0 rgb(0 0 0 / 4%);
@@ -4063,7 +4063,7 @@ body {
   border-radius: 10px;
   background: #f7f7f7;
   color: #303030;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--admin-font);
   font-weight: 600;
 }
 
@@ -4098,7 +4098,7 @@ body {
 
 .admin-products__add { border-radius: 999px !important; }
 
-.admin-root :is(.admin-products__state h3, .admin-category-state h3, .admin-collection-state h3, .admin-variant-manager__empty h3, .admin-variant-manager__state h2, .admin-product-image-gallery__state h3) { font-family: Arial, Helvetica, sans-serif; font-size: 16px; font-weight: 600; }
+.admin-root :is(.admin-products__state h3, .admin-category-state h3, .admin-collection-state h3, .admin-variant-manager__empty h3, .admin-variant-manager__state h2, .admin-product-image-gallery__state h3) { font-family: var(--admin-font); font-size: 16px; font-weight: 600; }
 .admin-root :is(.admin-products__state p, .admin-category-state p, .admin-collection-state p, .admin-variant-manager__empty p, .admin-variant-manager__state p, .admin-product-image-gallery__state p) { color: #616161; font-size: 12px; }
 .admin-products__state h3 { font-size: 18px; }
 .admin-products__state p { font-size: 13px; }
@@ -4121,7 +4121,7 @@ body {
   min-height: 100vh;
   background: #f1f1f1;
   color: #616161;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--admin-font);
   font-size: 13px;
 }
 
@@ -4167,4 +4167,88 @@ body {
   .admin-content { padding-right: 11px; padding-left: 11px; }
   .admin-root :is(.admin-category-form-panel__heading, .admin-category-list__heading, .admin-collection-form-panel__heading, .admin-collection-list__heading, .admin-product-image-section__heading) { align-items: flex-start; }
   .admin-root :is(.admin-category-pagination, .admin-collection-pagination, .admin-products__pagination) { align-items: flex-start; flex-direction: column; }
+}
+
+/* Admin typography: use one Inter family and a small set of type roles. */
+.admin-root,
+.admin-login-root {
+  --admin-font: var(--font-inter), Inter, Arial, sans-serif;
+  font-family: var(--admin-font) !important;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.admin-auth-loading {
+  font-family: var(--font-inter), Inter, Arial, sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  letter-spacing: 0 !important;
+}
+
+.admin-root :where(*),
+.admin-login-root :where(*) {
+  font-family: var(--admin-font) !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  letter-spacing: 0 !important;
+}
+
+.admin-root :where(h1, h2, h3, h4, h5, h6),
+.admin-login-root :where(h1, h2, h3, h4, h5, h6) {
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+}
+
+.admin-root :where(.admin-header__page-title, .admin-page-title, .admin-welcome-panel__title),
+.admin-login-root :where(.admin-login-title) {
+  font-size: 20px !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+}
+
+.admin-root :where(label, legend, label > span),
+.admin-login-root :where(label) {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  line-height: 1.4 !important;
+}
+
+.admin-root :where(button, .admin-header__add, .admin-products__state-link, .admin-product-table__edit, .admin-product-table__status-action),
+.admin-login-root :where(button, .admin-login-submit) {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 1.25 !important;
+}
+
+.admin-root :where(.admin-sidebar__caption, .admin-sidebar__footer-label, .admin-page-kicker, .admin-page-intro, .admin-welcome-panel__copy, .admin-workspace-card__number, .admin-workspace-card p, .admin-section-panel p, .admin-account__meta, .admin-product-table__slug, .admin-product-table__variants, .admin-product-table__date, .admin-category-form__hint, .admin-collection-form__hint, .admin-product-form__hint, .admin-product-form__lookup-note, .admin-product-form__error, .admin-category-form__error, .admin-collection-form__error, .admin-variant-form__field small, .admin-product-image-form__field small, .admin-products__notice, .admin-products__table-empty p, .admin-products__pagination > p, .admin-products__page-controls, .admin-category-filter, .admin-collection-filter, .admin-signout-error),
+.admin-login-root :where(.admin-login-copy, .admin-login-footnote, .admin-login-error) {
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+}
+
+.admin-root :where(.admin-account__name, .admin-sidebar__footer-value, .admin-nav__link, .admin-product-table th, .admin-product-status, .admin-category-status, .admin-collection-status, .admin-variant-status, .admin-products__tab),
+.admin-login-root :where(.admin-login-field > span) {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  line-height: 1.4 !important;
+}
+
+.admin-root :where(.admin-brand__name) {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+}
+
+.admin-root :where(.admin-products__tab) {
+  font-size: 14px !important;
+}
+
+.admin-root :where(strong, b),
+.admin-login-root :where(strong, b) {
+  font-weight: 600 !important;
 }

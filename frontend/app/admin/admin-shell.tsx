@@ -110,7 +110,7 @@ export default function AdminShell({ account, children }: AdminShellProps) {
         >
           <Link className="admin-brand" href="/admin" aria-label="Fabrielle admin overview">
             <span className="admin-brand__name">FABRIELLE</span>
-            <span className="admin-brand__descriptor">Atelier administration</span>
+            <span className="admin-brand__descriptor">administration</span>
           </Link>
 
           <button
