@@ -14,6 +14,7 @@ import {
   XIcon,
 } from "lucide-react";
 import { Button } from "@/components/button";
+import { useAdminHeaderAction } from "@/app/admin/admin-header-action";
 
 import {
   buildCollectionUpdatePayload,
@@ -89,6 +90,7 @@ export default function CollectionManager() {
   const [busyCollectionId, setBusyCollectionId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ kind: "success" | "error"; text: string } | null>(null);
   const [collectionApi] = useState(() => createAdminCollectionApi());
+  const setHeaderAction = useAdminHeaderAction();
 
   const requestKey = JSON.stringify(query) + ":" + refreshVersion;
   const loading = settled?.key !== requestKey;
@@ -102,6 +104,16 @@ export default function CollectionManager() {
     search: query.search,
     status: query.status,
   });
+
+  useEffect(() => {
+    setHeaderAction({
+      text: pendingAction === "create" ? "Creating…" : pendingAction === "update" ? "Saving…" : editCollection ? "Save collection" : "Create collection",
+      icon: editCollection ? SaveIcon : PlusIcon,
+      form: "collection-form",
+      disabled: pendingAction !== null,
+    });
+    return () => setHeaderAction(null);
+  }, [editCollection, pendingAction, setHeaderAction]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -299,7 +311,7 @@ export default function CollectionManager() {
             />
           ) : null}
         </div>
-        <form className="admin-collection-form" noValidate onSubmit={(event) => void handleSubmit(event)}>
+        <form id="collection-form" className="admin-collection-form" noValidate onSubmit={(event) => void handleSubmit(event)}>
           <div className="admin-collection-form__fields">
             <label className="admin-collection-form__field">
               <span>Name <b aria-hidden="true">*</b></span>
@@ -368,13 +380,6 @@ export default function CollectionManager() {
               />
               <span>Collection is active</span>
             </label>
-            <Button
-              type="submit"
-              className="admin-collection-save-button"
-              disabled={saving}
-              text={pendingAction === "create" ? "Creating…" : pendingAction === "update" ? "Saving…" : editCollection ? "Save collection" : "Create collection"}
-              icon={editCollection ? SaveIcon : PlusIcon}
-            />
           </div>
         </form>
       </section>

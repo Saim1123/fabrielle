@@ -2467,19 +2467,6 @@
   font-weight: 500;
 }
 
-.admin-category-form-panel__heading > button {
-  border: 0;
-  background: transparent;
-  padding: 3px 0;
-  color: var(--fabrielle-ink-muted);
-  cursor: pointer;
-  font: inherit;
-  font-size: 10px;
-}
-
-.admin-category-form-panel__heading > button:hover { color: var(--fabrielle-accent-dark); text-decoration: underline; }
-.admin-category-form-panel__heading > button:disabled { cursor: wait; opacity: 0.6; }
-
 .admin-category-form { display: grid; gap: 18px; }
 
 .admin-category-form__fields {
@@ -2693,18 +2680,6 @@
   font-weight: 500;
 }
 
-.admin-collection-form-panel__heading > button {
-  border: 0;
-  background: transparent;
-  padding: 3px 0;
-  color: var(--fabrielle-ink-muted);
-  cursor: pointer;
-  font: inherit;
-  font-size: 10px;
-}
-
-.admin-collection-form-panel__heading > button:hover { color: var(--fabrielle-accent-dark); text-decoration: underline; }
-.admin-collection-form-panel__heading > button:disabled { cursor: wait; opacity: 0.6; }
 .admin-collection-form { display: grid; gap: 18px; }
 .admin-collection-form__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 18px; }
 .admin-collection-form__field { display: grid; min-width: 0; align-content: start; gap: 7px; color: var(--fabrielle-ink); font-size: 11px; }

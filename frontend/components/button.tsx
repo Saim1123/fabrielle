@@ -15,12 +15,14 @@ type Props =
       type: "link";
       href: string;
       onClick?: never;
+      form?: never;
       disabled?: never;
     })
   | (BaseProps & {
       type: "submit" | "button" | "reset";
       href?: never;
       onClick?: MouseEventHandler<HTMLButtonElement>;
+      form?: string;
       disabled?: boolean;
     });
 
@@ -60,6 +62,7 @@ export const Button = (props: Props) => {
     <button
       className={classes}
       type={props.type}
+      form={props.form}
       onClick={props.onClick}
       disabled={props.disabled}
       aria-label={ariaLabel}

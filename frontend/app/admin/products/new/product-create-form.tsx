@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { PlusIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/button";
+import { useAdminHeaderAction } from "@/app/admin/admin-header-action";
 
 import {
   createProductSubmitter,
@@ -111,9 +112,20 @@ export default function ProductCreateForm() {
   const [lookupRetry, setLookupRetry] = useState(0);
   const [lookupResult, setLookupResult] = useState<{ version: number; value: ProductLookups } | null>(null);
   const [submitter] = useState(() => createProductSubmitter());
+  const setHeaderAction = useAdminHeaderAction();
   const lookups: ProductLookupsView = lookupResult?.version === lookupRetry
     ? lookupResult.value
     : loadingLookups;
+
+  useEffect(() => {
+    setHeaderAction({
+      text: saving ? "Creating product…" : "Create product",
+      icon: PlusIcon,
+      form: "product-create-form",
+      disabled: saving,
+    });
+    return () => setHeaderAction(null);
+  }, [saving, setHeaderAction]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -232,7 +244,7 @@ export default function ProductCreateForm() {
 
       {formError ? <p className="admin-product-create__alert" role="alert">{formError}</p> : null}
 
-      <form className="admin-product-form" noValidate onSubmit={handleSubmit}>
+      <form id="product-create-form" className="admin-product-form" noValidate onSubmit={handleSubmit}>
         <section className="admin-product-form__section admin-product-form__information" aria-labelledby="product-information-title">
           <div className="admin-product-form__section-heading">
             <span>01</span>
@@ -436,13 +448,6 @@ export default function ProductCreateForm() {
               text="Cancel"
               icon={XIcon}
               variant="secondary"
-            />
-            <Button
-              type="submit"
-              className="admin-product-form__submit"
-              disabled={saving}
-              text={saving ? "Creating product…" : "Create product"}
-              icon={PlusIcon}
             />
           </div>
         </div>

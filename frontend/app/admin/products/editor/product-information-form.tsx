@@ -3,6 +3,7 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { ArrowLeftIcon, SaveIcon } from "lucide-react";
 import { Button } from "@/components/button";
+import { useAdminHeaderAction } from "@/app/admin/admin-header-action";
 
 import {
   buildProductEditPayload,
@@ -99,10 +100,21 @@ export default function ProductInformationForm({
   const [lookupRetry, setLookupRetry] = useState(0);
   const [lookupResult, setLookupResult] = useState<{ version: number; result: Awaited<ReturnType<typeof loadProductLookups>> } | null>(null);
   const [submitter] = useState(() => createProductEditSubmitter());
+  const setHeaderAction = useAdminHeaderAction();
 
   const lookups = lookupResult?.version === lookupRetry
     ? lookupResult.result
     : { categories: loadingLookup, collections: loadingLookup };
+
+  useEffect(() => {
+    setHeaderAction({
+      text: saving ? "Saving changes…" : "Save product information",
+      icon: SaveIcon,
+      form: "product-information-form",
+      disabled: saving,
+    });
+    return () => setHeaderAction(null);
+  }, [saving, setHeaderAction]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -223,7 +235,7 @@ export default function ProductInformationForm({
         </p>
       ) : null}
 
-      <form className="admin-product-form" noValidate onSubmit={(event) => void handleSubmit(event)}>
+      <form id="product-information-form" className="admin-product-form" noValidate onSubmit={(event) => void handleSubmit(event)}>
         <div className="admin-product-form__fields">
           <label className="admin-product-form__field">
             <span>Product name <b aria-hidden="true">*</b></span>
@@ -374,13 +386,6 @@ export default function ProductInformationForm({
               text="Return to products"
               icon={ArrowLeftIcon}
               variant="secondary"
-            />
-            <Button
-              type="submit"
-              className="admin-product-form__submit"
-              disabled={saving}
-              text={saving ? "Saving changes…" : "Save product information"}
-              icon={SaveIcon}
             />
           </div>
         </div>

@@ -14,6 +14,7 @@ import {
   XIcon,
 } from "lucide-react";
 import { Button } from "@/components/button";
+import { useAdminHeaderAction } from "@/app/admin/admin-header-action";
 
 import {
   buildCategoryUpdatePayload,
@@ -89,6 +90,7 @@ export default function CategoryManager() {
   const [busyCategoryId, setBusyCategoryId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ kind: "success" | "error"; text: string } | null>(null);
   const [categoryApi] = useState(() => createAdminCategoryApi());
+  const setHeaderAction = useAdminHeaderAction();
 
   const requestKey = JSON.stringify(query) + ":" + refreshVersion;
   const loading = settled?.key !== requestKey;
@@ -102,6 +104,16 @@ export default function CategoryManager() {
     search: query.search,
     status: query.status,
   });
+
+  useEffect(() => {
+    setHeaderAction({
+      text: pendingAction === "create" ? "Creating…" : pendingAction === "update" ? "Saving…" : editCategory ? "Save category" : "Create category",
+      icon: editCategory ? SaveIcon : PlusIcon,
+      form: "category-form",
+      disabled: pendingAction !== null,
+    });
+    return () => setHeaderAction(null);
+  }, [editCategory, pendingAction, setHeaderAction]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -299,7 +311,7 @@ export default function CategoryManager() {
             />
           ) : null}
         </div>
-        <form className="admin-category-form" noValidate onSubmit={(event) => void handleSubmit(event)}>
+        <form id="category-form" className="admin-category-form" noValidate onSubmit={(event) => void handleSubmit(event)}>
           <div className="admin-category-form__fields">
             <label className="admin-category-form__field">
               <span>Name <b aria-hidden="true">*</b></span>
@@ -368,15 +380,6 @@ export default function CategoryManager() {
               />
               <span>Category is active</span>
             </label>
-            <div className="admin-category-form__actions">
-              <Button
-                type="submit"
-                className="admin-category-save-button"
-                disabled={saving}
-                text={pendingAction === "create" ? "Creating…" : pendingAction === "update" ? "Saving…" : editCategory ? "Save category" : "Create category"}
-                icon={editCategory ? SaveIcon : PlusIcon}
-              />
-            </div>
           </div>
         </form>
       </section>

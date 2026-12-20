@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   FolderIcon,
   FolderOpenIcon,
@@ -12,6 +12,10 @@ import {
   TagIcon,
 } from "lucide-react";
 import { Button } from "@/components/button";
+import {
+  AdminHeaderActionContext,
+  type AdminHeaderAction,
+} from "./admin-header-action";
 
 import type { UserRole } from "@/app/generated/prisma/enums";
 
@@ -45,6 +49,20 @@ function titleForPath(pathname: string): string {
 export default function AdminShell({ account, children }: AdminShellProps) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [registeredHeaderAction, setRegisteredHeaderAction] = useState<{
+    pathname: string;
+    action: AdminHeaderAction;
+  } | null>(null);
+  const registerHeaderAction = useCallback(
+    (action: AdminHeaderAction | null) => {
+      setRegisteredHeaderAction(action ? { pathname, action } : null);
+    },
+    [pathname],
+  );
+  const headerAction =
+    registeredHeaderAction?.pathname === pathname
+      ? registeredHeaderAction.action
+      : null;
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -134,53 +152,61 @@ export default function AdminShell({ account, children }: AdminShellProps) {
         </aside>
 
         <div className="admin-main-column">
-          <header className="admin-header">
-            <div className="admin-header__left">
-              <button
-                className="admin-mobile-toggle"
-                type="button"
-                aria-label="Open navigation menu"
-                aria-expanded={mobileMenuOpen}
-                onClick={() => setMobileMenuOpen(true)}
-              >
-                <svg
-                  viewBox="0 0 20 20"
-                  width="18"
-                  height="18"
-                  aria-hidden="true"
+          <AdminHeaderActionContext.Provider value={registerHeaderAction}>
+            <header className="admin-header">
+              <div className="admin-header__left">
+                <button
+                  className="admin-mobile-toggle"
+                  type="button"
+                  aria-label="Open navigation menu"
+                  aria-expanded={mobileMenuOpen}
+                  onClick={() => setMobileMenuOpen(true)}
                 >
-                  <path
-                    d="M3 5.5h14M3 10h14M3 14.5h14"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
+                  <svg
+                    viewBox="0 0 20 20"
+                    width="18"
+                    height="18"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M3 5.5h14M3 10h14M3 14.5h14"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                    />
+                  </svg>
+                </button>
+                <h1 className="flex items-center gap-1.5 font-black">
+                  <span>
+                    <TagIcon size={16} />
+                  </span>
+                  <span>{pageTitle}</span>
+                </h1>
+              </div>
+
+              <div className="admin-header__account">
+                {headerAction ? (
+                  <Button
+                    type="submit"
+                    form={headerAction.form}
+                    disabled={headerAction.disabled}
+                    text={headerAction.text}
+                    icon={headerAction.icon}
                   />
-                </svg>
-              </button>
-              <h1 className="flex items-center gap-1.5 font-black">
-                <span>
-                  <TagIcon size={16} />
-                </span>
-                <span>
-                  {pageTitle}
-                </span>
-              </h1>
-            </div>
+                ) : pathname === "/admin/products" ? (
+                  <Button
+                    type="link"
+                    href="/admin/products/new"
+                    ariaLabel="Add product"
+                    text="Product"
+                    icon={PlusIcon}
+                  />
+                ) : null}
+              </div>
+            </header>
 
-            <div className="admin-header__account">
-              {pathname === "/admin/products" && (
-                <Button
-                  type="link"
-                  href="/admin/products/new"
-                  ariaLabel="Add product"
-                  text="Product"
-                  icon={PlusIcon}
-                />
-              )}
-            </div>
-          </header>
-
-          <main className="admin-content">{children}</main>
+            <main className="admin-content">{children}</main>
+          </AdminHeaderActionContext.Provider>
         </div>
       </div>
     </div>
