@@ -77,7 +77,7 @@ export default function CollectionPicker({
   return (
     <div ref={pickerRef} className="relative min-w-0">
       <div className="mb-1 flex items-center justify-between gap-3">
-        <h3 className="m-0 text-sm font-medium text-neutral-900">Collections</h3>
+        <p className="m-0 text-xs font-medium text-neutral-900">Collections</p>
         <button
           ref={triggerRef}
           type="button"
@@ -91,10 +91,6 @@ export default function CollectionPicker({
           <PlusIcon size={20} strokeWidth={1.8} />
         </button>
       </div>
-
-      <p className="mb-3 text-sm leading-5 text-neutral-600">
-        Choose the editorial and seasonal collections for this piece.
-      </p>
 
       <div className="flex min-h-7 flex-wrap items-center gap-1.5">
         {selectedOptions.length > 0 ? (

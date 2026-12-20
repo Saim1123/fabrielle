@@ -13,14 +13,13 @@ import {
   validateProductVariantForm,
   type ProductVariantFormErrors,
   type ProductVariantFormValues,
-  type ProductVariantPageData,
   type ProductVariantSummary,
   type ProductSizeType,
 } from "@/lib/admin-product-variant-ui.mts";
 import type { ProductEditRecord } from "@/lib/admin-product-edit-form.mts";
 import ProductImageManager from "./product-image-manager";
 import ProductInformationForm from "./product-information-form";
-import { ChevronLeftIcon, LoaderIcon } from "lucide-react";
+import { LoaderIcon } from "lucide-react";
 
 type VariantFieldName = keyof ProductVariantFormValues;
 type PendingOperation = { kind: "create" } | { kind: "update" | "delete"; variantId: string } | null;
@@ -50,10 +49,6 @@ function variantToFormValues(variant: ProductVariantSummary): ProductVariantForm
 function formatVariantPrice(value: number | string | null): string {
   if (value === null) return "Use base price";
   return formatUnverifiedAmount(value);
-}
-
-function formatStatus(status: ProductVariantPageData["status"]): string {
-  return status === "DRAFT" ? "Draft" : status === "ACTIVE" ? "Active" : "Archived";
 }
 
 function displaySize(variant: ProductVariantSummary): string {
@@ -178,23 +173,6 @@ function ProductStatus({ variant }: { variant: ProductVariantSummary }) {
       ? "admin-variant-status--on"
       : "admin-variant-status--empty";
   return <span className={`admin-variant-status ${className}`}>{label}</span>;
-}
-
-function ProductSummary({ product }: { product: ProductVariantPageData }) {
-  return (
-    <div className="admin-variant-product-summary">
-      <div>
-        <span className="admin-variant-product-summary__label">Product</span>
-        <h2>{product.name}</h2>
-        <p>/{product.slug}</p>
-      </div>
-      <dl>
-        <div><dt>Stored base amount</dt><dd>{formatUnverifiedAmount(product.price)}</dd></div>
-        <div><dt>Status</dt><dd>{formatStatus(product.status)}</dd></div>
-        <div><dt>Variants</dt><dd>{product.variants.length}</dd></div>
-      </dl>
-    </div>
-  );
 }
 
 export default function ProductVariantManager({ productId }: { productId: string | null }) {

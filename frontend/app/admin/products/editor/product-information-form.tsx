@@ -5,6 +5,7 @@ import { ArrowLeftIcon, SaveIcon } from "lucide-react";
 import { Button } from "@/components/button";
 import { useAdminHeaderAction } from "@/app/admin/admin-header-action";
 import CollectionPicker from "@/app/admin/products/components/collection-picker";
+import ProductStatusPicker, { type ProductStatusOption } from "@/app/admin/products/components/product-status-picker";
 
 import {
   buildProductEditPayload,
@@ -29,10 +30,16 @@ function fieldError(errors: ProductEditFormErrors, name: string) {
   return message ? <span className="text-sm leading-5 text-red-800" id={name + "-error"}>{message}</span> : null;
 }
 
-const cardClass = "grid min-w-0 content-start gap-4 rounded-xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-5";
+const cardClass = "grid min-w-0 content-start gap-4 rounded-xl bg-white p-4 sm:p-5";
 const fieldClass = "grid min-w-0 content-start gap-1.5 text-sm text-neutral-900";
 const fieldLabelClass = "text-[13px] font-medium text-neutral-800";
 const inputClass = "w-full min-w-0 rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm leading-5 text-neutral-900 outline-none transition focus:border-neutral-500 focus:ring-2 focus:ring-neutral-200 disabled:cursor-not-allowed disabled:bg-neutral-50 disabled:text-neutral-500";
+
+const editStatusOptions = [
+  { value: "ACTIVE", label: "Active", description: "Available to customers in your store." },
+  { value: "DRAFT", label: "Draft", description: "Not visible in your storefront." },
+  { value: "ARCHIVED", label: "Archived", description: "Removed from the active product catalog." },
+] as const satisfies readonly ProductStatusOption<ProductStatusInput>[];
 
 function mergedOptions(
   state: LookupViewState,
@@ -285,20 +292,16 @@ export default function ProductInformationForm({
 
         <aside className="grid min-w-0 content-start gap-4 xl:col-start-2 xl:row-start-1 xl:row-span-2">
           <section className={cardClass} aria-labelledby="edit-product-status-title">
-            <h2 className="m-0 text-base font-semibold text-neutral-900" id="edit-product-status-title">Status</h2>
-            <label className={fieldClass}>
-              <span className={fieldLabelClass}>Product status</span>
-              <select className={inputClass} value={values.status} disabled={saving} onChange={(event) => updateStatus(event.target.value as ProductStatusInput)}>
-                <option value="DRAFT">Draft</option>
-                <option value="ACTIVE">Active</option>
-                <option value="ARCHIVED">Archived</option>
-              </select>
-              {fieldError(errors, "status")}
-            </label>
+            <ProductStatusPicker
+              value={values.status}
+              options={editStatusOptions}
+              disabled={saving}
+              onChange={updateStatus}
+            />
+            {fieldError(errors, "status")}
           </section>
 
           <section className={cardClass} aria-labelledby="edit-product-organization-title">
-            <h2 className="m-0 text-base font-semibold text-neutral-900" id="edit-product-organization-title">Product organization</h2>
             <label className={fieldClass}>
               <span className={fieldLabelClass}>Category</span>
               {lookups.categories.status === "loading" ? (

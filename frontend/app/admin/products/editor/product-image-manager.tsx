@@ -309,20 +309,11 @@ export default function ProductImageManager({
 
   return (
     <section className="admin-product-image-section" aria-labelledby="product-images-title">
-      <div className="admin-product-image-section__heading">
-        <div>
-          <p className="admin-page-kicker">Product imagery</p>
-          <h2 id="product-images-title">Image gallery</h2>
-          <p>Manage the product’s image URLs, gallery order, and primary image.</p>
-        </div>
-        <span>{images.length} {images.length === 1 ? "image" : "images"}</span>
-      </div>
-
-      {notice ? (
+      {notice && (
         <div className={"admin-variant-manager__notice admin-variant-manager__notice--" + notice.kind} role={notice.kind === "error" ? "alert" : "status"}>
           {notice.text}
         </div>
-      ) : null}
+      )}
 
       <div className="admin-product-image-gallery" aria-live="polite">
         {pageState === "loading" ? (
@@ -391,11 +382,7 @@ export default function ProductImageManager({
         )}
       </div>
 
-      <div className="admin-product-image-add">
-        <div className="admin-product-image-add__heading">
-          <p className="admin-page-kicker">Gallery management</p>
-          <h3>Add an image URL</h3>
-        </div>
+      <div>
         <form className="admin-product-image-form" onSubmit={(event) => void handleAdd(event)}>
           <div className="admin-product-image-form__fields">
             <ImageFormFields
@@ -407,7 +394,6 @@ export default function ProductImageManager({
             />
           </div>
           <div className="admin-product-image-form__footer">
-            <p>Use a direct HTTP or HTTPS image URL. File uploads are not enabled.</p>
             <button type="submit" className="admin-variant-manager__primary-button" disabled={pendingOperation !== null}>
               {pendingOperation?.kind === "add" ? "Adding image…" : "Add image"}
             </button>

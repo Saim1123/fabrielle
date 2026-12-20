@@ -6,6 +6,7 @@ import { PlusIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/button";
 import { useAdminHeaderAction } from "@/app/admin/admin-header-action";
 import CollectionPicker from "@/app/admin/products/components/collection-picker";
+import ProductStatusPicker, { type ProductStatusOption } from "@/app/admin/products/components/product-status-picker";
 
 import {
   createProductSubmitter,
@@ -43,6 +44,11 @@ const loadingLookups: ProductLookupsView = {
   categories: { status: "loading", options: [] },
   collections: { status: "loading", options: [] },
 };
+
+const createStatusOptions = [
+  { value: "ACTIVE", label: "Active", description: "Available to customers in your store." },
+  { value: "DRAFT", label: "Draft", description: "Not visible in your storefront." },
+] as const satisfies readonly ProductStatusOption<ProductCreateFormValues["status"]>[];
 
 function fieldError(errors: ProductCreateFormErrors, name: string) {
   const message = errors[name];
@@ -336,22 +342,13 @@ export default function ProductCreateForm() {
         <aside className="grid min-w-0 content-start gap-4">
           <section className={cardClass} aria-labelledby="product-status-title">
             <h2 className="m-0 text-base font-semibold text-neutral-900" id="product-status-title">Status</h2>
-            <label className={fieldClass}>
-              <span className={fieldLabelClass}>Product status</span>
-              <select
-                className={inputClass}
-                name="status"
-                value={values.status}
-                disabled={saving}
-                aria-invalid={Boolean(fieldErrors.status)}
-                aria-describedby={fieldErrors.status ? "status-error" : undefined}
-                onChange={(event) => setStatus(event.target.value as ProductCreateFormValues["status"])}
-              >
-                <option value="DRAFT">Draft</option>
-                <option value="ACTIVE">Active</option>
-              </select>
-              {fieldError(fieldErrors, "status")}
-            </label>
+            <ProductStatusPicker
+              value={values.status}
+              options={createStatusOptions}
+              disabled={saving}
+              onChange={setStatus}
+            />
+            {fieldError(fieldErrors, "status")}
           </section>
 
           <section className={cardClass} aria-labelledby="product-organization-title">
