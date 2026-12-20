@@ -3057,26 +3057,6 @@
 .admin-account__name { font-size: 12px; }
 .admin-account__meta { color: #6d6d6d; font-size: 11px; }
 
-.admin-header__add {
-  display: inline-flex;
-  min-height: 36px;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  border: 1px solid #202223;
-  border-radius: 999px;
-  background: #202223;
-  padding: 0 14px;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.admin-header__add:hover { background: #000; }
-.admin-header__add > span { font-size: 18px; font-weight: 400; line-height: 1; }
-
 .admin-account__avatar {
   width: 33px;
   height: 33px;
@@ -3533,7 +3513,6 @@
   .admin-main-column { min-height: 100dvh; border-radius: 0; }
   .admin-header { min-height: 62px; padding: 9px 14px; }
   .admin-header__page-title { font-size: 14px; }
-  .admin-header__add { min-height: 33px; padding: 0 10px; font-size: 11px; }
   .admin-mobile-toggle { border-color: #d8d8d8; border-radius: 8px; }
   .admin-mobile-close { border-color: #3a3a3a; border-radius: 8px; background: #202020; color: #fff; }
   .admin-content { padding: 20px 14px 36px; }
@@ -3607,7 +3586,7 @@
   line-height: 1.4 !important;
 }
 
-.admin-root :where(button, .admin-header__add, .admin-products__state-link, .admin-product-table__edit, .admin-product-table__status-action),
+.admin-root :where(button, .admin-products__state-link, .admin-product-table__edit, .admin-product-table__status-action),
 .admin-login-root :where(button, .admin-login-submit) {
   font-size: 14px !important;
   font-weight: 500 !important;
