@@ -5,7 +5,7 @@ import type { MouseEventHandler } from "react";
 interface BaseProps {
   text: string;
   icon: LucideIcon;
-  variant?: "primary" | "secondary";
+  variant?: "primary" | "secondary" | "danger";
   className?: string;
   ariaLabel?: string;
 }
@@ -37,8 +37,9 @@ export const Button = (props: Props) => {
     primary: "bg-black text-white hover:bg-neutral-800",
     secondary:
       "bg-white text-neutral-700 border border-neutral-200 hover:bg-neutral-50",
+    danger: "bg-white text-red-700 border border-red-200 hover:bg-red-50",
   };
-  const classes = `inline-flex items-center gap-1 py-1.5 px-3 rounded-3xl opacity-90 hover:opacity-100 transition ${styles[variant]} ${className}`;
+  const classes = `inline-flex items-center gap-1 py-1.5 px-3 rounded-3xl cursor-pointer opacity-90 hover:opacity-100 disabled:cursor-wait disabled:opacity-60 transition ${styles[variant]} ${className}`;
 
   const content = (
     <>

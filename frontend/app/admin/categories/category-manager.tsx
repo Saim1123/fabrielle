@@ -1,8 +1,19 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
+import {
+  ArrowLeftIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  PencilIcon,
+  PlusIcon,
+  RefreshCwIcon,
+  SaveIcon,
+  Trash2Icon,
+  XIcon,
+} from "lucide-react";
+import { Button } from "@/components/button";
 
 import {
   buildCategoryUpdatePayload,
@@ -267,7 +278,7 @@ export default function CategoryManager() {
           <h1 className="admin-page-title">Categories</h1>
           <p className="admin-page-intro">Shape a clear path through the Fabrielle collection.</p>
         </div>
-        <Link href="/admin" className="admin-category-manager__overview">Return to overview</Link>
+        <Button type="link" href="/admin" text="Return to overview" icon={ArrowLeftIcon} variant="secondary" />
       </header>
 
       {notice ? (
@@ -282,7 +293,16 @@ export default function CategoryManager() {
             <p className="admin-page-kicker">{editCategory ? "Category details" : "New category"}</p>
             <h2 id="category-form-title">{editCategory ? "Edit “" + editCategory.name + "”" : "Add a category"}</h2>
           </div>
-          {editCategory ? <button type="button" className="admin-category-text-button" disabled={saving} onClick={startCreate}>Cancel editing</button> : null}
+          {editCategory ? (
+            <Button
+              type="button"
+              disabled={saving}
+              onClick={startCreate}
+              text="Cancel editing"
+              icon={XIcon}
+              variant="secondary"
+            />
+          ) : null}
         </div>
         <form className="admin-category-form" noValidate onSubmit={(event) => void handleSubmit(event)}>
           <div className="admin-category-form__fields">
@@ -355,9 +375,13 @@ export default function CategoryManager() {
               <span>Category is active</span>
             </label>
             <div className="admin-category-form__actions">
-              <button className="admin-category-save" type="submit" disabled={saving}>
-                {pendingAction === "create" ? "Creating…" : pendingAction === "update" ? "Saving…" : editCategory ? "Save category" : "Create category"}
-              </button>
+              <Button
+                type="submit"
+                className="admin-category-save-button"
+                disabled={saving}
+                text={pendingAction === "create" ? "Creating…" : pendingAction === "update" ? "Saving…" : editCategory ? "Save category" : "Create category"}
+                icon={editCategory ? SaveIcon : PlusIcon}
+              />
             </div>
           </div>
         </form>
@@ -399,7 +423,7 @@ export default function CategoryManager() {
           <div className="admin-category-state" role="alert">
             <h3>Categories could not be loaded</h3>
             <p>{loadError}</p>
-            <button type="button" className="admin-category-secondary" onClick={retryList}>Try again</button>
+            <Button type="button" onClick={retryList} text="Try again" icon={RefreshCwIcon} variant="secondary" />
           </div>
         ) : viewState === "empty" ? (
           <div className="admin-category-state">
@@ -439,10 +463,15 @@ export default function CategoryManager() {
                       <td data-label="Products">{category.productCount}</td>
                       <td data-label="Status"><span className={"admin-category-status " + (category.isActive ? "admin-category-status--active" : "admin-category-status--inactive")}>{category.isActive ? "Active" : "Inactive"}</span></td>
                       <td className="admin-category-table__actions" data-label="Actions">
-                        <button type="button" disabled={saving} onClick={() => startEdit(category)}>Edit</button>
-                        <button type="button" className="admin-category-table__delete" disabled={saving} onClick={() => void handleDelete(category)}>
-                          {rowBusy && pendingAction === "delete" ? "Deleting…" : "Delete"}
-                        </button>
+                        <Button type="button" disabled={saving} onClick={() => startEdit(category)} text="Edit" icon={PencilIcon} variant="secondary" />
+                        <Button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => void handleDelete(category)}
+                          text={rowBusy && pendingAction === "delete" ? "Deleting…" : "Delete"}
+                          icon={Trash2Icon}
+                          variant="danger"
+                        />
                       </td>
                     </tr>
                   );
@@ -456,8 +485,8 @@ export default function CategoryManager() {
           <nav className="admin-category-pagination" aria-label="Category pages">
             <span>Page {data.pagination.page} of {data.pagination.totalPages}</span>
             <div>
-              <button type="button" className="admin-category-secondary" disabled={!data.pagination.hasPreviousPage || loading} onClick={() => setQuery((current) => ({ ...current, page: Math.max(1, current.page - 1) }))}>Previous</button>
-              <button type="button" className="admin-category-secondary" disabled={!data.pagination.hasNextPage || loading} onClick={() => setQuery((current) => ({ ...current, page: current.page + 1 }))}>Next</button>
+              <Button type="button" disabled={!data.pagination.hasPreviousPage || loading} onClick={() => setQuery((current) => ({ ...current, page: Math.max(1, current.page - 1) }))} text="Previous" icon={ChevronLeftIcon} variant="secondary" />
+              <Button type="button" disabled={!data.pagination.hasNextPage || loading} onClick={() => setQuery((current) => ({ ...current, page: current.page + 1 }))} text="Next" icon={ChevronRightIcon} variant="secondary" />
             </div>
           </nav>
         ) : null}

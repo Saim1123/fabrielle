@@ -1,8 +1,19 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
+import {
+  ArrowLeftIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  PencilIcon,
+  PlusIcon,
+  RefreshCwIcon,
+  SaveIcon,
+  Trash2Icon,
+  XIcon,
+} from "lucide-react";
+import { Button } from "@/components/button";
 
 import {
   buildCollectionUpdatePayload,
@@ -267,7 +278,7 @@ export default function CollectionManager() {
           <h1 className="admin-page-title">Collections</h1>
           <p className="admin-page-intro">Gather seasonal edits and stories in one considered place.</p>
         </div>
-        <Link href="/admin" className="admin-collection-manager__overview">Return to overview</Link>
+        <Button type="link" href="/admin" text="Return to overview" icon={ArrowLeftIcon} variant="secondary" />
       </header>
 
       {notice ? (
@@ -282,7 +293,16 @@ export default function CollectionManager() {
             <p className="admin-page-kicker">{editCollection ? "Collection details" : "New collection"}</p>
             <h2 id="collection-form-title">{editCollection ? "Edit “" + editCollection.name + "”" : "Add a collection"}</h2>
           </div>
-          {editCollection ? <button type="button" disabled={saving} onClick={startCreate}>Cancel editing</button> : null}
+          {editCollection ? (
+            <Button
+              type="button"
+              disabled={saving}
+              onClick={startCreate}
+              text="Cancel editing"
+              icon={XIcon}
+              variant="secondary"
+            />
+          ) : null}
         </div>
         <form className="admin-collection-form" noValidate onSubmit={(event) => void handleSubmit(event)}>
           <div className="admin-collection-form__fields">
@@ -354,9 +374,13 @@ export default function CollectionManager() {
               />
               <span>Collection is active</span>
             </label>
-            <button className="admin-collection-save" type="submit" disabled={saving}>
-              {pendingAction === "create" ? "Creating…" : pendingAction === "update" ? "Saving…" : editCollection ? "Save collection" : "Create collection"}
-            </button>
+            <Button
+              type="submit"
+              className="admin-collection-save-button"
+              disabled={saving}
+              text={pendingAction === "create" ? "Creating…" : pendingAction === "update" ? "Saving…" : editCollection ? "Save collection" : "Create collection"}
+              icon={editCollection ? SaveIcon : PlusIcon}
+            />
           </div>
         </form>
       </section>
@@ -395,7 +419,7 @@ export default function CollectionManager() {
           <div className="admin-collection-state" role="alert">
             <h3>Collections could not be loaded</h3>
             <p>{loadError}</p>
-            <button type="button" className="admin-collection-secondary" onClick={retryList}>Try again</button>
+            <Button type="button" onClick={retryList} text="Try again" icon={RefreshCwIcon} variant="secondary" />
           </div>
         ) : viewState === "empty" ? (
           <div className="admin-collection-state">
@@ -435,10 +459,15 @@ export default function CollectionManager() {
                       <td data-label="Products">{collection.productCount}</td>
                       <td data-label="Status"><span className={"admin-collection-status " + (collection.isActive ? "admin-collection-status--active" : "admin-collection-status--inactive")}>{collection.isActive ? "Active" : "Inactive"}</span></td>
                       <td className="admin-collection-table__actions" data-label="Actions">
-                        <button type="button" disabled={saving} onClick={() => startEdit(collection)}>Edit</button>
-                        <button type="button" className="admin-collection-table__delete" disabled={saving} onClick={() => void handleDelete(collection)}>
-                          {rowBusy && pendingAction === "delete" ? "Deleting…" : "Delete"}
-                        </button>
+                        <Button type="button" disabled={saving} onClick={() => startEdit(collection)} text="Edit" icon={PencilIcon} variant="secondary" />
+                        <Button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => void handleDelete(collection)}
+                          text={rowBusy && pendingAction === "delete" ? "Deleting…" : "Delete"}
+                          icon={Trash2Icon}
+                          variant="danger"
+                        />
                       </td>
                     </tr>
                   );
@@ -452,8 +481,8 @@ export default function CollectionManager() {
           <nav className="admin-collection-pagination" aria-label="Collection pages">
             <span>Page {data.pagination.page} of {data.pagination.totalPages}</span>
             <div>
-              <button type="button" className="admin-collection-secondary" disabled={!data.pagination.hasPreviousPage || loading} onClick={() => setQuery((current) => ({ ...current, page: Math.max(1, current.page - 1) }))}>Previous</button>
-              <button type="button" className="admin-collection-secondary" disabled={!data.pagination.hasNextPage || loading} onClick={() => setQuery((current) => ({ ...current, page: current.page + 1 }))}>Next</button>
+              <Button type="button" disabled={!data.pagination.hasPreviousPage || loading} onClick={() => setQuery((current) => ({ ...current, page: Math.max(1, current.page - 1) }))} text="Previous" icon={ChevronLeftIcon} variant="secondary" />
+              <Button type="button" disabled={!data.pagination.hasNextPage || loading} onClick={() => setQuery((current) => ({ ...current, page: current.page + 1 }))} text="Next" icon={ChevronRightIcon} variant="secondary" />
             </div>
           </nav>
         ) : null}
