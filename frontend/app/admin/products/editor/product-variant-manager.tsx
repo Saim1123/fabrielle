@@ -20,6 +20,7 @@ import {
 import type { ProductEditRecord } from "@/lib/admin-product-edit-form.mts";
 import ProductImageManager from "./product-image-manager";
 import ProductInformationForm from "./product-information-form";
+import { ChevronLeftIcon, LoaderIcon } from "lucide-react";
 
 type VariantFieldName = keyof ProductVariantFormValues;
 type PendingOperation = { kind: "create" } | { kind: "update" | "delete"; variantId: string } | null;
@@ -377,17 +378,14 @@ export default function ProductVariantManager({ productId }: { productId: string
 
   return (
     <section className="admin-variant-manager" aria-labelledby="admin-variant-title">
-      <div className="admin-variant-manager__topline">
-        <Link href="/admin/products" className="admin-variant-manager__back">← Products</Link>
-        <span className="admin-page-kicker">Catalog · Product editor</span>
-      </div>
-      <header className="admin-variant-manager__heading">
-        <h1 className="admin-page-title" id="admin-variant-title">Product editor</h1>
-        <p className="admin-page-intro">Manage product information, sizing, and imagery.</p>
-      </header>
+      <Link href="/admin/products">
+        <ChevronLeftIcon size={30} className="p-1.5 rounded-full border border-gray-400 m-1" />
+      </Link>
 
       {pageState === "loading" ? (
-        <div className="admin-variant-manager__state" role="status">Loading product and variants…</div>
+        <div className="admin-variant-manager__state" role="status">
+          <LoaderIcon />
+        </div>
       ) : pageState === "error" ? (
         <div className="admin-variant-manager__state" role="alert">
           <h2>Product details could not be loaded</h2>
@@ -397,8 +395,6 @@ export default function ProductVariantManager({ productId }: { productId: string
         </div>
       ) : product ? (
         <>
-          <ProductSummary product={product} />
-
           <ProductInformationForm
             key={product.id}
             product={product}
@@ -407,11 +403,11 @@ export default function ProductVariantManager({ productId }: { productId: string
 
           <ProductImageManager key={product.id} productId={product.id} initialImages={product.images} />
 
-          {notice ? (
+          {notice && (
             <div className={`admin-variant-manager__notice admin-variant-manager__notice--${notice.kind}`} role={notice.kind === "error" ? "alert" : "status"}>
               {notice.text}
             </div>
-          ) : null}
+          )}
 
           <section className="admin-variant-section" aria-labelledby="existing-variants-title">
             <div className="admin-variant-section__heading">

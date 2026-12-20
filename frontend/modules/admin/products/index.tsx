@@ -4,12 +4,9 @@ import * as React from "react";
 
 import {
   AdminProductListResponse,
-  AdminProductStatus,
   buildAdminProductListUrl,
   getProductListViewState,
   parseAdminProductListResponse,
-  ProductStatusAction,
-  submitProductStatusAction,
   type AdminProductListQuery,
   type AdminProductStatusFilter,
 } from "@/lib/admin-product-listing.mts";
@@ -21,14 +18,6 @@ type ListResult = {
   data: AdminProductListResponse | null;
   error: string | null;
 };
-
-const productStatusLabel = (status: AdminProductStatus): string => {
-  return status === "DRAFT"
-    ? "Draft"
-    : status === "ACTIVE"
-      ? "Active"
-      : "Archived";
-}
 
 const readError = (value: unknown, fallback: string): string => {
   const error = (value as { error?: unknown })?.error;
@@ -45,12 +34,6 @@ const AdminProductsPage = () => {
     key: string;
     result: ListResult;
   } | null>(null);
-  const [busyProductId, setBusyProductId] = React.useState<string | null>(null);
-  const [actionMessage, setActionMessage] = React.useState<{
-    kind: "success" | "error";
-    text: string;
-  } | null>(null);
-  const actionLock = React.useRef(false);
 
   const query: AdminProductListQuery = {
     page,
@@ -122,35 +105,6 @@ const AdminProductsPage = () => {
     return () => controller.abort();
   }, [requestKey, requestUrl]);
 
-  async function handleStatusAction(
-    productId: string,
-    action: ProductStatusAction,
-  ) {
-    if (actionLock.current) return;
-    actionLock.current = true;
-    setBusyProductId(productId);
-    setActionMessage(null);
-
-    const result = await submitProductStatusAction(productId, action);
-    if (result.ok) {
-      setActionMessage({
-        kind: "success",
-        text:
-          action === "archive"
-            ? "Product archived."
-            : result.product.status === "DRAFT"
-              ? "Product restored to draft."
-              : `Product remains ${productStatusLabel(result.product.status).toLowerCase()}.`,
-      });
-      setRefreshVersion((version) => version + 1);
-    } else {
-      setActionMessage({ kind: "error", text: result.error });
-    }
-
-    actionLock.current = false;
-    setBusyProductId(null);
-  }
-
   function clearFilters() {
     setSearchInput("");
     setSearch("");
@@ -168,15 +122,6 @@ const AdminProductsPage = () => {
 
   return (
     <section className="flex flex-col gap-3" aria-labelledby="admin-products-title">
-      {actionMessage && (
-        <div
-          className={`admin-products__notice admin-products__notice--${actionMessage.kind}`}
-          role={actionMessage.kind === "error" ? "alert" : "status"}
-        >
-          {actionMessage.text}
-        </div>
-      )}
-
       <div>
         <input
           type="search"
@@ -204,8 +149,6 @@ const AdminProductsPage = () => {
       {viewState === "empty" && (
         <ProductRows
           products={[]}
-          busyProductId={busyProductId}
-          onAction={handleStatusAction}
           onClearFilters={clearFilters}
           emptyState="empty"
         />
@@ -214,8 +157,6 @@ const AdminProductsPage = () => {
       {viewState === "no-results" && (
         <ProductRows
           products={[]}
-          busyProductId={busyProductId}
-          onAction={handleStatusAction}
           onClearFilters={clearFilters}
           emptyState="no-results"
         />
@@ -225,8 +166,6 @@ const AdminProductsPage = () => {
         <>
           <ProductRows
             products={data.products}
-            busyProductId={busyProductId}
-            onAction={handleStatusAction}
             onClearFilters={clearFilters}
           />
           <div className="admin-products__pagination">

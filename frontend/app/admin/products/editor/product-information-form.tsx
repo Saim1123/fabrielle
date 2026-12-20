@@ -108,7 +108,7 @@ export default function ProductInformationForm({
 
   useEffect(() => {
     setHeaderAction({
-      text: saving ? "Saving changes…" : "Save product information",
+      text: "Save",
       icon: SaveIcon,
       form: "product-information-form",
       disabled: saving,

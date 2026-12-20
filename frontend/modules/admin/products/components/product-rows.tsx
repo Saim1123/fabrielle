@@ -7,14 +7,11 @@ import { ProductImage } from "./product-image";
 import type {
   AdminProductListResponse,
   AdminProductStatus,
-  ProductStatusAction,
 } from "@/lib/admin-product-listing.mts";
 import { formatUnverifiedAmount } from "@/lib/currency.mts";
 
 interface Props {
   products: AdminProductListResponse["products"];
-  busyProductId: string | null;
-  onAction: (productId: string, action: ProductStatusAction) => void;
   onClearFilters: () => void;
   emptyState?: "empty" | "no-results" | null;
 }
@@ -39,8 +36,6 @@ const formatDate = (value: string): string => {
 
 export const ProductRows = ({
   products,
-  busyProductId,
-  onAction,
   onClearFilters,
   emptyState = null,
 }: Props) => {
@@ -61,7 +56,7 @@ export const ProductRows = ({
         </thead>
         <tbody>
           {emptyState && (
-            <tr className="admin-product-table__empty-row">
+            <tr>
               <td className="admin-product-table__empty-cell" colSpan={6}>
                 <div className="admin-products__table-empty">
                   {emptyState === "empty" ? (
@@ -97,11 +92,6 @@ export const ProductRows = ({
           )}
 
           {products.map((product) => {
-            const action =
-              product.status === "ARCHIVED" ? "restore" : "archive";
-            const actionPending = busyProductId === product.id;
-            const processing = busyProductId !== null;
-
             return (
               <tr key={product.id}>
                 <td
@@ -141,27 +131,6 @@ export const ProductRows = ({
                   className="admin-product-table__actions"
                   data-label="Actions"
                 >
-                  <Link
-                    className="admin-product-table__edit"
-                    href={`/admin/products/editor?productId=${encodeURIComponent(product.id)}`}
-                  >
-                    View / edit
-                  </Link>
-                  <button
-                    className="admin-product-table__status-action"
-                    type="button"
-                    disabled={processing}
-                    aria-label={`${action === "archive" ? "Archive" : "Restore"} ${product.name}`}
-                    onClick={() => onAction(product.id, action)}
-                  >
-                    {actionPending
-                      ? action === "archive"
-                        ? "Archiving…"
-                        : "Restoring…"
-                      : action === "archive"
-                        ? "Archive"
-                        : "Restore"}
-                  </button>
                 </td>
               </tr>
             );
