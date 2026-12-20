@@ -8,6 +8,8 @@ import { auth } from "@/lib/auth";
 import { requireAdmin } from "@/lib/authorization";
 import { resolveAdminPageAccess } from "@/lib/admin-page-access.mts";
 
+import "./admin.css";
+
 export const metadata: Metadata = {
   title: {
     default: "Overview",

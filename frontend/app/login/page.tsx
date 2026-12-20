@@ -4,6 +4,8 @@ import Link from "next/link";
 import LoginForm from "@/app/login/login-form";
 import { getInitialSetupEnvironment, isGoogleOAuthConfigured } from "@/lib/initial-setup.mts";
 
+import "../admin/admin.css";
+
 export const metadata: Metadata = {
   title: "Sign in | Fabrielle",
   description: "Sign in to the Fabrielle administration workspace.",
