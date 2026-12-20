@@ -13,6 +13,7 @@ import {
   TagIcon,
 } from "lucide-react";
 import { Button } from "@/components/button";
+import { Toaster } from "sonner";
 import {
   AdminHeaderActionContext,
   type AdminHeaderAction,
@@ -238,6 +239,23 @@ export default function AdminShell({ account, children }: AdminShellProps) {
           </AdminHeaderActionContext.Provider>
         </div>
       </div>
+      <Toaster
+        position="bottom-center"
+        duration={4500}
+        visibleToasts={3}
+        gap={8}
+        closeButton
+        theme="light"
+        richColors={false}
+        toastOptions={{
+          classNames: {
+            toast: "!rounded-xl !border !border-[#303030] !bg-[#303030] !text-white !shadow-[0_4px_14px_rgba(0,0,0,0.2)]",
+            title: "text-sm font-medium !text-white",
+            description: "text-sm !text-neutral-300",
+            closeButton: "!border-white/20 !bg-transparent !text-white hover:!bg-white/10",
+          },
+        }}
+      />
     </div>
   );
 }

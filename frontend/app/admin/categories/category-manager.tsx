@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/button";
 import { useAdminHeaderAction } from "@/app/admin/admin-header-action";
+import { toast } from "sonner";
 
 import {
   buildCategoryUpdatePayload,
@@ -87,7 +88,6 @@ export default function CategoryManager() {
   const [editCategory, setEditCategory] = useState<AdminCategory | null>(null);
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [busyCategoryId, setBusyCategoryId] = useState<string | null>(null);
-  const [notice, setNotice] = useState<{ kind: "success" | "error"; text: string } | null>(null);
   const [categoryApi] = useState(() => createAdminCategoryApi());
   const setHeaderAction = useAdminHeaderAction();
 
@@ -141,7 +141,6 @@ export default function CategoryManager() {
       delete next[name];
       return next;
     });
-    setNotice(null);
   }
 
   function handleNameChange(name: string) {
@@ -156,27 +155,23 @@ export default function CategoryManager() {
       delete next.slug;
       return next;
     });
-    setNotice(null);
   }
 
   function startCreate() {
     setEditCategory(null);
     setValues(toCategoryFormValues());
     setErrors({});
-    setNotice(null);
   }
 
   function startEdit(category: AdminCategory) {
     setEditCategory(category);
     setValues(toCategoryFormValues(category));
     setErrors({});
-    setNotice(null);
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pendingAction) return;
-    setNotice(null);
     const mode = editCategory ? "update" : "create";
     const validation = validateCategoryForm(values, mode);
     if (!validation.success) {
@@ -188,7 +183,7 @@ export default function CategoryManager() {
       const payload = buildCategoryUpdatePayload(editCategory, validation.data as UpdateCategoryInput);
       if (!payload) {
         setErrors({});
-        setNotice({ kind: "success", text: "There are no category changes to save." });
+        toast.info("There are no category changes to save.");
         return;
       }
       const request = categoryApi.update(editCategory.id, payload);
@@ -198,14 +193,14 @@ export default function CategoryManager() {
       try {
         const response = await request;
         if (response.kind === "error") {
-          setNotice({ kind: "error", text: response.message });
+          toast.error(response.message);
           return;
         }
         if (response.kind !== "success") return;
         setEditCategory(null);
         setValues(toCategoryFormValues());
         setErrors({});
-        setNotice({ kind: "success", text: "Category updated." });
+        toast.success("Category updated.");
         setRefreshVersion((version) => version + 1);
       } finally {
         setPendingAction(null);
@@ -220,13 +215,13 @@ export default function CategoryManager() {
     try {
       const response = await request;
       if (response.kind === "error") {
-        setNotice({ kind: "error", text: response.message });
+        toast.error(response.message);
         return;
       }
       if (response.kind !== "success") return;
       setValues(toCategoryFormValues());
       setErrors({});
-      setNotice({ kind: "success", text: "Category created." });
+      toast.success("Category created.");
       setQuery((current) => ({ ...current, page: 1 }));
       setRefreshVersion((version) => version + 1);
     } finally {
@@ -244,18 +239,17 @@ export default function CategoryManager() {
       () => window.confirm("Delete “" + category.name + "”? This cannot be undone." + assignmentMessage),
     );
     if (!request || ("kind" in request && request.kind === "cancelled")) return;
-    setNotice(null);
     setPendingAction("delete");
     setBusyCategoryId(category.id);
     try {
       const response = await request;
       if (response.kind === "error") {
-        setNotice({ kind: "error", text: response.message });
+        toast.error(response.message);
         return;
       }
       if (response.kind !== "deleted") return;
       if (editCategory?.id === category.id) startCreate();
-      setNotice({ kind: "success", text: "Category deleted." });
+      toast.success("Category deleted.");
       setRefreshVersion((version) => version + 1);
     } finally {
       setPendingAction(null);
@@ -275,12 +269,6 @@ export default function CategoryManager() {
 
   return (
     <div className="admin-category-manager">
-      {notice && (
-        <p className={notice.kind === "error" ? "admin-category-notice admin-category-notice--error" : "admin-category-notice admin-category-notice--success"} role={notice.kind === "error" ? "alert" : "status"}>
-          {notice.text}
-        </p>
-      )}
-
       <section className="admin-category-form-panel" aria-labelledby="category-form-title">
         <div className="admin-category-form-panel__heading">
           {editCategory && (
@@ -358,7 +346,6 @@ export default function CategoryManager() {
                 disabled={saving}
                 onChange={(event) => {
                   setValues((current) => ({ ...current, isActive: event.target.checked }));
-                  setNotice(null);
                 }}
               />
               <span>Category is active</span>

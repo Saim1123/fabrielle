@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { PlusIcon, XIcon } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { useAdminHeaderAction } from "@/app/admin/admin-header-action";
 import CollectionPicker from "@/app/admin/products/components/collection-picker";
@@ -80,7 +81,6 @@ export default function ProductCreateForm() {
   const router = useRouter();
   const [values, setValues] = useState(initialValues);
   const [fieldErrors, setFieldErrors] = useState<ProductCreateFormErrors>({});
-  const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
   const [lookupRetry, setLookupRetry] = useState(0);
   const [lookupResult, setLookupResult] = useState<{ version: number; value: ProductLookups } | null>(null);
@@ -117,7 +117,6 @@ export default function ProductCreateForm() {
       for (const name of names) delete next[name];
       return next;
     });
-    setFormError("");
   }
 
   function updateTextField(name: TextField, value: string) {
@@ -146,12 +145,11 @@ export default function ProductCreateForm() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setFormError("");
 
     const validation = validateProductCreateForm(values);
     if (!validation.success) {
       setFieldErrors(validation.errors);
-      setFormError("Please review the highlighted fields before saving.");
+      toast.error("Please review the highlighted fields before saving.");
       return;
     }
 
@@ -163,10 +161,11 @@ export default function ProductCreateForm() {
     try {
       const result = await request;
       if (result.kind === "error") {
-        setFormError(result.message);
+        toast.error(result.message);
         return;
       }
 
+      toast.success("Product created.");
       router.replace("/admin/products");
     } finally {
       setSaving(false);
@@ -208,12 +207,6 @@ export default function ProductCreateForm() {
 
   return (
     <div className="mx-auto w-full max-w-6xl">
-      {formError ? (
-        <p className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm leading-5 text-red-800" role="alert">
-          {formError}
-        </p>
-      ) : null}
-
       <form
         id="product-create-form"
         className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]"

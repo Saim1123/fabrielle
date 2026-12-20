@@ -20,6 +20,7 @@ import type { ProductEditRecord } from "@/lib/admin-product-edit-form.mts";
 import ProductImageManager from "./product-image-manager";
 import ProductInformationForm from "./product-information-form";
 import { LoaderIcon } from "lucide-react";
+import { toast } from "sonner";
 
 type VariantFieldName = keyof ProductVariantFormValues;
 type PendingOperation = { kind: "create" } | { kind: "update" | "delete"; variantId: string } | null;
@@ -184,7 +185,6 @@ export default function ProductVariantManager({ productId }: { productId: string
   const [editValues, setEditValues] = useState<ProductVariantFormValues>(emptyVariantForm);
   const [editErrors, setEditErrors] = useState<ProductVariantFormErrors>({});
   const [pendingOperation, setPendingOperation] = useState<PendingOperation>(null);
-  const [notice, setNotice] = useState<{ kind: "success" | "error"; text: string } | null>(null);
   const [variantApi] = useState(() => createProductVariantApi());
 
   const requestKey = `${productId ?? "missing"}:${refreshVersion}`;
@@ -224,13 +224,11 @@ export default function ProductVariantManager({ productId }: { productId: string
         return next;
       });
     }
-    setNotice(null);
   }
 
   function setFormSizeType(source: "create" | "edit", sizeType: ProductSizeType) {
     if (source === "create") setCreateValues((current) => ({ ...current, sizeType }));
     else setEditValues((current) => ({ ...current, sizeType }));
-    setNotice(null);
   }
 
   function setFormAvailability(source: "create" | "edit", isAvailable: boolean) {
@@ -241,7 +239,6 @@ export default function ProductVariantManager({ productId }: { productId: string
   async function handleCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!product || pendingOperation) return;
-    setNotice(null);
 
     const validation = validateProductVariantForm(createValues, "create");
     if (!validation.success) {
@@ -257,13 +254,13 @@ export default function ProductVariantManager({ productId }: { productId: string
       const response = await request;
       if (!response) return;
       if (response.kind === "error") {
-        setNotice({ kind: "error", text: response.message });
+        toast.error(response.message);
         return;
       }
 
       setCreateValues(emptyVariantForm);
       setCreateErrors({});
-      setNotice({ kind: "success", text: "Variant created." });
+      toast.success("Variant created.");
       setRefreshVersion((version) => version + 1);
     } finally {
       setPendingOperation(null);
@@ -274,13 +271,11 @@ export default function ProductVariantManager({ productId }: { productId: string
     setEditVariantId(variant.id);
     setEditValues(variantToFormValues(variant));
     setEditErrors({});
-    setNotice(null);
   }
 
   async function handleUpdate(event: FormEvent<HTMLFormElement>, variantId: string) {
     event.preventDefault();
     if (!product || pendingOperation) return;
-    setNotice(null);
 
     const validation = validateProductVariantForm(editValues, "update");
     if (!validation.success) {
@@ -296,13 +291,13 @@ export default function ProductVariantManager({ productId }: { productId: string
       const response = await request;
       if (!response) return;
       if (response.kind === "error") {
-        setNotice({ kind: "error", text: response.message });
+        toast.error(response.message);
         return;
       }
 
       setEditVariantId(null);
       setEditErrors({});
-      setNotice({ kind: "success", text: "Variant updated." });
+      toast.success("Variant updated.");
       setRefreshVersion((version) => version + 1);
     } finally {
       setPendingOperation(null);
@@ -311,7 +306,6 @@ export default function ProductVariantManager({ productId }: { productId: string
 
   async function handleDelete(variant: ProductVariantSummary) {
     if (!product || pendingOperation) return;
-    setNotice(null);
     const request = variantApi.delete(
       product.id,
       variant.id,
@@ -325,12 +319,12 @@ export default function ProductVariantManager({ productId }: { productId: string
       const resolvedRequest = await request;
       if (!resolvedRequest) return;
       if (resolvedRequest.kind === "error") {
-        setNotice({ kind: "error", text: resolvedRequest.message });
+        toast.error(resolvedRequest.message);
         return;
       }
 
       if (editVariantId === variant.id) setEditVariantId(null);
-      setNotice({ kind: "success", text: "Variant deleted." });
+      toast.success("Variant deleted.");
       setRefreshVersion((version) => version + 1);
     } finally {
       setPendingOperation(null);
@@ -381,12 +375,6 @@ export default function ProductVariantManager({ productId }: { productId: string
               />
             }
           />
-
-          {notice && (
-            <div className={`admin-variant-manager__notice admin-variant-manager__notice--${notice.kind}`} role={notice.kind === "error" ? "alert" : "status"}>
-              {notice.text}
-            </div>
-          )}
 
           <section className="admin-variant-section" aria-labelledby="existing-variants-title">
             <div className="admin-variant-section__heading">

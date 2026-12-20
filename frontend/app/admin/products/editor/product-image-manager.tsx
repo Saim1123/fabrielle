@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState, type FormEvent } from "react";
+import { toast } from "sonner";
 
 import {
   createProductImageApi,
@@ -146,7 +147,6 @@ export default function ProductImageManager({
   const [editValues, setEditValues] = useState<ProductImageFormValues>(emptyImageForm);
   const [editErrors, setEditErrors] = useState<ProductImageFormErrors>({});
   const [pendingOperation, setPendingOperation] = useState<PendingOperation>(null);
-  const [notice, setNotice] = useState<{ kind: "success" | "error"; text: string } | null>(null);
   const [imageApi] = useState(() => createProductImageApi());
 
   const requestKey = productId + ":" + refreshVersion;
@@ -189,13 +189,11 @@ export default function ProductImageManager({
         return next;
       });
     }
-    setNotice(null);
   }
 
   async function handleAdd(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pendingOperation) return;
-    setNotice(null);
     const validation = validateProductImageForm(createValues, "create");
     if (!validation.success) {
       setCreateErrors(validation.errors);
@@ -208,12 +206,12 @@ export default function ProductImageManager({
     try {
       const response = await request;
       if (response.kind === "error") {
-        setNotice({ kind: "error", text: response.message });
+        toast.error(response.message);
         return;
       }
       setCreateValues({ ...emptyImageForm, sortOrder: String(getNextProductImageSortOrder(images)) });
       setCreateErrors({});
-      setNotice({ kind: "success", text: "Image added to the product." });
+      toast.success("Image added to the product.");
       setRefreshVersion((version) => version + 1);
     } finally {
       setPendingOperation(null);
@@ -229,13 +227,11 @@ export default function ProductImageManager({
       isPrimary: image.isPrimary,
     });
     setEditErrors({});
-    setNotice(null);
   }
 
   async function handleUpdate(event: FormEvent<HTMLFormElement>, imageId: string) {
     event.preventDefault();
     if (pendingOperation) return;
-    setNotice(null);
     const validation = validateProductImageForm(editValues, "update");
     if (!validation.success) {
       setEditErrors(validation.errors);
@@ -248,12 +244,12 @@ export default function ProductImageManager({
     try {
       const response = await request;
       if (response.kind === "error") {
-        setNotice({ kind: "error", text: response.message });
+        toast.error(response.message);
         return;
       }
       setEditImageId(null);
       setEditErrors({});
-      setNotice({ kind: "success", text: "Image details updated." });
+      toast.success("Image details updated.");
       setRefreshVersion((version) => version + 1);
     } finally {
       setPendingOperation(null);
@@ -262,17 +258,16 @@ export default function ProductImageManager({
 
   async function handlePrimary(image: ProductImageSummary) {
     if (pendingOperation || image.isPrimary) return;
-    setNotice(null);
     const request = imageApi.update(productId, image.id, { isPrimary: true });
     if (!request) return;
     setPendingOperation({ kind: "primary", imageId: image.id });
     try {
       const response = await request;
       if (response.kind === "error") {
-        setNotice({ kind: "error", text: response.message });
+        toast.error(response.message);
         return;
       }
-      setNotice({ kind: "success", text: "Primary image updated." });
+      toast.success("Primary image updated.");
       setRefreshVersion((version) => version + 1);
     } finally {
       setPendingOperation(null);
@@ -281,7 +276,6 @@ export default function ProductImageManager({
 
   async function handleDelete(image: ProductImageSummary) {
     if (pendingOperation) return;
-    setNotice(null);
     const request = imageApi.delete(
       productId,
       image.id,
@@ -292,11 +286,11 @@ export default function ProductImageManager({
     try {
       const response = await request;
       if (response.kind === "error") {
-        setNotice({ kind: "error", text: response.message });
+        toast.error(response.message);
         return;
       }
       if (editImageId === image.id) setEditImageId(null);
-      setNotice({ kind: "success", text: "Image deleted." });
+      toast.success("Image deleted.");
       setRefreshVersion((version) => version + 1);
     } finally {
       setPendingOperation(null);
@@ -309,12 +303,6 @@ export default function ProductImageManager({
 
   return (
     <section className="admin-product-image-section" aria-labelledby="product-images-title">
-      {notice && (
-        <div className={"admin-variant-manager__notice admin-variant-manager__notice--" + notice.kind} role={notice.kind === "error" ? "alert" : "status"}>
-          {notice.text}
-        </div>
-      )}
-
       <div className="admin-product-image-gallery" aria-live="polite">
         {pageState === "loading" ? (
           <div className="admin-product-image-gallery__state" role="status">Loading product images…</div>

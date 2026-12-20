@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { ArrowLeftIcon, SaveIcon } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { useAdminHeaderAction } from "@/app/admin/admin-header-action";
 import CollectionPicker from "@/app/admin/products/components/collection-picker";
@@ -63,7 +64,6 @@ export default function ProductInformationForm({
   const [original, setOriginal] = useState(product);
   const [values, setValues] = useState(() => toProductEditFormValues(product));
   const [errors, setErrors] = useState<ProductEditFormErrors>({});
-  const [notice, setNotice] = useState<{ kind: "success" | "error"; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [lookupRetry, setLookupRetry] = useState(0);
   const [lookupResult, setLookupResult] = useState<{ version: number; result: Awaited<ReturnType<typeof loadProductLookups>> } | null>(null);
@@ -102,7 +102,6 @@ export default function ProductInformationForm({
       for (const name of names) delete next[name];
       return next;
     });
-    setNotice(null);
   }
 
   function updateText(name: TextField, value: string) {
@@ -133,18 +132,17 @@ export default function ProductInformationForm({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (saving) return;
-    setNotice(null);
     const validation = validateProductEditForm(values);
     if (!validation.success) {
       setErrors(validation.errors);
-      setNotice({ kind: "error", text: "Please review the highlighted product fields." });
+      toast.error("Please review the highlighted product fields.");
       return;
     }
 
     const payload = buildProductEditPayload(original, validation.data);
     if (!payload) {
       setErrors({});
-      setNotice({ kind: "success", text: "There are no product information changes to save." });
+      toast.info("There are no product information changes to save.");
       return;
     }
 
@@ -155,14 +153,14 @@ export default function ProductInformationForm({
     try {
       const result = await request;
       if (result.kind === "error") {
-        setNotice({ kind: "error", text: result.message });
+        toast.error(result.message);
         return;
       }
 
       setOriginal(result.product);
       setValues(toProductEditFormValues(result.product));
       setErrors({});
-      setNotice({ kind: "success", text: "Product information saved." });
+      toast.success("Product information saved.");
       onSaved(result.product);
     } finally {
       setSaving(false);
@@ -199,15 +197,6 @@ export default function ProductInformationForm({
         onSubmit={(event) => void handleSubmit(event)}
       >
         <div className="grid min-w-0 content-start gap-4 xl:col-start-1 xl:row-start-2">
-          {notice ? (
-            <p
-              className={`rounded-lg border px-4 py-3 text-sm leading-5 ${notice.kind === "error" ? "border-red-200 bg-red-50 text-red-800" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}
-              role={notice.kind === "error" ? "alert" : "status"}
-            >
-              {notice.text}
-            </p>
-          ) : null}
-
           <section className={cardClass} aria-labelledby="edit-product-information-title">
             <div>
               <h2 className="m-0 text-base font-semibold text-neutral-900" id="edit-product-information-title">Product</h2>

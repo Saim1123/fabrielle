@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/button";
 import { useAdminHeaderAction } from "@/app/admin/admin-header-action";
+import { toast } from "sonner";
 
 import {
   buildCollectionUpdatePayload,
@@ -87,7 +88,6 @@ export default function CollectionManager() {
   const [editCollection, setEditCollection] = useState<AdminCollection | null>(null);
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [busyCollectionId, setBusyCollectionId] = useState<string | null>(null);
-  const [notice, setNotice] = useState<{ kind: "success" | "error"; text: string } | null>(null);
   const [collectionApi] = useState(() => createAdminCollectionApi());
   const setHeaderAction = useAdminHeaderAction();
 
@@ -141,7 +141,6 @@ export default function CollectionManager() {
       delete next[name];
       return next;
     });
-    setNotice(null);
   }
 
   function handleNameChange(name: string) {
@@ -156,27 +155,23 @@ export default function CollectionManager() {
       delete next.slug;
       return next;
     });
-    setNotice(null);
   }
 
   function startCreate() {
     setEditCollection(null);
     setValues(toCollectionFormValues());
     setErrors({});
-    setNotice(null);
   }
 
   function startEdit(collection: AdminCollection) {
     setEditCollection(collection);
     setValues(toCollectionFormValues(collection));
     setErrors({});
-    setNotice(null);
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pendingAction) return;
-    setNotice(null);
     const mode = editCollection ? "update" : "create";
     const validation = validateCollectionForm(values, mode);
     if (!validation.success) {
@@ -188,7 +183,7 @@ export default function CollectionManager() {
       const payload = buildCollectionUpdatePayload(editCollection, validation.data as UpdateCollectionInput);
       if (!payload) {
         setErrors({});
-        setNotice({ kind: "success", text: "There are no collection changes to save." });
+        toast.info("There are no collection changes to save.");
         return;
       }
       const request = collectionApi.update(editCollection.id, payload);
@@ -198,14 +193,14 @@ export default function CollectionManager() {
       try {
         const response = await request;
         if (response.kind === "error") {
-          setNotice({ kind: "error", text: response.message });
+          toast.error(response.message);
           return;
         }
         if (response.kind !== "success") return;
         setEditCollection(null);
         setValues(toCollectionFormValues());
         setErrors({});
-        setNotice({ kind: "success", text: "Collection updated." });
+        toast.success("Collection updated.");
         setRefreshVersion((version) => version + 1);
       } finally {
         setPendingAction(null);
@@ -220,13 +215,13 @@ export default function CollectionManager() {
     try {
       const response = await request;
       if (response.kind === "error") {
-        setNotice({ kind: "error", text: response.message });
+        toast.error(response.message);
         return;
       }
       if (response.kind !== "success") return;
       setValues(toCollectionFormValues());
       setErrors({});
-      setNotice({ kind: "success", text: "Collection created." });
+      toast.success("Collection created.");
       setQuery((current) => ({ ...current, page: 1 }));
       setRefreshVersion((version) => version + 1);
     } finally {
@@ -244,18 +239,17 @@ export default function CollectionManager() {
       () => window.confirm("Delete “" + collection.name + "”? This cannot be undone." + relationshipNote),
     );
     if (!request || ("kind" in request && request.kind === "cancelled")) return;
-    setNotice(null);
     setPendingAction("delete");
     setBusyCollectionId(collection.id);
     try {
       const response = await request;
       if (response.kind === "error") {
-        setNotice({ kind: "error", text: response.message });
+        toast.error(response.message);
         return;
       }
       if (response.kind !== "deleted") return;
       if (editCollection?.id === collection.id) startCreate();
-      setNotice({ kind: "success", text: "Collection deleted. Products and their other collections were preserved." });
+      toast.success("Collection deleted. Products and their other collections were preserved.");
       setRefreshVersion((version) => version + 1);
     } finally {
       setPendingAction(null);
@@ -275,12 +269,6 @@ export default function CollectionManager() {
 
   return (
     <div className="admin-collection-manager">
-      {notice && (
-        <p className={notice.kind === "error" ? "admin-collection-notice admin-collection-notice--error" : "admin-collection-notice admin-collection-notice--success"} role={notice.kind === "error" ? "alert" : "status"}>
-          {notice.text}
-        </p>
-      )}
-
       <section className="admin-collection-form-panel" aria-labelledby="collection-form-title">
         <div className="admin-collection-form-panel__heading">
           {editCollection && (
@@ -359,7 +347,6 @@ export default function CollectionManager() {
                 disabled={saving}
                 onChange={(event) => {
                   setValues((current) => ({ ...current, isActive: event.target.checked }));
-                  setNotice(null);
                 }}
               />
               <span>Collection is active</span>
