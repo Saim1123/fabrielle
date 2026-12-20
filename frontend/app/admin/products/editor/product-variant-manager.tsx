@@ -395,9 +395,14 @@ export default function ProductVariantManager({ productId }: { productId: string
             key={product.id}
             product={product}
             onSaved={updateProductInformation}
+            media={
+              <ProductImageManager
+                key={product.id}
+                productId={product.id}
+                initialImages={product.images}
+              />
+            }
           />
-
-          <ProductImageManager key={product.id} productId={product.id} initialImages={product.images} />
 
           {notice && (
             <div className={`admin-variant-manager__notice admin-variant-manager__notice--${notice.kind}`} role={notice.kind === "error" ? "alert" : "status"}>

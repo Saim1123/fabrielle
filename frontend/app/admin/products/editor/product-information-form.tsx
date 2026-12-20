@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { ArrowLeftIcon, SaveIcon } from "lucide-react";
 import { Button } from "@/components/button";
 import { useAdminHeaderAction } from "@/app/admin/admin-header-action";
@@ -26,8 +26,13 @@ const loadingLookup: LookupViewState = { status: "loading", options: [] };
 
 function fieldError(errors: ProductEditFormErrors, name: string) {
   const message = errors[name];
-  return message ? <span className="admin-product-form__error" id={name + "-error"}>{message}</span> : null;
+  return message ? <span className="text-sm leading-5 text-red-800" id={name + "-error"}>{message}</span> : null;
 }
+
+const cardClass = "grid min-w-0 content-start gap-4 rounded-xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-5";
+const fieldClass = "grid min-w-0 content-start gap-1.5 text-sm text-neutral-900";
+const fieldLabelClass = "text-[13px] font-medium text-neutral-800";
+const inputClass = "w-full min-w-0 rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm leading-5 text-neutral-900 outline-none transition focus:border-neutral-500 focus:ring-2 focus:ring-neutral-200 disabled:cursor-not-allowed disabled:bg-neutral-50 disabled:text-neutral-500";
 
 function mergedOptions(
   state: LookupViewState,
@@ -42,9 +47,11 @@ function mergedOptions(
 export default function ProductInformationForm({
   product,
   onSaved,
+  media,
 }: {
   product: ProductEditRecord;
   onSaved: (updatedProduct: ProductEditRecord) => void;
+  media: ReactNode;
 }) {
   const [original, setOriginal] = useState(product);
   const [values, setValues] = useState(() => toProductEditFormValues(product));
@@ -175,174 +182,172 @@ export default function ProductInformationForm({
     : null;
 
   return (
-    <section className="admin-product-form__section admin-product-edit-information" aria-labelledby="edit-product-information-title">
-      <div className="admin-product-form__section-heading">
-        <span>01</span>
-        <div>
-          <h2 id="edit-product-information-title">Product information</h2>
-          <p>Edit catalog details, pricing, status, and search metadata.</p>
-        </div>
-      </div>
+    <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="min-w-0 xl:col-start-1 xl:row-start-1">{media}</div>
 
-      {notice ? (
-        <p className={notice.kind === "error" ? "admin-product-create__alert" : "admin-product-edit__success"} role={notice.kind === "error" ? "alert" : "status"}>
-          {notice.text}
-        </p>
-      ) : null}
+      <form
+        id="product-information-form"
+        className="contents"
+        noValidate
+        onSubmit={(event) => void handleSubmit(event)}
+      >
+        <div className="grid min-w-0 content-start gap-4 xl:col-start-1 xl:row-start-2">
+          {notice ? (
+            <p
+              className={`rounded-lg border px-4 py-3 text-sm leading-5 ${notice.kind === "error" ? "border-red-200 bg-red-50 text-red-800" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}
+              role={notice.kind === "error" ? "alert" : "status"}
+            >
+              {notice.text}
+            </p>
+          ) : null}
 
-      <form id="product-information-form" className="admin-product-form" noValidate onSubmit={(event) => void handleSubmit(event)}>
-        <div className="admin-product-form__fields">
-          <label className="admin-product-form__field">
-            <span>Product name <b aria-hidden="true">*</b></span>
-            <input autoComplete="off" maxLength={200} {...fieldProps("name")} />
-            {fieldError(errors, "name")}
-          </label>
-          <label className="admin-product-form__field">
-            <span>URL handle <b aria-hidden="true">*</b></span>
-            <input autoComplete="off" maxLength={200} {...fieldProps("slug")} />
-            {!errors.slug ? <span className="admin-product-form__hint">This appears in the product page address.</span> : null}
-            {fieldError(errors, "slug")}
-          </label>
-          <label className="admin-product-form__field admin-product-form__field--wide">
-            <span>Short description</span>
-            <textarea maxLength={500} rows={3} {...fieldProps("shortDescription")} />
-            <span className="admin-product-form__hint">Up to 500 characters.</span>
-            {fieldError(errors, "shortDescription")}
-          </label>
-          <label className="admin-product-form__field admin-product-form__field--wide">
-            <span>Full description</span>
-            <textarea maxLength={10_000} rows={5} {...fieldProps("description")} />
-            {fieldError(errors, "description")}
-          </label>
-          <label className="admin-product-form__field">
-            <span>Category</span>
-            {lookups.categories.status === "loading" ? (
-              <span className="admin-product-form__lookup-note" role="status">Loading categories…</span>
-            ) : lookups.categories.status === "error" ? (
-              <span className="admin-product-form__lookup-error" role="alert">
-                <span>Categories could not be loaded. The current category is preserved.</span>
-                <button className="admin-product-form__retry" type="button" onClick={retryLookups}>Retry</button>
-              </span>
-            ) : (
-              <select
-                value={values.categoryId}
-                disabled={saving}
-                aria-invalid={Boolean(errors.categoryId)}
-                aria-describedby={errors.categoryId ? "categoryId-error" : undefined}
-                onChange={(event) => updateCategory(event.target.value)}
-              >
-                <option value="">No category</option>
-                {currentCategoryFallback ? <option value={currentCategoryFallback.id}>{currentCategoryFallback.name}</option> : null}
-                {categoryOptions.map((category) => <option value={category.id} key={category.id}>{category.name}</option>)}
-              </select>
-            )}
-            {fieldError(errors, "categoryId")}
-          </label>
-          <div className="col-span-full min-w-0">
-            <CollectionPicker
-              state={lookups.collections}
-              options={collectionOptions}
-              selected={values.collectionIds}
-              disabled={saving}
-              onToggle={toggleCollection}
-              onRetry={retryLookups}
-            />
-            {fieldError(errors, "collectionIds")}
-          </div>
-        </div>
-
-        <section className="admin-product-edit-subsection" aria-labelledby="edit-product-pricing-title">
-          <div className="admin-product-form__section-heading">
-            <span>02</span>
+          <section className={cardClass} aria-labelledby="edit-product-information-title">
             <div>
-              <h3 id="edit-product-pricing-title">Pricing</h3>
-              <p>Set the base price and optional comparison price.</p>
+              <h2 className="m-0 text-base font-semibold text-neutral-900" id="edit-product-information-title">Product</h2>
+              <p className="mb-0 mt-1 text-sm leading-5 text-neutral-600">Edit the details customers will see.</p>
             </div>
-          </div>
-          <p className="admin-products__notice" role="note">
-            This product’s existing stored amounts have not been verified against the earlier PKR labels. Confirm their source currency before changing a price; unchanged values are preserved.
-          </p>
-          <div className="admin-product-form__fields admin-product-form__fields--two">
-            <label className="admin-product-form__field">
-              <span>Base price (USD) <b aria-hidden="true">*</b></span>
-              <div className="admin-product-form__price-input">
-                <span aria-hidden="true">USD</span>
-                <input type="number" inputMode="decimal" min="0" step="0.01" {...fieldProps("price")} />
-              </div>
-              {fieldError(errors, "price")}
-            </label>
-            <label className="admin-product-form__field">
-              <span>Compare-at price (USD)</span>
-              <div className="admin-product-form__price-input">
-                <span aria-hidden="true">USD</span>
-                <input type="number" inputMode="decimal" min="0" step="0.01" {...fieldProps("compareAtPrice")} />
-              </div>
-              <span className="admin-product-form__hint">Must be higher than the base price.</span>
-              {fieldError(errors, "compareAtPrice")}
-            </label>
-          </div>
-        </section>
 
-        <section className="admin-product-edit-subsection" aria-labelledby="edit-product-settings-title">
-          <div className="admin-product-form__section-heading">
-            <span>03</span>
+            <label className={fieldClass}>
+              <span className={fieldLabelClass}>Product title <b className="text-red-700">*</b></span>
+              <input className={inputClass} autoComplete="off" maxLength={200} placeholder="Product title" {...fieldProps("name")} />
+              {fieldError(errors, "name")}
+            </label>
+
+            <label className={fieldClass}>
+              <span className={fieldLabelClass}>URL handle <b className="text-red-700">*</b></span>
+              <input className={inputClass} autoComplete="off" maxLength={200} {...fieldProps("slug")} />
+              {!errors.slug ? <span className="text-xs leading-5 text-neutral-500">This appears in the product page address.</span> : null}
+              {fieldError(errors, "slug")}
+            </label>
+
+            <label className={fieldClass}>
+              <span className={fieldLabelClass}>Short description</span>
+              <textarea className={`${inputClass} min-h-24 resize-y`} maxLength={500} rows={3} {...fieldProps("shortDescription")} />
+              <span className="text-xs leading-5 text-neutral-500">Up to 500 characters.</span>
+              {fieldError(errors, "shortDescription")}
+            </label>
+
+            <label className={fieldClass}>
+              <span className={fieldLabelClass}>Description</span>
+              <textarea className={`${inputClass} min-h-48 resize-y`} maxLength={10_000} rows={7} {...fieldProps("description")} />
+              {fieldError(errors, "description")}
+            </label>
+          </section>
+
+          <section className={cardClass} aria-labelledby="edit-product-pricing-title">
             <div>
-              <h3 id="edit-product-settings-title">Product settings</h3>
-              <p>Set the catalog status and search details.</p>
+              <h2 className="m-0 text-base font-semibold text-neutral-900" id="edit-product-pricing-title">Pricing</h2>
+              <p className="mb-0 mt-1 text-sm leading-5 text-neutral-600">Set the base price and optional comparison price.</p>
             </div>
-          </div>
-          <fieldset className="admin-product-form__field admin-product-form__status">
-            <legend>Status</legend>
-            <div className="admin-product-form__status-options">
-              {(["DRAFT", "ACTIVE", "ARCHIVED"] as const).map((status) => (
-                <label key={status}>
-                  <input type="radio" name="product-status" value={status} checked={values.status === status} disabled={saving} onChange={() => updateStatus(status)} />
-                  <span>{status === "DRAFT" ? "Draft" : status === "ACTIVE" ? "Active" : "Archived"}</span>
-                </label>
-              ))}
+            <p className="m-0 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm leading-5 text-amber-900" role="note">
+              Existing stored amounts have not been verified against the earlier PKR labels. Confirm their source currency before changing a price; unchanged values are preserved.
+            </p>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <label className={fieldClass}>
+                <span className={fieldLabelClass}>Base price (USD) <b className="text-red-700">*</b></span>
+                <div className="flex min-h-11 items-center rounded-lg border border-neutral-300 bg-white focus-within:border-neutral-500 focus-within:ring-2 focus-within:ring-neutral-200">
+                  <span className="shrink-0 pl-3 text-xs font-medium tracking-wide text-neutral-500" aria-hidden="true">USD</span>
+                  <input className="min-w-0 flex-1 border-0 bg-transparent px-3 py-2.5 text-sm text-neutral-900 outline-none disabled:text-neutral-500" type="number" inputMode="decimal" min="0" step="0.01" {...fieldProps("price")} />
+                </div>
+                {fieldError(errors, "price")}
+              </label>
+              <label className={fieldClass}>
+                <span className={fieldLabelClass}>Compare-at price (USD)</span>
+                <div className="flex min-h-11 items-center rounded-lg border border-neutral-300 bg-white focus-within:border-neutral-500 focus-within:ring-2 focus-within:ring-neutral-200">
+                  <span className="shrink-0 pl-3 text-xs font-medium tracking-wide text-neutral-500" aria-hidden="true">USD</span>
+                  <input className="min-w-0 flex-1 border-0 bg-transparent px-3 py-2.5 text-sm text-neutral-900 outline-none disabled:text-neutral-500" type="number" inputMode="decimal" min="0" step="0.01" {...fieldProps("compareAtPrice")} />
+                </div>
+                <span className="text-xs leading-5 text-neutral-500">Must be higher than the base price.</span>
+                {fieldError(errors, "compareAtPrice")}
+              </label>
             </div>
-            {fieldError(errors, "status")}
-          </fieldset>
-          <label className="admin-product-form__featured">
-            <span>
-              <strong>Feature this product</strong>
-              <small>Give it a prominent place in the catalog.</small>
-            </span>
-            <input type="checkbox" checked={values.isFeatured} disabled={saving} onChange={(event) => {
-              setValues((current) => ({ ...current, isFeatured: event.target.checked }));
-              clearErrors(["isFeatured"]);
-            }} />
-          </label>
-          <div className="admin-product-form__fields admin-product-form__fields--two admin-product-form__seo">
-            <label className="admin-product-form__field">
-              <span>SEO title</span>
-              <input maxLength={70} {...fieldProps("seoTitle")} />
-              <span className="admin-product-form__hint">Up to 70 characters.</span>
+          </section>
+
+          <section className={cardClass} aria-labelledby="edit-product-seo-title">
+            <div>
+              <h2 className="m-0 text-base font-semibold text-neutral-900" id="edit-product-seo-title">Search engine listing</h2>
+              <p className="mb-0 mt-1 text-sm leading-5 text-neutral-600">Optional details for search results.</p>
+            </div>
+            <label className={fieldClass}>
+              <span className={fieldLabelClass}>SEO title</span>
+              <input className={inputClass} maxLength={70} {...fieldProps("seoTitle")} />
+              <span className="text-xs leading-5 text-neutral-500">Up to 70 characters.</span>
               {fieldError(errors, "seoTitle")}
             </label>
-            <label className="admin-product-form__field">
-              <span>SEO description</span>
-              <textarea maxLength={160} rows={3} {...fieldProps("seoDescription")} />
-              <span className="admin-product-form__hint">Up to 160 characters.</span>
+            <label className={fieldClass}>
+              <span className={fieldLabelClass}>SEO description</span>
+              <textarea className={`${inputClass} min-h-20 resize-y`} maxLength={160} rows={3} {...fieldProps("seoDescription")} />
+              <span className="text-xs leading-5 text-neutral-500">Up to 160 characters.</span>
               {fieldError(errors, "seoDescription")}
             </label>
-          </div>
-        </section>
-
-        <div className="admin-product-form__actions">
-          <p>Variant inventory and product imagery are managed in their own sections below.</p>
-          <div>
-            <Button
-              type="link"
-              href="/admin/products"
-              className="admin-product-form__cancel-link"
-              text="Return to products"
-              icon={ArrowLeftIcon}
-              variant="secondary"
-            />
-          </div>
+          </section>
         </div>
+
+        <aside className="grid min-w-0 content-start gap-4 xl:col-start-2 xl:row-start-1 xl:row-span-2">
+          <section className={cardClass} aria-labelledby="edit-product-status-title">
+            <h2 className="m-0 text-base font-semibold text-neutral-900" id="edit-product-status-title">Status</h2>
+            <label className={fieldClass}>
+              <span className={fieldLabelClass}>Product status</span>
+              <select className={inputClass} value={values.status} disabled={saving} onChange={(event) => updateStatus(event.target.value as ProductStatusInput)}>
+                <option value="DRAFT">Draft</option>
+                <option value="ACTIVE">Active</option>
+                <option value="ARCHIVED">Archived</option>
+              </select>
+              {fieldError(errors, "status")}
+            </label>
+          </section>
+
+          <section className={cardClass} aria-labelledby="edit-product-organization-title">
+            <h2 className="m-0 text-base font-semibold text-neutral-900" id="edit-product-organization-title">Product organization</h2>
+            <label className={fieldClass}>
+              <span className={fieldLabelClass}>Category</span>
+              {lookups.categories.status === "loading" ? (
+                <span className="py-2 text-sm text-neutral-500" role="status">Loading categories…</span>
+              ) : lookups.categories.status === "error" ? (
+                <span className="flex flex-wrap items-center justify-between gap-3 text-sm leading-5 text-red-800" role="alert">
+                  <span>Categories could not be loaded. The current category is preserved.</span>
+                  <button className="min-h-8 shrink-0 rounded-md border border-neutral-300 bg-white px-3 text-sm font-medium text-neutral-700 hover:bg-neutral-50" type="button" onClick={retryLookups}>Retry</button>
+                </span>
+              ) : (
+                <select className={inputClass} value={values.categoryId} disabled={saving} aria-invalid={Boolean(errors.categoryId)} aria-describedby={errors.categoryId ? "categoryId-error" : undefined} onChange={(event) => updateCategory(event.target.value)}>
+                  <option value="">No category</option>
+                  {currentCategoryFallback ? <option value={currentCategoryFallback.id}>{currentCategoryFallback.name}</option> : null}
+                  {categoryOptions.map((category) => <option value={category.id} key={category.id}>{category.name}</option>)}
+                </select>
+              )}
+              {fieldError(errors, "categoryId")}
+            </label>
+
+            <div className="border-t border-neutral-200 pt-4">
+              <CollectionPicker
+                state={lookups.collections}
+                options={collectionOptions}
+                selected={values.collectionIds}
+                disabled={saving}
+                onToggle={toggleCollection}
+                onRetry={retryLookups}
+              />
+              {fieldError(errors, "collectionIds")}
+            </div>
+
+            <label className="flex cursor-pointer items-center justify-between gap-3 border-t border-neutral-200 pt-4">
+              <span className="grid gap-1">
+                <span className="text-sm font-medium text-neutral-900">Featured product</span>
+                <span className="text-xs leading-5 text-neutral-500">Give it a prominent place in the catalog.</span>
+              </span>
+              <input type="checkbox" className="h-5 w-5 shrink-0 accent-neutral-900" checked={values.isFeatured} disabled={saving} onChange={(event) => {
+                setValues((current) => ({ ...current, isFeatured: event.target.checked }));
+                clearErrors(["isFeatured"]);
+              }} />
+            </label>
+          </section>
+        </aside>
+
+        <footer className="col-span-full flex flex-col gap-3 border-t border-neutral-200 pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="m-0 text-sm leading-5 text-neutral-600">Product images and inventory are managed in their sections above and below.</p>
+          <Button type="link" href="/admin/products" text="Return to products" icon={ArrowLeftIcon} variant="secondary" />
+        </footer>
       </form>
-    </section>
+    </div>
   );
 }
