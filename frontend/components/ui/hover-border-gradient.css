@@ -34,10 +34,10 @@
   --button-text: #fff;
 }
 .hover-border-gradient--secondary {
-  --button-surface: #252525;
-  --button-border: #3c3c3c;
-  --button-edge: #555;
-  --button-text: #d4d4d4;
+  --button-surface: #fff;
+  --button-border: #d4d4d4;
+  --button-edge: #a3a3a3;
+  --button-text: #303030;
 }
 .hover-border-gradient:hover {
   --border-angle: 180deg;
@@ -46,7 +46,7 @@
   box-shadow: 0 0 18px rgb(139 92 246 / 20%);
 }
 .hover-border-gradient--secondary:hover {
-  --button-text: #fff;
+  --button-text: #202223;
   box-shadow: 0 0 10px rgb(139 92 246 / 12%);
 }
 .hover-border-gradient:focus-visible {
