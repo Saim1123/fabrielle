@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { PlusIcon, SearchIcon } from "lucide-react";
+import { PlusIcon, SearchIcon, XIcon } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 import type {
   ProductLookupOption,
   ProductLookupState,
@@ -81,7 +82,8 @@ export default function CollectionPicker({
         <button
           ref={triggerRef}
           type="button"
-          className={`inline-grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 disabled:cursor-not-allowed disabled:opacity-50 ${open ? "bg-neutral-100 text-neutral-900" : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"}`}
+          className={`inline-grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-border bg-background text-foreground transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 ${open ? "bg-accent text-accent-foreground" : "hover:bg-accent hover:text-accent-foreground"}`}
+          style={{ backgroundColor: open ? "var(--accent)" : "var(--background)", color: open ? "var(--accent-foreground)" : "var(--foreground)" }}
           aria-label={open ? "Close collection picker" : "Add collections"}
           aria-expanded={open}
           aria-controls={pickerId}
@@ -96,10 +98,20 @@ export default function CollectionPicker({
         {selectedOptions.length > 0 ? (
           selectedOptions.map((collection) => (
             <span
-              className="rounded-full bg-neutral-100 px-2.5 py-1 text-sm leading-5 text-neutral-800"
+              className="inline-flex max-w-full items-center gap-1 rounded-full border border-border px-2.5 py-1 text-sm leading-5"
+              style={{ backgroundColor: "var(--muted)", color: "var(--foreground)" }}
               key={collection.id}
             >
-              {collection.name}
+              <span className="truncate">{collection.name}</span>
+              <button
+                type="button"
+                className="grid size-5 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                aria-label={`Remove ${collection.name} collection`}
+                disabled={disabled}
+                onClick={() => onToggle(collection.id)}
+              >
+                <XIcon size={13} aria-hidden="true" />
+              </button>
             </span>
           ))
         ) : (
@@ -112,12 +124,13 @@ export default function CollectionPicker({
           id={pickerId}
           role="dialog"
           aria-label="Collections"
-          className="absolute right-0 top-full z-30 mt-2 w-full max-w-sm overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-xl"
+          className="absolute right-0 top-full z-30 mt-2 w-full max-w-sm overflow-hidden rounded-xl border border-border shadow-xl"
+          style={{ backgroundColor: "var(--popover)", color: "var(--popover-foreground)" }}
         >
-          <div className="border-b border-neutral-200 px-3 py-2.5">
-            <p className="mb-2 text-sm font-medium text-neutral-700">Collections</p>
-            <label className="flex items-center gap-2 rounded-lg border border-neutral-200 px-2.5 focus-within:border-neutral-400">
-              <SearchIcon size={17} className="shrink-0 text-neutral-500" aria-hidden="true" />
+          <div className="border-b border-border px-3 py-2.5">
+            <p className="mb-2 text-sm font-medium text-foreground">Collections</p>
+            <label className="flex items-center gap-2 rounded-lg border border-input bg-background px-2.5 focus-within:border-ring">
+              <SearchIcon size={17} className="shrink-0 text-muted-foreground" aria-hidden="true" />
               <input
                 ref={searchRef}
                 type="search"
@@ -125,7 +138,7 @@ export default function CollectionPicker({
                 autoComplete="off"
                 placeholder="Search or add collections"
                 aria-label="Search collections"
-                className="min-w-0 flex-1 border-0 bg-transparent py-2 text-sm text-neutral-900 outline-none placeholder:text-neutral-500"
+                className="min-w-0 flex-1 border-0 bg-transparent py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground"
                 onChange={(event) => setSearch(event.target.value)}
                 onKeyDown={(event) => {
                   if (event.key === "Enter") event.preventDefault();
@@ -160,15 +173,22 @@ export default function CollectionPicker({
 
                     return (
                       <label
-                        className={`flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition-colors ${checked ? "bg-neutral-100 font-semibold text-neutral-900" : "text-neutral-800 hover:bg-neutral-50"} ${disabled ? "cursor-not-allowed opacity-60" : ""}`}
+                        className={`flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition-colors ${checked ? "font-semibold" : "hover:bg-muted"} ${disabled ? "cursor-not-allowed opacity-60" : ""}`}
+                        style={{
+                          backgroundColor: checked ? "var(--accent)" : undefined,
+                          color: checked ? "var(--accent-foreground)" : "var(--foreground)",
+                        }}
                         key={collection.id}
                       >
-                        <input
-                          type="checkbox"
-                          className="h-5 w-5 shrink-0 accent-neutral-900"
+                        <Checkbox
+                          className="size-5 border-input bg-background data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground"
+                          style={{
+                            backgroundColor: checked ? "var(--primary)" : "var(--background)",
+                            color: "var(--primary-foreground)",
+                          }}
                           checked={checked}
                           disabled={disabled}
-                          onChange={() => onToggle(collection.id)}
+                          onCheckedChange={() => onToggle(collection.id)}
                         />
                         <span>{collection.name}</span>
                       </label>
