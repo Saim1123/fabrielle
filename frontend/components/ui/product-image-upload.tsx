@@ -5,7 +5,7 @@ import Image from "next/image";
 import { UploadIcon } from "lucide-react";
 import { FileUpload } from "@/components/ui/file-upload";
 
-export function ProductImageUpload({ onUploaded, disabled }: { onUploaded: (url: string) => void; disabled?: boolean }) {
+export function ProductImageUpload({ onUploaded, disabled }: { onUploaded: (url: string) => void | Promise<void>; disabled?: boolean }) {
   const request = useRef<XMLHttpRequest | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
@@ -28,14 +28,20 @@ export function ProductImageUpload({ onUploaded, disabled }: { onUploaded: (url:
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable) setProgress(Math.round(event.loaded / event.total * 100));
     };
-    xhr.onload = () => {
+    xhr.onload = async () => {
       try {
-        const body = JSON.parse(xhr.responseText);
-        if (xhr.status < 200 || xhr.status >= 300 || typeof body.url !== "string") throw new Error(body.error || "Upload failed.");
-        onUploaded(body.url);
-      } catch (cause) { setError(cause instanceof Error ? cause.message : "Upload failed."); }
-      request.current = null;
-      setProgress(null);
+        const body = JSON.parse(xhr.responseText) as { url?: unknown; error?: unknown };
+        if (xhr.status < 200 || xhr.status >= 300 || typeof body.url !== "string") {
+          throw new Error(typeof body.error === "string" ? body.error : "Upload failed.");
+        }
+        await onUploaded(body.url);
+        setPreview(null);
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : "Upload failed.");
+      } finally {
+        request.current = null;
+        setProgress(null);
+      }
     };
     xhr.onerror = () => { request.current = null; setProgress(null); setError("Upload failed. Please try again."); };
     xhr.onabort = () => { request.current = null; setProgress(null); };
@@ -49,7 +55,7 @@ export function ProductImageUpload({ onUploaded, disabled }: { onUploaded: (url:
       {({ open }) => <>
         {preview && <Image src={preview} alt="Selected image preview" width={48} height={48} unoptimized />}
         <div><button type="button" disabled={disabled || progress !== null} onClick={open}>
-          <UploadIcon size={16} /> Choose image</button><p>or drop an image here · Up to 8 MB</p></div>
+          <UploadIcon size={16} /> Choose image</button></div>
         {progress !== null && <progress value={progress} max={100} aria-label="Upload progress" />}
         {error && <p role="alert" className="product-upload__error">{error}</p>}
       </>}
