@@ -28,12 +28,18 @@ function money(amount: { toString(): string }, currency: string) {
 async function AccountContent({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await connection();
   const user = await getAccountUser();
-  if (!user) return <main className="account-page"><div className="account-panel account-signin">
-    <p className="storefront-eyebrow">Fabrielle · Customer account</p><h1>Welcome to your account.</h1>
-    <p>Sign in to view your profile, saved addresses and orders.</p>
-    <LoginForm callbackURL="/account" errorCallbackURL="/account?message=signin-error" googleConfigured={isGoogleOAuthConfigured(getInitialSetupEnvironment())} />
-    {(await searchParams).message === "signin-error" && <p role="alert">Sign-in could not be completed. Please try again.</p>}
-    <Link href="/collections">Continue shopping</Link>
+  if (!user) return <main className="account-page account-entry"><div className="account-entry__card">
+    <div className="account-entry__art" aria-hidden="true">
+      <div className="account-entry__arch"><span>F</span></div>
+      <span className="account-entry__signature">FABRIELLE</span>
+    </div>
+    <div className="account-signin">
+      <p className="storefront-eyebrow">Customer account</p><h1>Sign in</h1>
+      <p className="account-signin__intro">Access your profile, saved addresses and order history.</p>
+      {(await searchParams).message === "signin-error" && <p className="account-signin__alert" role="alert">Sign-in could not be completed. Please try again.</p>}
+      <LoginForm callbackURL="/account" errorCallbackURL="/account?message=signin-error" googleConfigured={isGoogleOAuthConfigured(getInitialSetupEnvironment())} />
+      <Link href="/collections">← Continue shopping</Link>
+    </div>
   </div></main>;
 
   const params = await searchParams;
