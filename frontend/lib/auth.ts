@@ -4,13 +4,9 @@ import { prismaAdapter } from "@better-auth/prisma-adapter";
 
 import { prisma } from "./prisma";
 import { evaluateAuthorization } from "./authorization-policy.mts";
-import {
-  authorizeInitialGoogleUserCreation,
-  getInitialSetupEnvironment,
-  getGoogleOAuthCredentials,
-} from "./initial-setup.mts";
+import { getGoogleOAuthCredentials, getGoogleOAuthEnvironment } from "./google-oauth.mts";
 
-const googleOAuthCredentials = getGoogleOAuthCredentials(getInitialSetupEnvironment());
+const googleOAuthCredentials = getGoogleOAuthCredentials(getGoogleOAuthEnvironment());
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -27,31 +23,21 @@ export const auth = betterAuth({
     user: {
       create: {
         before: async (user, context) => {
-          let existingUserCount: number;
-          try {
-            existingUserCount = await prisma.user.count();
-          } catch {
-            throw APIError.from("INTERNAL_SERVER_ERROR", {
-              message: "Authentication could not be completed.",
-              code: "AUTHENTICATION_UNAVAILABLE",
-            });
+          const contextRecord = typeof context === "object" && context !== null
+            ? context as { path?: unknown; body?: { provider?: unknown } }
+            : null;
+          const isGoogleSignIn = typeof contextRecord?.path === "string"
+            && contextRecord.path.endsWith("/sign-in/social")
+            && contextRecord.body?.provider === "google";
+
+          if (user.emailVerified === true && isGoogleSignIn) {
+            return { data: { ...user, role: "CUSTOMER", isActive: true } };
           }
 
-          const decision = authorizeInitialGoogleUserCreation({
-            user,
-            context,
-            existingUserCount,
-            environment: getInitialSetupEnvironment(),
+          throw APIError.from("FORBIDDEN", {
+            message: "Customer accounts require a verified Google account.",
+            code: "CUSTOMER_ACCOUNT_UNAVAILABLE",
           });
-
-          if (!decision.ok) {
-            throw APIError.from("FORBIDDEN", {
-              message: "New account setup is unavailable.",
-              code: "INITIAL_SETUP_UNAVAILABLE",
-            });
-          }
-
-          return { data: decision.data };
         },
       },
     },

@@ -8,14 +8,12 @@ type GoogleSignInButtonProps = {
   callbackURL: string;
   errorCallbackURL: string;
   googleConfigured: boolean;
-  initialSetup?: boolean;
 };
 
 export default function LoginForm({
   callbackURL,
   errorCallbackURL,
   googleConfigured,
-  initialSetup = false,
 }: GoogleSignInButtonProps) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -26,18 +24,6 @@ export default function LoginForm({
     setError("");
 
     try {
-      if (initialSetup) {
-        const response = await fetch("/api/setup/authorize", {
-          method: "POST",
-          credentials: "same-origin",
-        });
-        if (!response.ok) {
-          setError("Initial setup is unavailable. Refresh this page and try again.");
-          setPending(false);
-          return;
-        }
-      }
-
       const result = await authClient.signIn.social({
         provider: "google",
         callbackURL,

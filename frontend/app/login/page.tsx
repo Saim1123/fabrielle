@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import LoginForm from "@/app/login/login-form";
 import { Spotlight } from "@/components/ui/spotlight-new";
-import { getInitialSetupEnvironment, isGoogleOAuthConfigured } from "@/lib/initial-setup.mts";
+import { getGoogleOAuthEnvironment, isGoogleOAuthConfigured } from "@/lib/google-oauth.mts";
 
 import "../admin/admin.css";
 import "./login.css";
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 export default function LoginPage() {
-  const googleConfigured = isGoogleOAuthConfigured(getInitialSetupEnvironment());
+  const googleConfigured = isGoogleOAuthConfigured(getGoogleOAuthEnvironment());
 
   return (
     <main className="admin-login-root">

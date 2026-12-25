@@ -6,7 +6,7 @@ import { connection } from "next/server";
 import { StorefrontAnnouncement, StorefrontFooter, StorefrontHeader } from "@/app/storefront-chrome";
 import LoginForm from "@/app/login/login-form";
 import StorefrontImage from "@/app/storefront-image";
-import { getInitialSetupEnvironment, isGoogleOAuthConfigured } from "@/lib/initial-setup.mts";
+import { getGoogleOAuthEnvironment, isGoogleOAuthConfigured } from "@/lib/google-oauth.mts";
 import { getAccountCustomer, getAccountUser } from "./account-data";
 import { deleteAddress, saveAddress, saveProfile } from "./actions";
 import SignOut from "./sign-out";
@@ -35,10 +35,10 @@ async function AccountContent({ searchParams }: { searchParams: Promise<Record<s
       <a className="account-entry__credit" href="https://unsplash.com/photos/a-woman-in-a-sari-smiling-for-the-camera-9n8cCXM7Ti4" target="_blank" rel="noreferrer">Photo: Subhra Jyoti Paul / Unsplash</a>
     </div>
     <div className="account-signin">
-      <p className="storefront-eyebrow">Customer account</p><h1>Sign in</h1>
-      <p className="account-signin__intro">Access your profile, saved addresses and order history.</p>
+      <p className="storefront-eyebrow">Customer account</p><h1>Sign in or join us</h1>
+      <p className="account-signin__intro">Sign in or create an account to save your details, manage addresses and keep track of your orders.</p>
       {(await searchParams).message === "signin-error" && <p className="account-signin__alert" role="alert">Sign-in could not be completed. Please try again.</p>}
-      <LoginForm callbackURL="/account" errorCallbackURL="/account?message=signin-error" googleConfigured={isGoogleOAuthConfigured(getInitialSetupEnvironment())} />
+      <LoginForm callbackURL="/account" errorCallbackURL="/account?message=signin-error" googleConfigured={isGoogleOAuthConfigured(getGoogleOAuthEnvironment())} />
       <Link href="/collections">← Continue shopping</Link>
     </div>
   </div></main>;
