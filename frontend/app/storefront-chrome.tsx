@@ -19,7 +19,7 @@ export function StorefrontAnnouncement() {
   );
 }
 
-export function StorefrontHeader({ showOccasions = true }: { showOccasions?: boolean }) {
+export function StorefrontHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [bagOpen, setBagOpen] = useState(false);
@@ -38,7 +38,6 @@ export function StorefrontHeader({ showOccasions = true }: { showOccasions?: boo
       <div className="storefront-header__inner">
         <nav className="storefront-main-nav" aria-label="Main navigation">
           <Link href="/collections">Shop</Link>
-          {showOccasions ? <Link href="/#occasions">By occasion</Link> : null}
           <Link href="/#about">About</Link>
         </nav>
 
@@ -53,7 +52,6 @@ export function StorefrontHeader({ showOccasions = true }: { showOccasions?: boo
             </div>
             <nav aria-label="Mobile navigation">
               <Link href="/collections" onClick={() => setMenuOpen(false)}>Shop</Link>
-              {showOccasions ? <Link href="/#occasions" onClick={() => setMenuOpen(false)}>By occasion</Link> : null}
               <Link href="/#about" onClick={() => setMenuOpen(false)}>About</Link>
               <Link href="/account" onClick={() => setMenuOpen(false)}>Account</Link>
               <Link href="/wishlist" onClick={() => setMenuOpen(false)}>Wishlist{wishlist.items.length ? ` (${wishlist.items.length})` : ""}</Link>
@@ -101,7 +99,7 @@ export function StorefrontHeader({ showOccasions = true }: { showOccasions?: boo
   );
 }
 
-export function StorefrontFooter({ showOccasions = true }: { showOccasions?: boolean }) {
+export function StorefrontFooter() {
   return (
     <footer className="storefront-footer">
       <div className="storefront-footer__brand">
@@ -110,7 +108,6 @@ export function StorefrontFooter({ showOccasions = true }: { showOccasions?: boo
       </div>
       <nav className="storefront-footer__nav" aria-label="Footer navigation">
         <Link href="/collections">Shop</Link>
-        {showOccasions ? <Link href="/#occasions">By occasion</Link> : null}
         <Link href="/#about">About</Link>
         <Link href="/account">Account</Link>
         <Link href="/wishlist">Wishlist</Link>

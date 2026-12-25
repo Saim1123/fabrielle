@@ -3,7 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { StorefrontFooter, StorefrontHeader } from "./storefront-chrome";
+import { StorefrontAnnouncement, StorefrontFooter, StorefrontHeader } from "./storefront-chrome";
 import StorefrontImage from "./storefront-image";
 import ProductCardPurchase from "./product-card-purchase";
 import WishlistButton from "./wishlist-button";
@@ -50,7 +50,8 @@ async function HomeContent() {
 
   return (
     <main className="storefront-shell storefront-home">
-      <StorefrontHeader showOccasions={catalog.occasions.length > 0} />
+      <StorefrontAnnouncement />
+      <StorefrontHeader />
 
       <section className="storefront-hero" aria-labelledby="hero-title">
         {heroImage ? (
@@ -174,7 +175,7 @@ async function HomeContent() {
         </div>
       </section>
 
-      <StorefrontFooter showOccasions={catalog.occasions.length > 0} />
+      <StorefrontFooter />
     </main>
   );
 }
