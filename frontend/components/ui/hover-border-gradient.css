@@ -5,9 +5,9 @@
 }
 
 .hover-border-gradient {
-  --button-surface: #101010;
-  --button-border: #484848;
-  --button-edge: #777;
+  --button-surface: #783d24;
+  --button-border: #783d24;
+  --button-edge: #b87954;
   --button-text: #fff;
   display: inline-flex;
   align-items: center;
@@ -28,29 +28,29 @@
   transition: --border-angle .5s ease, box-shadow .2s ease, color .2s ease;
 }
 .hover-border-gradient--primary {
-  --button-surface: #101010;
-  --button-border: #484848;
-  --button-edge: #777;
+  --button-surface: #783d24;
+  --button-border: #783d24;
+  --button-edge: #b87954;
   --button-text: #fff;
 }
 .hover-border-gradient--secondary {
   --button-surface: #fff;
-  --button-border: #d4d4d4;
-  --button-edge: #a3a3a3;
-  --button-text: #303030;
+  --button-border: #e3dad0;
+  --button-edge: #bfa999;
+  --button-text: #292522;
 }
 .hover-border-gradient:hover {
   --border-angle: 180deg;
   background: linear-gradient(var(--button-surface), var(--button-surface)) padding-box,
-    conic-gradient(from var(--border-angle), #a78bfa, #60a5fa, #f0abfc, #fb923c, #a78bfa) border-box;
-  box-shadow: 0 0 18px rgb(139 92 246 / 20%);
+    conic-gradient(from var(--border-angle), #a0522d, #d5a783, #b77b59, #e3dad0, #a0522d) border-box;
+  box-shadow: 0 2px 6px rgb(120 61 36 / 14%);
 }
 .hover-border-gradient--secondary:hover {
-  --button-text: #202223;
-  box-shadow: 0 0 10px rgb(139 92 246 / 12%);
+  --button-text: #292522;
+  box-shadow: 0 2px 4px rgb(120 61 36 / 8%);
 }
 .hover-border-gradient:focus-visible {
-  outline: 2px solid #a78bfa;
+  outline: 2px solid #a0522d;
   outline-offset: 3px;
 }
 .hover-border-gradient:disabled {

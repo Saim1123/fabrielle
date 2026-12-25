@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import {
-  ChevronLeftIcon,
+  ChevronRightIcon,
   FolderIcon,
   FolderOpenIcon,
   LayoutDashboardIcon,
@@ -81,7 +81,11 @@ export default function AdminShell({ account, children }: AdminShellProps) {
   }, [mobileMenuOpen]);
 
   const pageTitle = titleForPath(pathname);
-  const PageIcon = navigation.find((item) => item.label === pageTitle)?.icon ?? LayoutDashboardIcon;
+  const section = navigation.find((item) => item.label === pageTitle);
+  const PageIcon = section?.icon ?? LayoutDashboardIcon;
+  const nestedTitle = headerAction?.title ??
+    (pathname === "/admin/products/new" ? "New product" :
+      pathname === "/admin/products/editor" ? "Product editor" : null);
   const initials = account.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "A";
 
   return (
@@ -200,40 +204,24 @@ export default function AdminShell({ account, children }: AdminShellProps) {
                     />
                   </svg>
                 </button>
-                {headerAction?.title ? (
-                  <>
-                    <Link
-                      className="inline-grid size-8 flex-none place-items-center rounded-full border border-(--fabrielle-border) bg-white text-(--fabrielle-ink) transition-colors duration-150 hover:border-[#c9c9c9] hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
-                      href="/admin/products"
-                      aria-label="Back to products"
-                    >
-                      <ChevronLeftIcon size={18} strokeWidth={1.8} />
-                    </Link>
-                    <nav
-                      className="flex min-w-0 items-center gap-2.5 text-sm font-medium text-(--fabrielle-ink-muted)"
-                      aria-label="Breadcrumb"
-                    >
-                      <TagIcon size={18} strokeWidth={1.8} aria-hidden="true" />
-                      <Link
-                        className="text-inherit no-underline hover:text-(--fabrielle-ink)"
-                        href="/admin/products"
-                      >
-                        Products
-                      </Link>
-                      <span className="text-[#aaa]" aria-hidden="true">/</span>
-                      <h1 className="m-0 max-w-[min(48vw,460px)] truncate text-base font-semibold tracking-normal text-(--fabrielle-ink)">
-                        {headerAction.title}
-                      </h1>
-                    </nav>
-                  </>
-                ) : (
-                  <h1 className="admin-header__title">
-                    <span className="admin-header__icon">
-                      <PageIcon size={18} aria-hidden="true" />
-                    </span>
-                    <span>{pageTitle}</span>
-                  </h1>
-                )}
+                <nav className="admin-breadcrumb" aria-label="Breadcrumb">
+                  <span className="admin-header__icon" aria-hidden="true">
+                    <PageIcon size={18} />
+                  </span>
+                  {pathname !== "/admin" && (
+                    <>
+                      <Link href="/admin">Workspace</Link>
+                      <ChevronRightIcon size={14} aria-hidden="true" />
+                    </>
+                  )}
+                  {nestedTitle && section ? (
+                    <>
+                      <Link href={section.href}>{pageTitle}</Link>
+                      <ChevronRightIcon size={14} aria-hidden="true" />
+                    </>
+                  ) : null}
+                  <h1 aria-current="page">{nestedTitle ?? pageTitle}</h1>
+                </nav>
               </div>
 
               <div className="admin-header__account">

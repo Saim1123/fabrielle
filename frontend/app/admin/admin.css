@@ -3394,7 +3394,6 @@
   letter-spacing: 0 !important;
 }
 
-.admin-root :where(*),
 .admin-login-root :where(*) {
   font-family: var(--admin-font) !important;
   font-size: 14px !important;
