@@ -8,6 +8,7 @@ import { getPublicProductPrice, type PublicProduct } from "@/lib/public-product.
 import type { NewShoppingBagItem } from "@/lib/shopping-bag.mts";
 import StorefrontImage from "@/app/storefront-image";
 import { useShoppingBag } from "@/app/shopping-bag-provider";
+import WishlistButton from "@/app/wishlist-button";
 
 function ProductAvailability({
   product,
@@ -202,7 +203,17 @@ export default function ProductDetailExperience({ product }: { product: PublicPr
 
         <div className="storefront-product-detail__information">
           <p className="storefront-eyebrow">Fabrielle · Ready to wear</p>
-          <h1 id="product-detail-title">{product.name}</h1>
+          <div className="storefront-product-detail__title-row">
+            <h1 id="product-detail-title">{product.name}</h1>
+            <WishlistButton item={{
+              id: product.id,
+              slug: product.slug,
+              name: product.name,
+              price: product.price,
+              imageUrl: product.images[0]?.url ?? null,
+              variants: product.variants.map(({ id, sizeType, sizeLabel, available }) => ({ id, sizeType, sizeLabel, available })),
+            }} />
+          </div>
           <div className="storefront-product-detail__price-line" aria-live="polite">
             <span className="storefront-product-detail__price">{formatUsd(currentPrice)}</span>
             {showCompareAt ? <s className="storefront-product-detail__compare-price">{formatUsd(compareAtPrice)}</s> : null}

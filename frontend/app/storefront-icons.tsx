@@ -26,3 +26,11 @@ export function BagIcon({ className }: StorefrontIconProps) {
     </svg>
   );
 }
+
+export function HeartIcon({ className }: StorefrontIconProps) {
+  return (
+    <svg aria-hidden="true" className={className} fill="none" focusable="false" viewBox="0 0 24 24">
+      <path d="M20.2 8.7c0 4.7-8.2 10.2-8.2 10.2S3.8 13.4 3.8 8.7a4.5 4.5 0 0 1 8.2-2.6 4.5 4.5 0 0 1 8.2 2.6Z" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.5" />
+    </svg>
+  );
+}

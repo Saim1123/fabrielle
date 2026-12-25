@@ -10,6 +10,7 @@ import {
 } from "@/lib/public-browse.mts";
 import StorefrontImage from "./storefront-image";
 import ProductCardPurchase from "./product-card-purchase";
+import WishlistButton from "./wishlist-button";
 import { StorefrontAnnouncement, StorefrontFooter, StorefrontHeader } from "./storefront-chrome";
 
 function browsePath(kind: PublicBrowseKind): string {
@@ -215,18 +216,21 @@ export function CatalogDetailView({
                 {products.map((product) => (
                   <article className="storefront-product" key={product.id}>
                     <Link className="storefront-product__link" href={`/products/${encodeURIComponent(product.slug)}`}>
-                    <StorefrontImage
-                      src={product.image?.url ?? null}
-                      alt={product.image?.altText || product.name}
-                      fallbackLabel={product.name}
-                      className="storefront-product__image"
-                      sizes="(max-width: 560px) 46vw, (max-width: 900px) 30vw, 22vw"
-                    />
-                    <span className="storefront-product__details">
-                      <span className="storefront-product__name">{product.name}</span>
-                      <span className="storefront-product__price">{formatUsd(product.price)}</span>
-                    </span>
+                      <StorefrontImage
+                        src={product.image?.url ?? null}
+                        alt={product.image?.altText || product.name}
+                        fallbackLabel={product.name}
+                        className="storefront-product__image"
+                        sizes="(max-width: 560px) 46vw, (max-width: 900px) 30vw, 22vw"
+                      />
                     </Link>
+                    <div className="storefront-product__details">
+                      <div className="storefront-product__title-row">
+                        <Link className="storefront-product__name-link" href={`/products/${encodeURIComponent(product.slug)}`}><span className="storefront-product__name">{product.name}</span></Link>
+                        <WishlistButton item={{ id: product.id, slug: product.slug, name: product.name, price: product.price, imageUrl: product.image?.url ?? null, variants: product.variants }} />
+                      </div>
+                      <span className="storefront-product__price">{formatUsd(product.price)}</span>
+                    </div>
                     <ProductCardPurchase productId={product.id} productName={product.name} variants={product.variants} />
                   </article>
                 ))}

@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { StorefrontFooter, StorefrontHeader } from "./storefront-chrome";
 import StorefrontImage from "./storefront-image";
 import ProductCardPurchase from "./product-card-purchase";
+import WishlistButton from "./wishlist-button";
 import { formatUsd } from "@/lib/currency.mts";
 import { getHomepageCatalog } from "@/lib/homepage-catalog.mts";
 import { prisma } from "@/lib/prisma";
@@ -79,24 +80,27 @@ async function HomeContent() {
             {catalog.products.map((product) => (
               <article className="storefront-product" key={product.id}>
                 <Link className="storefront-product__link" href={`/products/${encodeURIComponent(product.slug)}`}>
-                <span className="storefront-product__media">
-                  <StorefrontImage
-                    src={product.images[0]?.url ?? null}
-                    secondarySrc={product.images[1]?.url ?? null}
-                    alt={product.images[0]?.altText || product.name}
-                    secondaryAlt={product.images[1]?.altText || product.name}
-                    fallbackLabel={product.name}
-                    className="storefront-product__image"
-                    sizes={catalog.products.length === 2
-                      ? "(max-width: 600px) 46vw, (max-width: 1000px) 45vw, 440px"
-                      : "(max-width: 600px) 46vw, (max-width: 1000px) 45vw, (max-width: 1500px) 24vw, 350px"}
-                  />
-                </span>
-                <span className="storefront-product__details">
-                  <span className="storefront-product__name">{product.name}</span>
-                  <span className="storefront-product__price">{formatUsd(product.price)}</span>
-                </span>
+                  <span className="storefront-product__media">
+                    <StorefrontImage
+                      src={product.images[0]?.url ?? null}
+                      secondarySrc={product.images[1]?.url ?? null}
+                      alt={product.images[0]?.altText || product.name}
+                      secondaryAlt={product.images[1]?.altText || product.name}
+                      fallbackLabel={product.name}
+                      className="storefront-product__image"
+                      sizes={catalog.products.length === 2
+                        ? "(max-width: 600px) 46vw, (max-width: 1000px) 45vw, 440px"
+                        : "(max-width: 600px) 46vw, (max-width: 1000px) 45vw, (max-width: 1500px) 24vw, 350px"}
+                    />
+                  </span>
                 </Link>
+                <div className="storefront-product__details">
+                  <div className="storefront-product__title-row">
+                    <Link className="storefront-product__name-link" href={`/products/${encodeURIComponent(product.slug)}`}><span className="storefront-product__name">{product.name}</span></Link>
+                    <WishlistButton item={{ id: product.id, slug: product.slug, name: product.name, price: product.price, imageUrl: product.images[0]?.url ?? null, variants: product.variants }} />
+                  </div>
+                  <span className="storefront-product__price">{formatUsd(product.price)}</span>
+                </div>
                 <ProductCardPurchase productId={product.id} productName={product.name} variants={product.variants} />
               </article>
             ))}

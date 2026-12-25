@@ -4,6 +4,7 @@ import { GeistMono } from "geist/font/mono";
 import { GeistSerif } from "geist/font/serif";
 import "./globals.css";
 import { ShoppingBagProvider } from "./shopping-bag-provider";
+import { WishlistProvider } from "./wishlist-provider";
 
 
 export const metadata: Metadata = {
@@ -22,7 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${GeistSans.variable} ${GeistMono.variable} ${GeistSerif.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <ShoppingBagProvider>{children}</ShoppingBagProvider>
+        <ShoppingBagProvider><WishlistProvider>{children}</WishlistProvider></ShoppingBagProvider>
       </body>
     </html>
   );

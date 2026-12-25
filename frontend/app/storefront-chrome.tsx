@@ -8,7 +8,8 @@ import { MenuIcon, XIcon } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { formatUsd } from "@/lib/currency.mts";
 import { useShoppingBag } from "./shopping-bag-provider";
-import { AccountIcon, BagIcon } from "./storefront-icons";
+import { AccountIcon, BagIcon, HeartIcon } from "./storefront-icons";
+import { useWishlist } from "./wishlist-provider";
 
 export function StorefrontAnnouncement() {
   return (
@@ -23,6 +24,7 @@ export function StorefrontHeader({ showOccasions = true }: { showOccasions?: boo
   const [menuOpen, setMenuOpen] = useState(false);
   const [bagOpen, setBagOpen] = useState(false);
   const { items, count, subtotalCents, ready } = useShoppingBag();
+  const wishlist = useWishlist();
 
   useEffect(() => {
     const updateHeader = () => setScrolled(window.scrollY > 24);
@@ -54,6 +56,7 @@ export function StorefrontHeader({ showOccasions = true }: { showOccasions?: boo
               {showOccasions ? <Link href="/#occasions" onClick={() => setMenuOpen(false)}>By occasion</Link> : null}
               <Link href="/#about" onClick={() => setMenuOpen(false)}>About</Link>
               <Link href="/account" onClick={() => setMenuOpen(false)}>Account</Link>
+              <Link href="/wishlist" onClick={() => setMenuOpen(false)}>Wishlist{wishlist.items.length ? ` (${wishlist.items.length})` : ""}</Link>
               <Link href="/bag" onClick={() => setMenuOpen(false)}>Shopping bag</Link>
             </nav>
           </SheetContent>
@@ -61,8 +64,11 @@ export function StorefrontHeader({ showOccasions = true }: { showOccasions?: boo
 
         <Link className="storefront-wordmark" href="/" aria-label="Fabrielle home">Fabrielle</Link>
 
-        <nav className="storefront-utilities" aria-label="Account and shopping bag">
+        <nav className="storefront-utilities" aria-label="Account, wishlist and shopping bag">
           <Link aria-label="Account" className="storefront-utility-icon" href="/account" title="Account"><AccountIcon /></Link>
+          <Link aria-label={`Wishlist${wishlist.items.length ? `, ${wishlist.items.length} saved` : ""}`} className="storefront-utility-icon storefront-wishlist-link" href="/wishlist" title="Wishlist">
+            <HeartIcon />{wishlist.items.length ? <span className="storefront-bag-link__count">{wishlist.items.length}</span> : null}
+          </Link>
           <Sheet open={bagOpen} onOpenChange={setBagOpen}>
             <SheetTrigger className="storefront-utility-icon storefront-bag-trigger" aria-label={`Shopping bag${count ? `, ${count} items` : ""}`} title="Shopping bag">
               <BagIcon />{count ? <span className="storefront-bag-link__count">{count}</span> : null}
@@ -107,6 +113,7 @@ export function StorefrontFooter({ showOccasions = true }: { showOccasions?: boo
         {showOccasions ? <Link href="/#occasions">By occasion</Link> : null}
         <Link href="/#about">About</Link>
         <Link href="/account">Account</Link>
+        <Link href="/wishlist">Wishlist</Link>
         <Link href="/bag">Shopping bag</Link>
       </nav>
       <p className="storefront-footer__copyright">© Fabrielle</p>

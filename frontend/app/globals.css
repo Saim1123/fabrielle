@@ -849,6 +849,8 @@
 .storefront-product:hover .storefront-product__image img { transform: scale(1.03); }
 .storefront-product:hover .storefront-product__image .storefront-image-secondary { opacity: 1; }
 .storefront-product__details { gap: 7px; padding-top: 15px; }
+.storefront-product__title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.storefront-product__name-link { min-width: 0; text-decoration: none; }
 .storefront-product__name { color: var(--storefront-ink); font-family: "Instrument Sans", var(--font-geist-sans), Arial, sans-serif; font-size: 16px; font-weight: 500; }
 .storefront-product__price { margin: 0; color: var(--storefront-muted); font-size: 14px; }
 .storefront-card-purchase { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 8px; align-items: end; margin-top: 12px; }
@@ -864,6 +866,24 @@
 .storefront-card-purchase__message a { margin-left: 4px; color: var(--storefront-accent); text-underline-offset: 3px; }
 .storefront-product-detail__quantity { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; color: var(--storefront-muted); font-size: 10px; }
 .storefront-product-detail__quantity input { width: 76px; min-height: 38px; border: 1px solid var(--storefront-border); background: transparent; padding: 0 9px; color: var(--storefront-ink); font: inherit; font-size: 12px; }
+.storefront-wishlist-button { display: inline-grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; border: 1px solid transparent; background: transparent; color: var(--storefront-ink); cursor: pointer; }
+.storefront-wishlist-button svg { width: 19px; height: 19px; stroke-width: 1.5; }
+.storefront-wishlist-button:hover, .storefront-wishlist-button.is-saved { color: var(--storefront-accent); }
+.storefront-wishlist-button:disabled { cursor: default; opacity: .45; }
+.storefront-product-detail__title-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.storefront-product-detail__title-row h1 { min-width: 0; }
+.storefront-wishlist-page { width: min(calc(100% - 72px), 1220px); min-height: 58vh; margin: 0 auto; padding: clamp(60px, 8vw, 104px) 0 clamp(76px, 10vw, 132px); }
+.storefront-wishlist-heading { margin-bottom: 40px; text-align: center; }
+.storefront-wishlist-heading .storefront-eyebrow { margin-bottom: 12px; }
+.storefront-wishlist-heading h1 { margin: 0; font-family: "Bodoni Moda", var(--font-geist-serif), Georgia, serif; font-size: clamp(44px, 6vw, 76px); font-weight: 400; letter-spacing: -.055em; line-height: 1.05; }
+.storefront-wishlist-heading > p:last-child { margin: 14px 0 0; color: var(--storefront-muted); font-size: 13px; }
+.storefront-wishlist-toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; color: var(--storefront-muted); font-size: 12px; }
+.storefront-wishlist-toolbar button { border: 0; background: transparent; color: var(--storefront-accent); cursor: pointer; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.storefront-wishlist-empty { display: grid; min-height: 290px; align-content: center; justify-items: center; border-top: 1px solid var(--storefront-border); border-bottom: 1px solid var(--storefront-border); padding: 45px 20px; text-align: center; }
+.storefront-wishlist-empty > span { color: var(--storefront-accent); font-size: 38px; line-height: 1; }
+.storefront-wishlist-empty h2 { margin: 15px 0 0; font-family: "Bodoni Moda", var(--font-geist-serif), Georgia, serif; font-size: 34px; font-weight: 400; }
+.storefront-wishlist-empty p { margin: 9px 0 20px; color: var(--storefront-muted); font-size: 12px; }
+.storefront-wishlist-empty .storefront-button { min-height: 44px; margin-top: 0; background: var(--storefront-ink); color: white !important; }
 .storefront-featured { width: min(calc(100% - var(--storefront-gutter) * 2), var(--storefront-container)); min-height: 0; grid-template-columns: 1fr 0.78fr; margin: 0 auto; background: transparent; }
 .storefront-featured__visual { min-height: 0; aspect-ratio: 1.02; background: #eeeae7; }
 .storefront-featured__image img { transition: transform 700ms ease; }
