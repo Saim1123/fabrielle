@@ -5,6 +5,7 @@ import { connection } from "next/server";
 
 import { StorefrontAnnouncement, StorefrontFooter, StorefrontHeader } from "@/app/storefront-chrome";
 import LoginForm from "@/app/login/login-form";
+import StorefrontImage from "@/app/storefront-image";
 import { getInitialSetupEnvironment, isGoogleOAuthConfigured } from "@/lib/initial-setup.mts";
 import { getAccountCustomer, getAccountUser } from "./account-data";
 import { deleteAddress, saveAddress, saveProfile } from "./actions";
@@ -29,9 +30,9 @@ async function AccountContent({ searchParams }: { searchParams: Promise<Record<s
   await connection();
   const user = await getAccountUser();
   if (!user) return <main className="account-page account-entry"><div className="account-entry__card">
-    <div className="account-entry__art" aria-hidden="true">
-      <div className="account-entry__arch"><span>F</span></div>
-      <span className="account-entry__signature">FABRIELLE</span>
+    <div className="account-entry__art">
+      <StorefrontImage src="https://images.unsplash.com/photo-1719266316951-167a6ee11423?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=78&w=1200" alt="Editorial portrait in a traditional sari" fallbackLabel="Fabrielle" className="account-entry__photo" sizes="(max-width: 700px) 100vw, 420px" priority />
+      <a className="account-entry__credit" href="https://unsplash.com/photos/a-woman-in-a-sari-smiling-for-the-camera-9n8cCXM7Ti4" target="_blank" rel="noreferrer">Photo: Subhra Jyoti Paul / Unsplash</a>
     </div>
     <div className="account-signin">
       <p className="storefront-eyebrow">Customer account</p><h1>Sign in</h1>
