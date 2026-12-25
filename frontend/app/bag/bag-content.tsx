@@ -49,6 +49,7 @@ export default function BagContent() {
                 src={item.productImage}
                 alt={item.productName}
                 fallbackLabel={item.productName}
+                fallbackStyle="editorial"
                 className="storefront-bag-item__image"
                 sizes="(max-width: 600px) 27vw, 120px"
               />

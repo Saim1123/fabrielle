@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { formatUsd } from "@/lib/currency.mts";
 import { getPublicProductPrice, type PublicProduct } from "@/lib/public-product.mts";
@@ -9,6 +9,9 @@ import type { NewShoppingBagItem } from "@/lib/shopping-bag.mts";
 import StorefrontImage from "@/app/storefront-image";
 import { useShoppingBag } from "@/app/shopping-bag-provider";
 import WishlistButton from "@/app/wishlist-button";
+import ProductCardPurchase from "@/app/product-card-purchase";
+import ProductCardMedia from "@/app/product-card-media";
+import type { PublicBrowseProduct } from "@/lib/public-browse.mts";
 
 function ProductAvailability({
   product,
@@ -23,7 +26,7 @@ function ProductAvailability({
     return <p className="storefront-product-detail__availability">Sizing options will be listed here when available.</p>;
   }
 
-  const standard = product.variants.filter((variant) => variant.sizeType === "STANDARD");
+  const standard = product.variants.filter((variant) => variant.sizeType === "STANDARD").sort((left, right) => sizeOrder(left.sizeLabel) - sizeOrder(right.sizeLabel));
   const custom = product.variants.filter((variant) => variant.sizeType === "CUSTOM");
   const groups = [
     { title: "Standard sizing", variants: standard },
@@ -52,6 +55,34 @@ function ProductAvailability({
   );
 }
 
+function sizeOrder(label: string) {
+  const normalized = label.trim().toLowerCase();
+  if (normalized === "s" || normalized === "small") return 0;
+  if (normalized === "m" || normalized === "medium") return 1;
+  if (normalized === "l" || normalized === "large") return 2;
+  return 3;
+}
+
+function displaySizeLabel(label: string, sizeType: "STANDARD" | "CUSTOM") {
+  if (sizeType !== "STANDARD") return label;
+  const normalized = label.trim().toLowerCase();
+  if (normalized === "small") return "S";
+  if (normalized === "medium") return "M";
+  if (normalized === "large") return "L";
+  return label;
+}
+
+function readableCopy(value: string) {
+  return value.replace(/&amp;/gi, "&").replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'").trim();
+}
+
+function conciseCopy(value: string) {
+  const copy = readableCopy(value);
+  if (copy.length <= 360) return copy;
+  const boundary = copy.slice(0, 360).lastIndexOf(". ");
+  return `${copy.slice(0, boundary > 180 ? boundary + 1 : 357).trimEnd()}…`;
+}
+
 function SizeOption({
   variant,
   selected,
@@ -74,24 +105,29 @@ function SizeOption({
       onClick={() => onSelect(variant.id)}
       type="button"
     >
-      <span>{variant.sizeLabel}</span>
+      <span>{displaySizeLabel(variant.sizeLabel, variant.sizeType)}</span>
       {!variant.available ? <span className="storefront-product-detail__sold-out">Unavailable</span> : null}
     </button>
   );
 }
 
-export default function ProductDetailExperience({ product }: { product: PublicProduct }) {
+export default function ProductDetailExperience({ product, relatedProducts = [] }: { product: PublicProduct; relatedProducts?: PublicBrowseProduct[] }) {
   const [activeImageId, setActiveImageId] = useState<string | null>(product.images[0]?.id ?? null);
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
-  const [quantity, setQuantity] = useState(1);
   const [addPending, setAddPending] = useState(false);
   const [bagMessage, setBagMessage] = useState<{ kind: "success" | "error"; text: string } | null>(null);
+  const [zoomOpen, setZoomOpen] = useState(false);
+  const touchStartX = useRef<number | null>(null);
+  const zoomCloseRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const { addItem, ready } = useShoppingBag();
   const activeImage = product.images.find((image) => image.id === activeImageId) ?? product.images[0] ?? null;
   const selectedVariant = product.variants.find((variant) => variant.id === selectedVariantId) ?? null;
   const currentPrice = getPublicProductPrice(product, selectedVariantId);
-  const compareAtPrice = product.compareAtPrice;
-  const showCompareAt = compareAtPrice !== null && Number(compareAtPrice) > Number(currentPrice);
+  const description = conciseCopy(product.shortDescription || product.description || "");
+  const fullDescription = readableCopy([product.shortDescription, product.description].filter(Boolean).join(" "));
+  const hasCopyMismatch = /\b3\s*[- ]?piece\b/i.test(fullDescription)
+    && product.collections.some((collection) => /\b2\s*piece\b/i.test(collection.name));
 
   function selectVariant(variantId: string) {
     setSelectedVariantId(variantId);
@@ -132,7 +168,7 @@ export default function ProductDetailExperience({ product }: { product: PublicPr
         return;
       }
 
-      const addResult = addItem({ ...result.item, quantity }, {
+      const addResult = addItem({ ...result.item, quantity: 1 }, {
         productActive: result.productActive === true,
         variantAvailable: result.variantAvailable === true,
       });
@@ -145,12 +181,38 @@ export default function ProductDetailExperience({ product }: { product: PublicPr
       }
 
       setBagMessage({ kind: "success", text: "Added to your bag." });
+      window.dispatchEvent(new Event("fabrielle:open-bag-drawer"));
     } catch {
       setBagMessage({ kind: "error", text: "We could not add this piece. Please try again." });
     } finally {
       setAddPending(false);
     }
   }
+
+  const moveGallery = useCallback((step: number) => {
+    if (product.images.length < 2) return;
+    setActiveImageId((currentId) => {
+      const currentIndex = product.images.findIndex((image) => image.id === currentId);
+      const nextIndex = (currentIndex + step + product.images.length) % product.images.length;
+      return product.images[nextIndex]?.id ?? null;
+    });
+  }, [product.images]);
+
+  useEffect(() => {
+    if (!zoomOpen) return;
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    zoomCloseRef.current?.focus();
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setZoomOpen(false);
+      if (event.key === "ArrowRight") moveGallery(1);
+      if (event.key === "ArrowLeft") moveGallery(-1);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      previousFocusRef.current?.focus();
+    };
+  }, [zoomOpen, moveGallery]);
 
   return (
     <main className="storefront-product-detail-page">
@@ -159,7 +221,7 @@ export default function ProductDetailExperience({ product }: { product: PublicPr
         <span aria-hidden="true">/</span>
         {product.category ? (
           <>
-            <Link href={`/categories/${encodeURIComponent(product.category.slug)}`}>{product.category.name}</Link>
+            <Link href={`/categories/${encodeURIComponent(product.category.slug)}`}>{readableCopy(product.category.name)}</Link>
             <span aria-hidden="true">/</span>
           </>
         ) : null}
@@ -168,15 +230,27 @@ export default function ProductDetailExperience({ product }: { product: PublicPr
 
       <section className="storefront-product-detail" aria-labelledby="product-detail-title">
         <div className="storefront-product-detail__gallery">
-          <StorefrontImage
-            src={activeImage?.url ?? null}
-            alt={activeImage?.altText || product.name}
-            fallbackLabel={product.name}
-            className="storefront-product-detail__main-image"
-            sizes="(max-width: 760px) 100vw, 55vw"
-            priority
-          />
-          {activeImage?.isPrimary ? <span className="storefront-product-detail__image-note">Primary image</span> : null}
+          <div
+            className="storefront-product-detail__image-stage"
+            onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }}
+            onTouchEnd={(event) => {
+              const endX = event.changedTouches[0]?.clientX;
+              if (touchStartX.current !== null && endX !== undefined && Math.abs(endX - touchStartX.current) > 48) moveGallery(endX < touchStartX.current ? 1 : -1);
+              touchStartX.current = null;
+            }}
+          >
+            <StorefrontImage
+              src={activeImage?.url ?? null}
+              alt={activeImage?.altText || product.name}
+              fallbackLabel={product.name}
+              fallbackStyle="editorial"
+              className="storefront-product-detail__main-image"
+              sizes="(max-width: 760px) 100vw, 55vw"
+              priority
+            />
+            <button className="storefront-product-detail__zoom-button" type="button" onClick={() => setZoomOpen(true)} aria-label={`Zoom image of ${product.name}`}>View larger</button>
+            {product.images.length > 1 ? <span className="storefront-product-detail__gallery-count" aria-live="polite">{product.images.findIndex((image) => image.id === activeImage?.id) + 1} / {product.images.length}</span> : null}
+          </div>
           {product.images.length > 1 ? (
             <div className="storefront-product-detail__thumbnails" aria-label="Product images">
               {product.images.map((image, index) => (
@@ -216,13 +290,12 @@ export default function ProductDetailExperience({ product }: { product: PublicPr
           </div>
           <div className="storefront-product-detail__price-line" aria-live="polite">
             <span className="storefront-product-detail__price">{formatUsd(currentPrice)}</span>
-            {showCompareAt ? <s className="storefront-product-detail__compare-price">{formatUsd(compareAtPrice)}</s> : null}
           </div>
           {selectedVariant?.priceOverride ? (
             <span className="storefront-product-detail__price-note">Price reflects the selected size.</span>
           ) : null}
 
-          {product.shortDescription ? <p className="storefront-product-detail__short-description">{product.shortDescription}</p> : null}
+          {description ? <p className="storefront-product-detail__short-description">{description}</p> : null}
 
           <div className="storefront-product-detail__selection">
             <ProductAvailability
@@ -231,20 +304,13 @@ export default function ProductDetailExperience({ product }: { product: PublicPr
               onSelect={selectVariant}
             />
             {product.variants.length > 0 && !product.variants.some((variant) => variant.available) ? (
-              <p className="storefront-product-detail__unavailable-note" role="status">All listed sizes are currently unavailable.</p>
+              <p className="storefront-product-detail__unavailable-note" role="status">Sold out</p>
             ) : null}
             {product.variants.some((variant) => variant.available) ? (
               <>
                 {!selectedVariant ? (
                   <p className="storefront-product-detail__choose-note">Select an available size to continue.</p>
                 ) : null}
-                <label className="storefront-product-detail__quantity">
-                  <span>Quantity</span>
-                  <input aria-label="Quantity" type="number" min={1} max={99} value={quantity} onChange={(event) => {
-                    const next = Number(event.target.value);
-                    if (Number.isInteger(next) && next >= 1 && next <= 99) setQuantity(next);
-                  }} />
-                </label>
                 <button
                   className="storefront-product-detail__add-button"
                   disabled={!ready || !selectedVariant?.available || addPending}
@@ -263,7 +329,14 @@ export default function ProductDetailExperience({ product }: { product: PublicPr
             ) : null}
           </div>
 
-          {product.description ? <div className="storefront-product-detail__description">{product.description}</div> : null}
+          {hasCopyMismatch ? <p className="storefront-product-detail__data-note" role="note">Please confirm this detail: the product copy says “3-piece” while its collection is “2 Piece Suit”.</p> : null}
+
+          <div className="storefront-product-detail__accordions">
+            <details><summary>What’s included</summary><p>Details to be provided by Fabrielle.</p></details>
+            <details><summary>Fabric &amp; care</summary><p>Fabric and care details to be provided by Fabrielle.</p></details>
+            <details><summary>Size guide</summary><p>Measurements in inches and centimetres to be provided by Fabrielle.</p></details>
+            <details><summary>Delivery &amp; returns</summary><p>Delivery and returns details to be provided by Fabrielle.</p></details>
+          </div>
 
           {product.category || product.collections.length ? (
             <div className="storefront-product-detail__catalog-links">
@@ -280,7 +353,7 @@ export default function ProductDetailExperience({ product }: { product: PublicPr
                     {product.collections.map((collection, index) => (
                       <span key={collection.slug}>
                         {index > 0 ? ", " : ""}
-                        <Link href={`/collections/${encodeURIComponent(collection.slug)}`}>{collection.name}</Link>
+                        <Link href={`/collections/${encodeURIComponent(collection.slug)}`}>{readableCopy(collection.name)}</Link>
                       </span>
                     ))}
                   </span>
@@ -290,6 +363,32 @@ export default function ProductDetailExperience({ product }: { product: PublicPr
           ) : null}
         </div>
       </section>
+
+      {relatedProducts.length ? <section className="storefront-product-related" aria-labelledby="related-pieces-title">
+        <div className="storefront-section__heading"><h2 id="related-pieces-title">Related pieces</h2></div>
+        <div className={`storefront-product-grid storefront-product-grid--count-${Math.min(relatedProducts.length, 4)}`}>
+          {relatedProducts.map((related) => <article className="storefront-product" key={related.id}>
+            <ProductCardMedia href={`/products/${encodeURIComponent(related.slug)}`} name={related.name} image={related.image} secondaryImage={related.secondaryImage} sizes="(max-width: 600px) 46vw, (max-width: 1000px) 30vw, 22vw" />
+            <div className="storefront-product__details"><div className="storefront-product__title-row">
+              <Link className="storefront-product__name-link" href={`/products/${encodeURIComponent(related.slug)}`}><span className="storefront-product__name">{related.name}</span></Link>
+              <WishlistButton item={{ id: related.id, slug: related.slug, name: related.name, price: related.price, imageUrl: related.image?.url ?? null, variants: related.variants }} />
+            </div><span className="storefront-product__price">{formatUsd(related.price)}</span></div>
+            <ProductCardPurchase productId={related.id} productName={related.name} variants={related.variants} quickAdd />
+          </article>)}
+        </div>
+      </section> : null}
+
+      {product.variants.some((variant) => variant.available) ? <div className="storefront-product-sticky-add">
+        <div><span>{formatUsd(currentPrice)}</span><small>{selectedVariant ? displaySizeLabel(selectedVariant.sizeLabel, selectedVariant.sizeType) : "Choose a size"}</small></div>
+        <button type="button" disabled={!ready || !selectedVariant?.available || addPending} onClick={() => void addSelectedVariant()}>{addPending ? "Adding…" : "Add to bag"}</button>
+      </div> : null}
+
+      {zoomOpen ? <div className="storefront-product-zoom" role="dialog" aria-modal="true" aria-label={`Image of ${product.name}`} onClick={(event) => { if (event.target === event.currentTarget) setZoomOpen(false); }}>
+        <button ref={zoomCloseRef} className="storefront-product-zoom__close" type="button" aria-label="Close enlarged image" onClick={() => setZoomOpen(false)}>Close</button>
+        {product.images.length > 1 ? <button className="storefront-product-zoom__previous" type="button" aria-label="Previous image" onClick={() => moveGallery(-1)}>←</button> : null}
+        <StorefrontImage src={activeImage?.url ?? null} alt={activeImage?.altText || product.name} fallbackLabel={product.name} fallbackStyle="editorial" className="storefront-product-zoom__image" sizes="100vw" />
+        {product.images.length > 1 ? <button className="storefront-product-zoom__next" type="button" aria-label="Next image" onClick={() => moveGallery(1)}>→</button> : null}
+      </div> : null}
     </main>
   );
 }

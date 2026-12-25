@@ -28,10 +28,15 @@ function money(amount: { toString(): string }, currency: string) {
 
 async function AccountContent({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await connection();
-  const user = await getAccountUser();
+  let user;
+  try {
+    user = await getAccountUser();
+  } catch {
+    return <main className="account-page account-error"><p className="storefront-eyebrow">Fabrielle · Customer account</p><h1>Account details are temporarily unavailable.</h1><p role="alert">Please try again shortly.</p><Link href="/account">Try again</Link></main>;
+  }
   if (!user) return <main className="account-page account-entry"><div className="account-entry__card">
     <div className="account-entry__art">
-      <StorefrontImage src="https://images.unsplash.com/photo-1719266316951-167a6ee11423?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=78&w=1200" alt="Editorial portrait in a traditional sari" fallbackLabel="Fabrielle" className="account-entry__photo" sizes="(max-width: 700px) 100vw, 420px" priority />
+      <StorefrontImage src="https://images.unsplash.com/photo-1719266316951-167a6ee11423?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=78&w=1200" alt="Editorial portrait in a traditional sari" fallbackLabel="Fabrielle" fallbackStyle="editorial" className="account-entry__photo" sizes="(max-width: 700px) 100vw, 420px" priority />
       <a className="account-entry__credit" href="https://unsplash.com/photos/a-woman-in-a-sari-smiling-for-the-camera-9n8cCXM7Ti4" target="_blank" rel="noreferrer">Photo: Subhra Jyoti Paul / Unsplash</a>
     </div>
     <div className="account-signin">
@@ -45,7 +50,12 @@ async function AccountContent({ searchParams }: { searchParams: Promise<Record<s
 
   const params = await searchParams;
   const section: Section = sections.find((item) => item === params.section) ?? "overview";
-  const customer = await getAccountCustomer(user.email);
+  let customer;
+  try {
+    customer = await getAccountCustomer(user.email);
+  } catch {
+    return <main className="account-page account-error"><p className="storefront-eyebrow">Fabrielle · Customer account</p><h1>Account details are temporarily unavailable.</h1><p role="alert">Please try again shortly.</p><Link href="/account">Try again</Link></main>;
+  }
   const message = params.message === "saved" ? "Changes saved." : params.message === "removed" ? "Address removed." : params.message === "invalid" ? "Please check the required fields and try again." : null;
   return <main className="account-page">
     <header className="account-heading"><p className="storefront-eyebrow">Fabrielle · Customer account</p><h1>My account</h1><p>Welcome, {user.name}.</p></header>

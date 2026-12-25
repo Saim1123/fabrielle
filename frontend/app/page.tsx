@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { StorefrontAnnouncement, StorefrontFooter, StorefrontHeader } from "./storefront-chrome";
 import StorefrontImage from "./storefront-image";
 import ProductCardPurchase from "./product-card-purchase";
+import ProductCardMedia from "./product-card-media";
 import WishlistButton from "./wishlist-button";
 import { formatUsd } from "@/lib/currency.mts";
 import { getHomepageCatalog } from "@/lib/homepage-catalog.mts";
@@ -35,10 +36,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function HomePage() {
   return (
-    <Suspense fallback={<main className="storefront-shell"><div className="storefront-home-loading"><span className="storefront-wordmark">Fabrielle</span></div></main>}>
+    <Suspense fallback={<HomeLoading />}>
       <HomeContent />
     </Suspense>
   );
+}
+
+function HomeLoading() {
+  return <div className="storefront-shell"><StorefrontAnnouncement /><StorefrontHeader /><main className="storefront-home-loading" role="status"><span className="storefront-wordmark">Fabrielle</span><p>Preparing the collection…</p></main><StorefrontFooter /></div>;
 }
 
 async function HomeContent() {
@@ -97,22 +102,15 @@ async function HomeContent() {
           <div className={`storefront-product-grid storefront-product-grid--count-${Math.min(catalog.products.length, 4)}`}>
             {catalog.products.map((product) => (
               <article className="storefront-product" key={product.id}>
-                <Link className="storefront-product__link" href={`/products/${encodeURIComponent(product.slug)}`}>
-                  <span className="storefront-product__media">
-                    <StorefrontImage
-                      src={product.images[0]?.url ?? product.images[1]?.url ?? null}
-                      secondarySrc={product.images[1]?.url ?? null}
-                      alt={product.images[0]?.altText || product.name}
-                      secondaryAlt={product.images[1]?.altText || product.name}
-                      fallbackLabel={product.name}
-                      className="storefront-product__image"
-                      fallbackStyle="editorial"
-                      sizes={catalog.products.length === 2
-                        ? "(max-width: 600px) 46vw, (max-width: 1000px) 45vw, 440px"
-                        : "(max-width: 600px) 46vw, (max-width: 1000px) 45vw, (max-width: 1500px) 24vw, 350px"}
-                    />
-                  </span>
-                </Link>
+                <ProductCardMedia
+                  href={`/products/${encodeURIComponent(product.slug)}`}
+                  name={product.name}
+                  image={product.images[0] ? { url: product.images[0].url, altText: product.images[0].altText } : product.images[1] ? { url: product.images[1].url, altText: product.images[1].altText } : null}
+                  secondaryImage={product.images[1] ? { url: product.images[1].url, altText: product.images[1].altText } : null}
+                  sizes={catalog.products.length === 2
+                    ? "(max-width: 600px) 46vw, (max-width: 1000px) 45vw, 440px"
+                    : "(max-width: 600px) 46vw, (max-width: 1000px) 45vw, (max-width: 1500px) 24vw, 350px"}
+                />
                 <div className="storefront-product__details">
                   <div className="storefront-product__title-row">
                     <Link className="storefront-product__name-link" href={`/products/${encodeURIComponent(product.slug)}`}><span className="storefront-product__name">{product.name}</span></Link>

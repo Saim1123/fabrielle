@@ -106,6 +106,7 @@ export default function CheckoutReviewContent() {
                     src={line.productImage}
                     alt={line.productName}
                     fallbackLabel={line.productName}
+                    fallbackStyle="editorial"
                     className="storefront-checkout-review-item__image"
                     sizes="(max-width: 760px) 80px, 96px"
                   />

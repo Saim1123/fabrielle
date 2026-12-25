@@ -28,6 +28,7 @@ export type PublicBrowseProduct = {
   slug: string;
   price: string;
   image: { url: string; altText: string | null } | null;
+  secondaryImage: { url: string; altText: string | null } | null;
   variants: { id: string; sizeType: "STANDARD" | "CUSTOM"; sizeLabel: string; available: boolean }[];
 };
 
@@ -78,7 +79,7 @@ const publicProductSelect = {
   },
   images: {
     orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }, { createdAt: "asc" }],
-    take: 1,
+    take: 2,
     select: { url: true, altText: true },
   },
 } satisfies Prisma.ProductSelect;
@@ -138,6 +139,7 @@ function mapPublicProduct(product: SelectedPublicProduct): PublicBrowseProduct {
     slug: product.slug,
     price: product.price.toString(),
     image: product.images[0] ?? null,
+    secondaryImage: product.images[1] ?? null,
     variants: product.variants.map((variant) => ({
       id: variant.id,
       sizeType: variant.sizeType,

@@ -10,6 +10,7 @@ import {
   getPublicProductDetail,
   getPublicProductMetadataRecord,
 } from "@/lib/public-product.mts";
+import { getPublicBrowseDetail, type PublicBrowseProduct } from "@/lib/public-browse.mts";
 import { prisma } from "@/lib/prisma";
 
 type RouteProps = { params: Promise<{ slug: string }> };
@@ -69,9 +70,20 @@ async function PublicProductContent({ params }: RouteProps) {
     );
   }
 
+  const relatedSource = result.product.collections[0]
+    ? { kind: "collection" as const, slug: result.product.collections[0].slug }
+    : result.product.category
+      ? { kind: "category" as const, slug: result.product.category.slug }
+      : null;
+  let relatedProducts: PublicBrowseProduct[] = [];
+  if (relatedSource) {
+    const related = await getPublicBrowseDetail(relatedSource.kind, relatedSource.slug, { page: 1, sort: "newest", limit: 8 }, prisma);
+    if (related.kind === "loaded") relatedProducts = related.products.filter((item) => item.id !== result.product.id).slice(0, 4);
+  }
+
   return (
     <StorefrontShell>
-      <ProductDetailExperience product={result.product} />
+      <ProductDetailExperience product={result.product} relatedProducts={relatedProducts} />
     </StorefrontShell>
   );
 }

@@ -62,6 +62,7 @@ export default function CheckoutContent() {
                   src={line.productImage}
                   alt={line.productName}
                   fallbackLabel={line.productName}
+                  fallbackStyle="editorial"
                   className="storefront-checkout-summary__image"
                   sizes="64px"
                 />

@@ -10,6 +10,7 @@ import {
 } from "@/lib/public-browse.mts";
 import StorefrontImage from "./storefront-image";
 import ProductCardPurchase from "./product-card-purchase";
+import ProductCardMedia from "./product-card-media";
 import WishlistButton from "./wishlist-button";
 import { StorefrontAnnouncement, StorefrontFooter, StorefrontHeader } from "./storefront-chrome";
 
@@ -114,7 +115,7 @@ export function CatalogIndexView({
           <CatalogMessage title={`${title} are temporarily unavailable`} message="Please return shortly to explore the Fabrielle catalog." unavailable />
         ) : result.records.length ? (
           <>
-            <div className="storefront-record-grid">
+            <div className={`storefront-record-grid storefront-record-grid--count-${Math.min(result.records.length, 4)}`}>
               {result.records.map((record) => {
                 const href = `${browsePath(kind)}/${encodeURIComponent(record.slug)}`;
                 return (
@@ -123,6 +124,7 @@ export function CatalogIndexView({
                       src={record.imageUrl}
                       alt={record.imageUrl ? record.name : ""}
                       fallbackLabel={record.name}
+                      fallbackStyle="editorial"
                       className="storefront-record-card__image"
                       sizes="(max-width: 560px) 90vw, (max-width: 900px) 45vw, 30vw"
                     />
@@ -195,6 +197,7 @@ export function CatalogDetailView({
               src={recordImage}
               alt={record.name}
               fallbackLabel={record.name}
+              fallbackStyle="editorial"
               className="storefront-browse-detail__image"
               sizes="(max-width: 760px) 100vw, 47vw"
             />
@@ -215,15 +218,7 @@ export function CatalogDetailView({
               <div className="storefront-product-grid">
                 {products.map((product) => (
                   <article className="storefront-product" key={product.id}>
-                    <Link className="storefront-product__link" href={`/products/${encodeURIComponent(product.slug)}`}>
-                      <StorefrontImage
-                        src={product.image?.url ?? null}
-                        alt={product.image?.altText || product.name}
-                        fallbackLabel={product.name}
-                        className="storefront-product__image"
-                        sizes="(max-width: 560px) 46vw, (max-width: 900px) 30vw, 22vw"
-                      />
-                    </Link>
+                    <ProductCardMedia href={`/products/${encodeURIComponent(product.slug)}`} name={product.name} image={product.image} secondaryImage={product.secondaryImage} sizes="(max-width: 560px) 46vw, (max-width: 900px) 30vw, 22vw" />
                     <div className="storefront-product__details">
                       <div className="storefront-product__title-row">
                         <Link className="storefront-product__name-link" href={`/products/${encodeURIComponent(product.slug)}`}><span className="storefront-product__name">{product.name}</span></Link>
@@ -231,7 +226,7 @@ export function CatalogDetailView({
                       </div>
                       <span className="storefront-product__price">{formatUsd(product.price)}</span>
                     </div>
-                    <ProductCardPurchase productId={product.id} productName={product.name} variants={product.variants} />
+                    <ProductCardPurchase productId={product.id} productName={product.name} variants={product.variants} quickAdd />
                   </article>
                 ))}
               </div>

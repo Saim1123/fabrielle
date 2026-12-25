@@ -26,7 +26,7 @@ export default function WishlistContent() {
             {items.map((item) => (
               <article className="storefront-product" key={item.id}>
                 <Link className="storefront-product__link" href={`/products/${encodeURIComponent(item.slug)}`}>
-                  <StorefrontImage src={item.imageUrl} alt={item.name} fallbackLabel={item.name} className="storefront-product__image" sizes="(max-width: 600px) 46vw, (max-width: 1000px) 30vw, 22vw" />
+                  <StorefrontImage src={item.imageUrl} alt={item.name} fallbackLabel={item.name} fallbackStyle="editorial" className="storefront-product__image" sizes="(max-width: 600px) 46vw, (max-width: 1000px) 30vw, 22vw" />
                 </Link>
                 <div className="storefront-product__details">
                   <div className="storefront-product__title-row">
@@ -35,7 +35,7 @@ export default function WishlistContent() {
                   </div>
                   <span className="storefront-product__price">{formatUsd(item.price)}</span>
                 </div>
-                <ProductCardPurchase productId={item.id} productName={item.name} variants={item.variants} />
+                <ProductCardPurchase productId={item.id} productName={item.name} variants={item.variants} quickAdd />
               </article>
             ))}
           </div>

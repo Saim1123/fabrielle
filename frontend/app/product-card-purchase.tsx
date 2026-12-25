@@ -13,13 +13,31 @@ export type CardVariant = {
   available: boolean;
 };
 
+function sizeOrder(variant: CardVariant) {
+  if (variant.sizeType !== "STANDARD") return 10;
+  const normalized = variant.sizeLabel.trim().toLowerCase();
+  if (normalized === "s" || normalized === "small") return 0;
+  if (normalized === "m" || normalized === "medium") return 1;
+  if (normalized === "l" || normalized === "large") return 2;
+  return 3;
+}
+
+function displaySize(variant: CardVariant) {
+  if (variant.sizeType !== "STANDARD") return variant.sizeLabel;
+  const normalized = variant.sizeLabel.trim().toLowerCase();
+  if (normalized === "small") return "S";
+  if (normalized === "medium") return "M";
+  if (normalized === "large") return "L";
+  return variant.sizeLabel;
+}
+
 export default function ProductCardPurchase({ productId, productName, variants, quickAdd = false }: {
   productId: string;
   productName: string;
   variants: CardVariant[];
   quickAdd?: boolean;
 }) {
-  const availableVariants = variants.filter((variant) => variant.available);
+  const availableVariants = variants.filter((variant) => variant.available).sort((left, right) => sizeOrder(left) - sizeOrder(right));
   const [variantId, setVariantId] = useState(availableVariants.length === 1 ? availableVariants[0]!.id : "");
   const [quantity, setQuantity] = useState(1);
   const [pendingVariantId, setPendingVariantId] = useState<string | null>(null);
@@ -79,7 +97,7 @@ export default function ProductCardPurchase({ productId, productName, variants, 
               disabled={!ready || pendingVariantId !== null}
               onClick={() => void addToBag(variant.id)}
             >
-              {pendingVariantId === variant.id ? "…" : variant.sizeLabel}
+              {pendingVariantId === variant.id ? "…" : displaySize(variant)}
             </button>
           ))}
         </div>
@@ -90,7 +108,7 @@ export default function ProductCardPurchase({ productId, productName, variants, 
           <span className="storefront-card-purchase__label">Size</span>
           <select aria-label={`Size for ${productName}`} value={variantId} onChange={(event) => { setVariantId(event.target.value); setMessage(null); }}>
             {availableVariants.length !== 1 ? <option value="">Choose</option> : null}
-            {availableVariants.map((variant) => <option value={variant.id} key={variant.id}>{variant.sizeLabel}{variant.sizeType === "CUSTOM" ? " · Custom" : ""}</option>)}
+            {availableVariants.map((variant) => <option value={variant.id} key={variant.id}>{displaySize(variant)}{variant.sizeType === "CUSTOM" ? " · Custom" : ""}</option>)}
           </select>
         </label>
       ) : <p className="storefront-card-purchase__sold-out">Sold out</p>}
