@@ -15,6 +15,7 @@ import {
 import { Button } from "@/components/button";
 import { useAdminHeaderAction } from "@/app/admin/admin-header-action";
 import { toast } from "sonner";
+import { useConfirmAction } from "@/components/ui/confirm-action";
 
 import {
   buildCollectionUpdatePayload,
@@ -79,6 +80,7 @@ function CollectionFormFieldError({ errors, name }: { errors: CollectionFormErro
 }
 
 export default function CollectionManager() {
+  const { confirm, dialog } = useConfirmAction();
   const [query, setQuery] = useState(initialQuery);
   const [searchInput, setSearchInput] = useState("");
   const [refreshVersion, setRefreshVersion] = useState(0);
@@ -234,9 +236,10 @@ export default function CollectionManager() {
     const relationshipNote = collection.productCount > 0
       ? " Deleting this collection will remove its association from " + collection.productCount + " product" + (collection.productCount === 1 ? "" : "s") + ". The products themselves will remain."
       : "";
+    if (!await confirm(`Delete ${collection.name}?`, "This cannot be undone." + relationshipNote)) return;
     const request = collectionApi.delete(
       collection.id,
-      () => window.confirm("Delete “" + collection.name + "”? This cannot be undone." + relationshipNote),
+      () => true,
     );
     if (!request || ("kind" in request && request.kind === "cancelled")) return;
     setPendingAction("delete");
@@ -269,6 +272,7 @@ export default function CollectionManager() {
 
   return (
     <div className="admin-collection-manager">
+      {dialog}
       <section className="admin-collection-form-panel" aria-labelledby="collection-form-title">
         <div className="admin-collection-form-panel__heading">
           {editCollection && (

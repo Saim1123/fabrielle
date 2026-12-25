@@ -27,6 +27,7 @@ export const productListQuerySchema = z
     limit: positiveIntegerQuerySchema(20, 100),
     search: z.string().trim().max(200).optional(),
     status: productStatusSchema.optional(),
+    attention: z.enum(["images", "stock"]).optional(),
     categoryId: productIdSchema.optional(),
     collectionId: productIdSchema.optional(),
     featured: z.enum(["true", "false"]).transform((value) => value === "true").optional(),

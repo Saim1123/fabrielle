@@ -3,6 +3,9 @@
 import Image from "next/image";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import { ChevronUpIcon, ChevronDownIcon } from "lucide-react";
+import { useConfirmAction } from "@/components/ui/confirm-action";
+import { ProductImageUpload } from "@/components/ui/product-image-upload";
 
 import {
   createProductImageApi,
@@ -136,6 +139,7 @@ export default function ProductImageManager({
   productId: string;
   initialImages: ProductImageSummary[];
 }) {
+  const { confirm, dialog } = useConfirmAction();
   const [refreshVersion, setRefreshVersion] = useState(0);
   const [settled, setSettled] = useState<{
     key: string;
@@ -276,10 +280,11 @@ export default function ProductImageManager({
 
   async function handleDelete(image: ProductImageSummary) {
     if (pendingOperation) return;
+    if (!await confirm(`Delete ${image.altText || "this product image"}?`, "This removes the image from the product.")) return;
     const request = imageApi.delete(
       productId,
       image.id,
-      () => window.confirm("Delete this product image? This cannot be undone."),
+      () => true,
     );
     if (!request || ("kind" in request && request.kind === "cancelled")) return;
     setPendingOperation({ kind: "delete", imageId: image.id });
@@ -297,12 +302,31 @@ export default function ProductImageManager({
     }
   }
 
+  async function moveImage(index: number, direction: -1 | 1) {
+    if (pendingOperation) return;
+    const reordered = [...images];
+    const target = index + direction;
+    if (target < 0 || target >= reordered.length) return;
+    [reordered[index], reordered[target]] = [reordered[target], reordered[index]];
+    setPendingOperation({ kind: "update", imageId: images[index].id });
+    try {
+      const results = await Promise.all(reordered.map(async (image, sortOrder) => {
+        const request = imageApi.update(productId, image.id, { sortOrder });
+        return request ? await request : null;
+      }));
+      if (results.some((result) => !result || result.kind === "error")) toast.error("Image order could not be fully saved.");
+      else toast.success("Image order saved.");
+      setRefreshVersion((version) => version + 1);
+    } finally { setPendingOperation(null); }
+  }
+
   function retryLoad() {
     setRefreshVersion((version) => version + 1);
   }
 
   return (
     <section className="admin-product-image-section" aria-labelledby="product-images-title">
+      {dialog}
       <div className="admin-product-image-gallery" aria-live="polite">
         {pageState === "loading" ? (
           <div className="admin-product-image-gallery__state" role="status">Loading product images…</div>
@@ -318,7 +342,7 @@ export default function ProductImageManager({
             <p>Add a URL below to begin the gallery. The first image can be set as primary.</p>
           </div>
         ) : (
-          images.map((image) => {
+          images.map((image, index) => {
             const editing = editImageId === image.id;
             const busy = pendingOperation !== null;
             const imagePending = pendingOperation !== null && "imageId" in pendingOperation && pendingOperation.imageId === image.id;
@@ -341,6 +365,8 @@ export default function ProductImageManager({
                       />
                     </div>
                     <div className="admin-product-image-card__actions">
+                      <button type="button" disabled={busy || index === 0} aria-label="Move image earlier" onClick={() => void moveImage(index, -1)}><ChevronUpIcon size={14} /></button>
+                      <button type="button" disabled={busy || index === images.length - 1} aria-label="Move image later" onClick={() => void moveImage(index, 1)}><ChevronDownIcon size={14} /></button>
                       <button type="button" className="admin-variant-manager__secondary-button" disabled={busy} onClick={() => setEditImageId(null)}>Cancel</button>
                       <button type="submit" className="admin-variant-manager__primary-button" disabled={busy}>
                         {imagePending ? "Saving…" : "Save changes"}
@@ -371,6 +397,10 @@ export default function ProductImageManager({
       </div>
 
       <div>
+        <ProductImageUpload disabled={pendingOperation !== null} onUploaded={(url) => {
+          updateForm("create", "url", url);
+          toast.success("Image uploaded. Add it to the gallery below.");
+        }} />
         <form className="admin-product-image-form" onSubmit={(event) => void handleAdd(event)}>
           <div className="admin-product-image-form__fields">
             <ImageFormFields

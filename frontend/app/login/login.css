@@ -1,0 +1,31 @@
+.admin-login-root {
+  position: relative;
+  overflow: hidden;
+  background: #f6f6f8;
+  color: #17161c;
+}
+.admin-login-card {
+  position: relative;
+  z-index: 50;
+  border: 1px solid #e4e3e9;
+  border-radius: 10px;
+  background: #fff;
+}
+.admin-login-root .admin-login-brand {
+  margin-bottom: 24px;
+  font-family: Georgia, serif !important;
+  font-size: 24px !important;
+  font-weight: 400 !important;
+  letter-spacing: -.04em !important;
+  text-transform: none;
+}
+.admin-login-root .admin-login-title {
+  font-size: 24px !important;
+  letter-spacing: -.04em !important;
+}
+.admin-login-root .admin-login-submit {
+  border-radius: 6px;
+  background: #8e2454;
+  color: #fff;
+}
+.admin-login-root .admin-login-submit:hover { background: #761c45; }

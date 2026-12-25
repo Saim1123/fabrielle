@@ -8,6 +8,9 @@ export type AdminProductListQuery = {
   limit: number;
   search: string;
   status: AdminProductStatusFilter;
+  sortBy?: AdminProductSortField;
+  sortOrder?: AdminProductSortOrder;
+  attention?: "images" | "stock";
 };
 
 export type AdminProductListItem = {
@@ -25,6 +28,8 @@ export type AdminProductListItem = {
   category: { id: string; name: string; slug: string } | null;
   collections: Array<{ id: string; name: string; slug: string }>;
   variantCount: number;
+  skus?: string[];
+  availableStock?: number;
 };
 
 export type AdminProductListPagination = {
@@ -38,6 +43,7 @@ export type AdminProductListPagination = {
 
 export type AdminProductListResponse = {
   products: AdminProductListItem[];
+  statusCounts?: Partial<Record<AdminProductStatus, number>>;
   pagination: AdminProductListPagination;
 };
 
@@ -52,6 +58,9 @@ export function buildAdminProductListUrl(query: AdminProductListQuery): string {
 
   if (search) params.set("search", search);
   if (query.status !== "ALL") params.set("status", query.status);
+  if (query.sortBy) params.set("sortBy", query.sortBy);
+  if (query.sortOrder) params.set("sortOrder", query.sortOrder);
+  if (query.attention) params.set("attention", query.attention);
 
   return `/api/admin/products?${params.toString()}`;
 }
@@ -138,6 +147,10 @@ export function parseAdminProductListResponse(value: unknown): AdminProductListR
 
   return {
     products: value.products,
+    statusCounts: isRecord(value.statusCounts) ? Object.fromEntries(
+      Object.entries(value.statusCounts).filter(([key, count]) =>
+        isStatus(key) && typeof count === "number" && Number.isInteger(count) && count >= 0),
+    ) : undefined,
     pagination: {
       page: pagination.page as number,
       limit: pagination.limit as number,

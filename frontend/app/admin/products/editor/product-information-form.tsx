@@ -4,6 +4,8 @@ import { useEffect, useState, type ChangeEvent, type FormEvent, type ReactNode }
 import { ArrowLeftIcon, SaveIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
+import { StatefulButton } from "@/components/ui/stateful-button";
+import { useUnsavedChanges } from "@/components/ui/unsaved-changes";
 import { useAdminHeaderAction } from "@/app/admin/admin-header-action";
 import CollectionPicker from "@/app/admin/products/components/collection-picker";
 import ProductStatusPicker, { type ProductStatusOption } from "@/app/admin/products/components/product-status-picker";
@@ -65,6 +67,13 @@ export default function ProductInformationForm({
   const [values, setValues] = useState(() => toProductEditFormValues(product));
   const [errors, setErrors] = useState<ProductEditFormErrors>({});
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const unsavedDialog = useUnsavedChanges(!saving && JSON.stringify(values) !== JSON.stringify(toProductEditFormValues(original)));
+  useEffect(() => {
+    if (!saved) return;
+    const timer = window.setTimeout(() => setSaved(false), 1600);
+    return () => window.clearTimeout(timer);
+  }, [saved]);
   const [lookupRetry, setLookupRetry] = useState(0);
   const [lookupResult, setLookupResult] = useState<{ version: number; result: Awaited<ReturnType<typeof loadProductLookups>> } | null>(null);
   const [submitter] = useState(() => createProductEditSubmitter());
@@ -80,6 +89,7 @@ export default function ProductInformationForm({
       icon: SaveIcon,
       form: "product-information-form",
       disabled: saving,
+      placement: "footer",
       title: product.name,
     });
     return () => setHeaderAction(null);
@@ -158,6 +168,7 @@ export default function ProductInformationForm({
       }
 
       setOriginal(result.product);
+      setSaved(true);
       setValues(toProductEditFormValues(result.product));
       setErrors({});
       toast.success("Product information saved.");
@@ -187,7 +198,8 @@ export default function ProductInformationForm({
     : null;
 
   return (
-    <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
+    <div className="product-editor product-edit-layout grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+      {unsavedDialog}
       <div className="min-w-0 xl:col-start-1 xl:row-start-1">{media}</div>
 
       <form
@@ -230,35 +242,6 @@ export default function ProductInformationForm({
             </label>
           </section>
 
-          <section className={cardClass} aria-labelledby="edit-product-pricing-title">
-            <div>
-              <h2 className="m-0 text-base font-semibold text-neutral-900" id="edit-product-pricing-title">Pricing</h2>
-              <p className="mb-0 mt-1 text-sm leading-5 text-neutral-600">Set the base price and optional comparison price.</p>
-            </div>
-            <p className="m-0 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm leading-5 text-amber-900" role="note">
-              Existing stored amounts have not been verified against the earlier PKR labels. Confirm their source currency before changing a price; unchanged values are preserved.
-            </p>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <label className={fieldClass}>
-                <span className={fieldLabelClass}>Base price (USD) <b className="text-red-700">*</b></span>
-                <div className="flex min-h-11 items-center rounded-lg border border-neutral-300 bg-white focus-within:border-neutral-500 focus-within:ring-2 focus-within:ring-neutral-200">
-                  <span className="shrink-0 pl-3 text-xs font-medium tracking-wide text-neutral-500" aria-hidden="true">USD</span>
-                  <input className="min-w-0 flex-1 border-0 bg-transparent px-3 py-2.5 text-sm text-neutral-900 outline-none disabled:text-neutral-500" type="number" inputMode="decimal" min="0" step="0.01" {...fieldProps("price")} />
-                </div>
-                {fieldError(errors, "price")}
-              </label>
-              <label className={fieldClass}>
-                <span className={fieldLabelClass}>Compare-at price (USD)</span>
-                <div className="flex min-h-11 items-center rounded-lg border border-neutral-300 bg-white focus-within:border-neutral-500 focus-within:ring-2 focus-within:ring-neutral-200">
-                  <span className="shrink-0 pl-3 text-xs font-medium tracking-wide text-neutral-500" aria-hidden="true">USD</span>
-                  <input className="min-w-0 flex-1 border-0 bg-transparent px-3 py-2.5 text-sm text-neutral-900 outline-none disabled:text-neutral-500" type="number" inputMode="decimal" min="0" step="0.01" {...fieldProps("compareAtPrice")} />
-                </div>
-                <span className="text-xs leading-5 text-neutral-500">Must be higher than the base price.</span>
-                {fieldError(errors, "compareAtPrice")}
-              </label>
-            </div>
-          </section>
-
           <section className={cardClass} aria-labelledby="edit-product-seo-title">
             <div>
               <h2 className="m-0 text-base font-semibold text-neutral-900" id="edit-product-seo-title">Search engine listing</h2>
@@ -280,6 +263,35 @@ export default function ProductInformationForm({
         </div>
 
         <aside className="grid min-w-0 content-start gap-4 xl:col-start-2 xl:row-start-1 xl:row-span-2">
+          <section className={`${cardClass} product-pricing-panel`} aria-labelledby="edit-product-pricing-title">
+            <div>
+              <h2 className="m-0 text-base font-semibold text-neutral-900" id="edit-product-pricing-title">Pricing</h2>
+              <p className="mb-0 mt-1 text-sm leading-5 text-neutral-600">Set the base price and optional comparison price.</p>
+            </div>
+            <p className="m-0 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm leading-5 text-amber-900" role="note">
+              Existing stored amounts have not been verified against the earlier PKR labels. Confirm their source currency before changing a price; unchanged values are preserved.
+            </p>
+            <div className="product-pricing-fields">
+              <label className={fieldClass}>
+                <span className={fieldLabelClass}>Base price (USD) <b className="text-red-700">*</b></span>
+                <div className="flex min-h-11 items-center rounded-lg border border-neutral-300 bg-white focus-within:border-neutral-500 focus-within:ring-2 focus-within:ring-neutral-200">
+                  <span className="shrink-0 pl-3 text-xs font-medium tracking-wide text-neutral-500" aria-hidden="true">USD</span>
+                  <input className="min-w-0 flex-1 border-0 bg-transparent px-3 py-2.5 text-sm text-neutral-900 outline-none disabled:text-neutral-500" type="number" inputMode="decimal" min="0" step="0.01" {...fieldProps("price")} />
+                </div>
+                {fieldError(errors, "price")}
+              </label>
+              <label className={fieldClass}>
+                <span className={fieldLabelClass}>Compare-at price (USD)</span>
+                <div className="flex min-h-11 items-center rounded-lg border border-neutral-300 bg-white focus-within:border-neutral-500 focus-within:ring-2 focus-within:ring-neutral-200">
+                  <span className="shrink-0 pl-3 text-xs font-medium tracking-wide text-neutral-500" aria-hidden="true">USD</span>
+                  <input className="min-w-0 flex-1 border-0 bg-transparent px-3 py-2.5 text-sm text-neutral-900 outline-none disabled:text-neutral-500" type="number" inputMode="decimal" min="0" step="0.01" {...fieldProps("compareAtPrice")} />
+                </div>
+                <span className="text-xs leading-5 text-neutral-500">Must be higher than the base price.</span>
+                {fieldError(errors, "compareAtPrice")}
+              </label>
+            </div>
+          </section>
+
           <section className={cardClass} aria-labelledby="edit-product-status-title">
             <ProductStatusPicker
               value={values.status}
@@ -335,9 +347,10 @@ export default function ProductInformationForm({
           </section>
         </aside>
 
-        <footer className="col-span-full flex flex-col gap-3 border-t border-neutral-200 pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="m-0 text-sm leading-5 text-neutral-600">Product images and inventory are managed in their sections above and below.</p>
+        <footer className="product-save-bar">
+          <p>{JSON.stringify(values) !== JSON.stringify(toProductEditFormValues(original)) ? "You have unsaved changes." : "Product information is up to date."}</p>
           <Button type="link" href="/admin/products" text="Return to products" icon={ArrowLeftIcon} variant="secondary" />
+          <StatefulButton type="submit" state={saving ? "loading" : saved ? "success" : "idle"}>Save changes</StatefulButton>
         </footer>
       </form>
     </div>

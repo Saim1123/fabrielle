@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { SettingsPanel } from "../settings-panel";
 
 const sections = {
   settings: {
@@ -25,6 +26,7 @@ async function AdminSectionContent({
 
   const content = sections[section as SectionSlug];
 
+  if (section === "settings") return <SettingsPanel />;
   return (
     <section className="admin-section-panel">
       <span className="admin-section-panel__status">Workspace section</span>

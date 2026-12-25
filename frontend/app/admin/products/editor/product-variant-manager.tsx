@@ -21,6 +21,7 @@ import ProductImageManager from "./product-image-manager";
 import ProductInformationForm from "./product-information-form";
 import { LoaderIcon } from "lucide-react";
 import { toast } from "sonner";
+import { useConfirmAction } from "@/components/ui/confirm-action";
 
 type VariantFieldName = keyof ProductVariantFormValues;
 type PendingOperation = { kind: "create" } | { kind: "update" | "delete"; variantId: string } | null;
@@ -177,6 +178,7 @@ function ProductStatus({ variant }: { variant: ProductVariantSummary }) {
 }
 
 export default function ProductVariantManager({ productId }: { productId: string | null }) {
+  const { confirm, dialog } = useConfirmAction();
   const [refreshVersion, setRefreshVersion] = useState(0);
   const [settled, setSettled] = useState<{ key: string; result: Awaited<ReturnType<typeof loadProductVariantPage>> } | null>(null);
   const [createValues, setCreateValues] = useState(emptyVariantForm);
@@ -306,10 +308,11 @@ export default function ProductVariantManager({ productId }: { productId: string
 
   async function handleDelete(variant: ProductVariantSummary) {
     if (!product || pendingOperation) return;
+    if (!await confirm(`Delete ${variant.sku}?`, `${displaySize(variant)} will be deleted. Variants used in order history cannot be deleted.`)) return;
     const request = variantApi.delete(
       product.id,
       variant.id,
-      () => window.confirm(`Delete ${variant.sku} (${displaySize(variant)})? This cannot be undone. Variants used in order history cannot be deleted.`),
+      () => true,
     );
     if (!request) return;
     if ("kind" in request) return;
@@ -350,6 +353,7 @@ export default function ProductVariantManager({ productId }: { productId: string
 
   return (
     <section className="admin-variant-manager" aria-labelledby="admin-variant-title">
+      {dialog}
       {pageState === "loading" ? (
         <div className="admin-variant-manager__state" role="status">
           <LoaderIcon />

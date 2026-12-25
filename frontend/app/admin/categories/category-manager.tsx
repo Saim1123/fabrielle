@@ -15,6 +15,7 @@ import {
 import { Button } from "@/components/button";
 import { useAdminHeaderAction } from "@/app/admin/admin-header-action";
 import { toast } from "sonner";
+import { useConfirmAction } from "@/components/ui/confirm-action";
 
 import {
   buildCategoryUpdatePayload,
@@ -79,6 +80,7 @@ function CategoryFormFieldError({ errors, name }: { errors: CategoryFormErrors; 
 }
 
 export default function CategoryManager() {
+  const { confirm, dialog } = useConfirmAction();
   const [query, setQuery] = useState(initialQuery);
   const [searchInput, setSearchInput] = useState("");
   const [refreshVersion, setRefreshVersion] = useState(0);
@@ -234,9 +236,10 @@ export default function CategoryManager() {
     const assignmentMessage = category.productCount > 0
       ? " This category is assigned to " + category.productCount + " product" + (category.productCount === 1 ? "" : "s") + "; deletion will be blocked until those references are removed."
       : "";
+    if (!await confirm(`Delete ${category.name}?`, "This cannot be undone." + assignmentMessage)) return;
     const request = categoryApi.delete(
       category.id,
-      () => window.confirm("Delete “" + category.name + "”? This cannot be undone." + assignmentMessage),
+      () => true,
     );
     if (!request || ("kind" in request && request.kind === "cancelled")) return;
     setPendingAction("delete");
@@ -269,6 +272,7 @@ export default function CategoryManager() {
 
   return (
     <div className="admin-category-manager">
+      {dialog}
       <section className="admin-category-form-panel" aria-labelledby="category-form-title">
         <div className="admin-category-form-panel__heading">
           {editCategory && (

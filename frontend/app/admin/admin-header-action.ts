@@ -9,6 +9,8 @@ export type AdminHeaderAction = {
   form: string;
   disabled?: boolean;
   title?: string;
+  state?: "idle" | "loading" | "success";
+  placement?: "header" | "footer";
 };
 
 type RegisterAdminHeaderAction = (action: AdminHeaderAction | null) => void;

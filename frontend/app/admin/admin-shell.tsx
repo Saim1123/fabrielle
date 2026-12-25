@@ -2,20 +2,20 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import {
   ChevronRightIcon,
-  FolderIcon,
-  FolderOpenIcon,
   LayoutDashboardIcon,
   PanelLeftCloseIcon,
   PanelLeftOpenIcon,
   PlusIcon,
-  SettingsIcon,
-  TagIcon,
 } from "lucide-react";
-import { Button } from "@/components/button";
-import { HoverBorderGradient, hoverBorderGradientClass } from "@/components/ui/hover-border-gradient";
+import { motion, useReducedMotion } from "motion/react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { useAdminTheme, WorkspaceCommand, WorkspaceProfile, workspaceNavigation as navigation } from "./workspace-tools";
+import { Button } from "@/components/ui/button";
+import { StatefulButton } from "@/components/ui/stateful-button";
+import { Sidebar, SidebarLink } from "@/components/ui/sidebar";
 import { Toaster } from "sonner";
 import {
   AdminHeaderActionContext,
@@ -25,6 +25,7 @@ import {
 import type { UserRole } from "@/app/generated/prisma/enums";
 
 type AdminShellProps = {
+  productCount: number | null;
   account: {
     name: string;
     email: string;
@@ -32,14 +33,6 @@ type AdminShellProps = {
   };
   children: React.ReactNode;
 };
-
-const navigation = [
-  { label: "Overview", href: "/admin", icon: LayoutDashboardIcon },
-  { label: "Products", href: "/admin/products", icon: TagIcon },
-  { label: "Categories", href: "/admin/categories", icon: FolderIcon },
-  { label: "Collections", href: "/admin/collections", icon: FolderOpenIcon },
-  { label: "Settings", href: "/admin/settings", icon: SettingsIcon },
-] as const;
 
 function titleForPath(pathname: string): string {
   const current = navigation.find(
@@ -51,8 +44,10 @@ function titleForPath(pathname: string): string {
   return current?.label ?? "Overview";
 }
 
-export default function AdminShell({ account, children }: AdminShellProps) {
+export default function AdminShell({ account, children, productCount }: AdminShellProps) {
   const pathname = usePathname();
+  const { theme } = useAdminTheme();
+  const reducedMotion = useReducedMotion();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [registeredHeaderAction, setRegisteredHeaderAction] = useState<{
@@ -86,10 +81,10 @@ export default function AdminShell({ account, children }: AdminShellProps) {
   const nestedTitle = headerAction?.title ??
     (pathname === "/admin/products/new" ? "New product" :
       pathname === "/admin/products/editor" ? "Product editor" : null);
-  const initials = account.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "A";
-
   return (
-    <div className="admin-root">
+    <TooltipProvider delay={350}>
+    <div className="admin-root" data-theme={theme}>
+      <Sidebar open={!sidebarCollapsed} animate={false}>
       <div className={`admin-layout${sidebarCollapsed ? " admin-layout--collapsed" : ""}`}>
         {mobileMenuOpen && (
           <button
@@ -143,30 +138,30 @@ export default function AdminShell({ account, children }: AdminShellProps) {
               const Icon = item.icon;
 
               return (
-                <Link
-                  key={item.href}
+                <Fragment key={item.href}>
+                {item.label === "Products" && <p className="admin-sidebar__caption admin-nav__group-label">Catalog</p>}
+                {item.label === "Settings" && <p className="admin-sidebar__caption admin-nav__group-label">Administration</p>}
+                <SidebarLink
                   className="admin-nav__link"
-                  href={item.href}
+                  link={{ href: item.href, label: item.label, icon: <Icon size={18} strokeWidth={1.7} /> }}
                   aria-label={item.label}
                   title={sidebarCollapsed ? item.label : undefined}
                   aria-current={active ? "page" : undefined}
                   onClick={() => setMobileMenuOpen(false)}
+                  trailing={item.label === "Products" && productCount !== null && !sidebarCollapsed &&
+                    <span className="admin-nav__count">{productCount.toLocaleString("en-US")}</span>}
                 >
-                  <Icon size={18} strokeWidth={1.7} />
-                  <span className="admin-nav__label">{item.label}</span>
-                </Link>
+                  {active && <motion.span className="admin-nav__indicator" layoutId="admin-active-navigation"
+                    transition={{ duration: reducedMotion ? 0 : 0.18 }} />}
+                </SidebarLink>
+                </Fragment>
               );
             })}
           </nav>
 
           <div className="admin-sidebar__footer">
-            <span className="admin-sidebar__avatar" aria-hidden="true">{initials}</span>
-            <span className="admin-sidebar__identity">
-              <span className="admin-sidebar__footer-value">{account.name}</span>
-              <span className="admin-sidebar__footer-label">
-                {account.role === "SUPER_ADMIN" ? "Super administrator" : "Administrator"}
-              </span>
-            </span>
+            <WorkspaceProfile name={account.name} email={account.email} collapsed={sidebarCollapsed}
+              role={account.role === "SUPER_ADMIN" ? "Super administrator" : "Administrator"} />
           </div>
         </aside>
 
@@ -174,15 +169,15 @@ export default function AdminShell({ account, children }: AdminShellProps) {
           <AdminHeaderActionContext.Provider value={registerHeaderAction}>
             <header className="admin-header">
               <div className="flex min-w-0 items-center gap-3.5 max-[760px]:gap-3">
-                <button
+                <Tooltip><TooltipTrigger render={<button
                   className="admin-sidebar-toggle"
                   type="button"
                   aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
                   aria-expanded={!sidebarCollapsed}
                   onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-                >
+                />}>
                   {sidebarCollapsed ? <PanelLeftOpenIcon size={19} /> : <PanelLeftCloseIcon size={19} />}
-                </button>
+                </TooltipTrigger><TooltipContent>{sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}</TooltipContent></Tooltip>
                 <button
                   className="admin-mobile-toggle"
                   type="button"
@@ -225,25 +220,21 @@ export default function AdminShell({ account, children }: AdminShellProps) {
               </div>
 
               <div className="admin-header__account">
-                {headerAction && HeaderActionIcon ? (
-                  <HoverBorderGradient
+                <WorkspaceCommand />
+                {headerAction && HeaderActionIcon && headerAction.placement !== "footer" ? (
+                  <StatefulButton
                     type="submit"
-                    variant="primary"
+                    state={headerAction.state ?? (headerAction.disabled ? "loading" : "idle")}
                     form={headerAction.form}
                     disabled={headerAction.disabled}
                   >
                     <HeaderActionIcon size={16} aria-hidden="true" />
                     {headerAction.text}
-                  </HoverBorderGradient>
+                  </StatefulButton>
                 ) : pathname === "/admin/products" ? (
-                  <Button
-                    type="link"
-                    className={hoverBorderGradientClass("secondary")}
-                    href="/admin/products/new"
-                    ariaLabel="Add product"
-                    text="Product"
-                    icon={PlusIcon}
-                  />
+                  <Button nativeButton={false} render={<Link href="/admin/products/new" />}>
+                    <PlusIcon /> Add product
+                  </Button>
                 ) : null}
               </div>
             </header>
@@ -252,6 +243,7 @@ export default function AdminShell({ account, children }: AdminShellProps) {
           </AdminHeaderActionContext.Provider>
         </div>
       </div>
+      </Sidebar>
       <Toaster
         position="bottom-center"
         duration={4500}
@@ -270,5 +262,6 @@ export default function AdminShell({ account, children }: AdminShellProps) {
         }}
       />
     </div>
+    </TooltipProvider>
   );
 }

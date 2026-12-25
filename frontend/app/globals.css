@@ -49,6 +49,7 @@
 }
 
 :root {
+  --font-inter: var(--font-geist-sans);
   --fabrielle-canvas: #faf7f2;
   --fabrielle-surface: #ffffff;
   --fabrielle-surface-muted: #f0e9e0;

@@ -7,10 +7,12 @@ import AdminShell from "@/app/admin/admin-shell";
 import { auth } from "@/lib/auth";
 import { requireAdmin } from "@/lib/authorization";
 import { resolveAdminPageAccess } from "@/lib/admin-page-access.mts";
+import { prisma } from "@/lib/prisma";
 
 import "./admin.css";
 import "./overview.css";
 import "./workspace-theme.css";
+import "./catalog-system.css";
 
 export const metadata: Metadata = {
   title: {
@@ -34,8 +36,10 @@ async function AuthorizedAdminShell({ children }: { children: React.ReactNode })
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect(loginDestination);
 
+  const productCount = await prisma.product.count().catch(() => null);
   return (
     <AdminShell
+      productCount={productCount}
       account={{
         name: session.user.name || "Administrator",
         email: session.user.email,

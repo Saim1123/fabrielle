@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { PackageIcon } from "lucide-react";
 
 import { AdminProductListResponse } from "@/lib/admin-product-listing.mts";
 
@@ -14,13 +15,13 @@ export const ProductImage = ({ name, image }: Props) => {
       role="img"
       aria-label={image?.altText || name}
     >
-      <Image
-        src={image?.url || "https://placehold.co/400"}
-        alt={image?.altText || name}
+      {image?.url ? <Image
+        src={image.url}
+        alt={image.altText || name}
         fill
-        sizes="50px, 50px"
+        sizes="64px"
         unoptimized
-      />
+      /> : <PackageIcon size={20} aria-hidden="true" />}
     </div>
   );
 };

@@ -5,6 +5,8 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { PlusIcon, XIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
+import { StatefulButton } from "@/components/ui/stateful-button";
+import { useUnsavedChanges } from "@/components/ui/unsaved-changes";
 import { useAdminHeaderAction } from "@/app/admin/admin-header-action";
 import CollectionPicker from "@/app/admin/products/components/collection-picker";
 import ProductStatusPicker, { type ProductStatusOption } from "@/app/admin/products/components/product-status-picker";
@@ -82,6 +84,7 @@ export default function ProductCreateForm() {
   const [values, setValues] = useState(initialValues);
   const [fieldErrors, setFieldErrors] = useState<ProductCreateFormErrors>({});
   const [saving, setSaving] = useState(false);
+  const unsavedDialog = useUnsavedChanges(!saving && JSON.stringify(values) !== JSON.stringify(initialValues));
   const [lookupRetry, setLookupRetry] = useState(0);
   const [lookupResult, setLookupResult] = useState<{ version: number; value: ProductLookups } | null>(null);
   const [submitter] = useState(() => createProductSubmitter());
@@ -96,6 +99,7 @@ export default function ProductCreateForm() {
       icon: PlusIcon,
       form: "product-create-form",
       disabled: saving,
+      placement: "footer",
       title: "New product",
     });
     return () => setHeaderAction(null);
@@ -206,10 +210,11 @@ export default function ProductCreateForm() {
   const collections = lookups.collections;
 
   return (
-    <div className="mx-auto w-full max-w-6xl">
+    <div className="product-editor mx-auto w-full max-w-6xl">
+      {unsavedDialog}
       <form
         id="product-create-form"
-        className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]"
+        className="product-create-layout grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_320px]"
         noValidate
         onSubmit={handleSubmit}
       >
@@ -262,12 +267,33 @@ export default function ProductCreateForm() {
             </label>
           </section>
 
-          <section className={cardClass} aria-labelledby="product-pricing-title">
+          <section className={cardClass} aria-labelledby="product-seo-title">
+            <div>
+              <h2 className="m-0 text-base font-semibold text-neutral-900" id="product-seo-title">Search engine listing</h2>
+              <p className="mb-0 mt-1 text-sm leading-5 text-neutral-600">Optional details for search results.</p>
+            </div>
+            <label className={fieldClass}>
+              <span className={fieldLabelClass}>SEO title</span>
+              <input maxLength={70} className={inputClass} {...fieldProps("seoTitle")} />
+              <span className="text-xs leading-5 text-neutral-500">Up to 70 characters.</span>
+              {fieldError(fieldErrors, "seoTitle")}
+            </label>
+            <label className={fieldClass}>
+              <span className={fieldLabelClass}>SEO description</span>
+              <textarea maxLength={160} rows={3} className={`${inputClass} min-h-20 resize-y`} {...fieldProps("seoDescription")} />
+              <span className="text-xs leading-5 text-neutral-500">Up to 160 characters.</span>
+              {fieldError(fieldErrors, "seoDescription")}
+            </label>
+          </section>
+        </div>
+
+        <aside className="grid min-w-0 content-start gap-4">
+          <section className={`${cardClass} product-pricing-panel`} aria-labelledby="product-pricing-title">
             <div>
               <h2 className="m-0 text-base font-semibold text-neutral-900" id="product-pricing-title">Pricing</h2>
               <p className="mb-0 mt-1 text-sm leading-5 text-neutral-600">Set the current selling price and optional comparison price.</p>
             </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="product-pricing-fields">
               <label className={fieldClass}>
                 <span className={fieldLabelClass}>Base price (USD) <b className="text-red-700">*</b></span>
                 <div className="flex min-h-11 items-center rounded-lg border border-neutral-300 bg-white focus-within:border-neutral-500 focus-within:ring-2 focus-within:ring-neutral-200">
@@ -306,33 +332,12 @@ export default function ProductCreateForm() {
                     onChange={(event) => updateTextField("compareAtPrice", event.target.value)}
                   />
                 </div>
-                <span className="text-xs leading-5 text-neutral-500">Leave blank when no comparison price applies.</span>
+                {/*<span className="text-xs leading-5 text-neutral-500">Leave blank when no comparison price applies.</span>*/}
                 {fieldError(fieldErrors, "compareAtPrice")}
               </label>
             </div>
           </section>
 
-          <section className={cardClass} aria-labelledby="product-seo-title">
-            <div>
-              <h2 className="m-0 text-base font-semibold text-neutral-900" id="product-seo-title">Search engine listing</h2>
-              <p className="mb-0 mt-1 text-sm leading-5 text-neutral-600">Optional details for search results.</p>
-            </div>
-            <label className={fieldClass}>
-              <span className={fieldLabelClass}>SEO title</span>
-              <input maxLength={70} className={inputClass} {...fieldProps("seoTitle")} />
-              <span className="text-xs leading-5 text-neutral-500">Up to 70 characters.</span>
-              {fieldError(fieldErrors, "seoTitle")}
-            </label>
-            <label className={fieldClass}>
-              <span className={fieldLabelClass}>SEO description</span>
-              <textarea maxLength={160} rows={3} className={`${inputClass} min-h-20 resize-y`} {...fieldProps("seoDescription")} />
-              <span className="text-xs leading-5 text-neutral-500">Up to 160 characters.</span>
-              {fieldError(fieldErrors, "seoDescription")}
-            </label>
-          </section>
-        </div>
-
-        <aside className="grid min-w-0 content-start gap-4">
           <section className={cardClass} aria-labelledby="product-status-title">
             <h2 className="m-0 text-base font-semibold text-neutral-900" id="product-status-title">Status</h2>
             <ProductStatusPicker
@@ -403,8 +408,8 @@ export default function ProductCreateForm() {
           </section>
         </aside>
 
-        <footer className="col-span-full flex flex-col gap-3 border-t border-neutral-200 pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="m-0 text-sm leading-5 text-neutral-600">Variants and images can be added after the product is created.</p>
+        <footer className="product-save-bar">
+          <p>Variants and images can be added after creating the product.</p>
           <Button
             type="link"
             href="/admin/products"
@@ -413,6 +418,7 @@ export default function ProductCreateForm() {
             icon={XIcon}
             variant="secondary"
           />
+          <StatefulButton type="submit" state={saving ? "loading" : "idle"}>Create product</StatefulButton>
         </footer>
       </form>
     </div>

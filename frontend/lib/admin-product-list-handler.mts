@@ -6,7 +6,7 @@ type AdminProductListHandlerDependencies = {
     | { ok: true }
     | { ok: false; response: Response }
   >;
-  prisma: Pick<PrismaClient, "$transaction">;
+  prisma: Pick<PrismaClient, "$transaction" | "productVariant">;
 };
 
 const productListSelect = {
@@ -28,6 +28,7 @@ const productListSelect = {
   },
   category: { select: { id: true, name: true, slug: true } },
   collections: { select: { id: true, name: true, slug: true } },
+  variants: { select: { sku: true, stockOnHand: true, stockReserved: true, isAvailable: true } },
   _count: { select: { variants: true } },
 } satisfies Prisma.ProductSelect;
 
@@ -119,6 +120,10 @@ export function createAdminProductListGetHandler(
           }
         : {}),
       ...(query.status ? { status: query.status } : {}),
+      ...(query.attention === "images" ? { images: { none: {} } } : {}),
+      ...(query.attention === "stock" ? {
+        variants: { none: { isAvailable: true, stockOnHand: { gt: dependencies.prisma.productVariant.fields.stockReserved } } },
+      } : {}),
       ...(query.categoryId ? { categoryId: query.categoryId } : {}),
       ...(query.collectionId
         ? { collections: { some: { id: query.collectionId } } }
@@ -128,7 +133,7 @@ export function createAdminProductListGetHandler(
 
     try {
       const result = await dependencies.prisma.$transaction(async (transaction) => {
-        const [products, total] = await Promise.all([
+        const [products, total, statusCounts] = await Promise.all([
           transaction.product.findMany({
             where,
             orderBy: productOrderBy(query.sortBy, query.sortOrder),
@@ -137,17 +142,26 @@ export function createAdminProductListGetHandler(
             select: productListSelect,
           }),
           transaction.product.count({ where }),
+          transaction.product.groupBy({
+            by: ["status"],
+            where: { ...where, status: undefined },
+            _count: { _all: true },
+          }),
         ]);
 
-        return { products, total };
+        return { products, total, statusCounts };
       });
 
       const totalPages = Math.ceil(result.total / query.limit);
       return Response.json({
-        products: result.products.map(({ images, _count, ...product }) => ({
+        statusCounts: Object.fromEntries(result.statusCounts.map((item) => [item.status, item._count._all])),
+        products: result.products.map(({ images, _count, variants, ...product }) => ({
           ...product,
           primaryImage: images[0] ?? null,
           variantCount: _count.variants,
+          skus: variants.map((variant) => variant.sku),
+          availableStock: variants.reduce((total, variant) =>
+            total + (variant.isAvailable ? Math.max(0, variant.stockOnHand - variant.stockReserved) : 0), 0),
         })),
         pagination: {
           page: query.page,

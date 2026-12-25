@@ -2,13 +2,18 @@ import { prisma } from "@/lib/prisma";
 
 export async function getOverviewData() {
   try {
-    const [products, active, drafts, categories, collections, recent] =
+    const [products, active, drafts, categories, collections, missingImages, outOfStock, recent] =
       await Promise.all([
         prisma.product.count(),
         prisma.product.count({ where: { status: "ACTIVE" } }),
         prisma.product.count({ where: { status: "DRAFT" } }),
         prisma.category.count(),
         prisma.collection.count(),
+        prisma.product.count({ where: { status: "ACTIVE", images: { none: {} } } }),
+        prisma.product.count({ where: {
+          status: "ACTIVE",
+          variants: { none: { isAvailable: true, stockOnHand: { gt: prisma.productVariant.fields.stockReserved } } },
+        } }),
         prisma.product.findMany({
           take: 5,
           orderBy: { updatedAt: "desc" },
@@ -18,6 +23,7 @@ export async function getOverviewData() {
             status: true,
             updatedAt: true,
             category: { select: { name: true } },
+            images: { where: { isPrimary: true }, take: 1, select: { url: true, altText: true } },
           },
         }),
       ]);
@@ -28,6 +34,8 @@ export async function getOverviewData() {
       drafts,
       categories,
       collections,
+      missingImages,
+      outOfStock,
       recent: recent.map((product) => ({
         ...product,
         updatedAt: product.updatedAt.toISOString(),

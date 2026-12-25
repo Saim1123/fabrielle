@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import LoginForm from "@/app/login/login-form";
+import { Spotlight } from "@/components/ui/spotlight-new";
 import { getInitialSetupEnvironment, isGoogleOAuthConfigured } from "@/lib/initial-setup.mts";
 
 import "../admin/admin.css";
+import "./login.css";
 
 export const metadata: Metadata = {
   title: "Sign in | Fabrielle",
@@ -16,11 +18,16 @@ export default function LoginPage() {
 
   return (
     <main className="admin-login-root">
+      <Spotlight
+        gradientFirst="radial-gradient(ellipse, rgb(142 36 84 / 12%), transparent 70%)"
+        gradientSecond="radial-gradient(ellipse, rgb(142 36 84 / 7%), transparent 75%)"
+        gradientThird="radial-gradient(ellipse, rgb(142 36 84 / 5%), transparent 75%)"
+        xOffset={0}
+      />
       <section className="admin-login-card" aria-labelledby="admin-login-title">
         <Link className="admin-login-brand" href="/" aria-label="Fabrielle home">
-          FABRIELLE
+          Fabrielle
         </Link>
-        <p className="admin-page-kicker">Atelier administration</p>
         <h1 className="admin-login-title" id="admin-login-title">
           Welcome back.
         </h1>
