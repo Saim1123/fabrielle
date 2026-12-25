@@ -8,11 +8,14 @@ import {
   FolderIcon,
   FolderOpenIcon,
   LayoutDashboardIcon,
+  PanelLeftCloseIcon,
+  PanelLeftOpenIcon,
   PlusIcon,
   SettingsIcon,
   TagIcon,
 } from "lucide-react";
 import { Button } from "@/components/button";
+import { HoverBorderGradient, hoverBorderGradientClass } from "@/components/ui/hover-border-gradient";
 import { Toaster } from "sonner";
 import {
   AdminHeaderActionContext,
@@ -51,6 +54,7 @@ function titleForPath(pathname: string): string {
 export default function AdminShell({ account, children }: AdminShellProps) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [registeredHeaderAction, setRegisteredHeaderAction] = useState<{
     pathname: string;
     action: AdminHeaderAction;
@@ -65,6 +69,7 @@ export default function AdminShell({ account, children }: AdminShellProps) {
     registeredHeaderAction?.pathname === pathname
       ? registeredHeaderAction.action
       : null;
+  const HeaderActionIcon = headerAction?.icon;
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -76,10 +81,12 @@ export default function AdminShell({ account, children }: AdminShellProps) {
   }, [mobileMenuOpen]);
 
   const pageTitle = titleForPath(pathname);
+  const PageIcon = navigation.find((item) => item.label === pageTitle)?.icon ?? LayoutDashboardIcon;
+  const initials = account.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "A";
 
   return (
     <div className="admin-root">
-      <div className="admin-layout">
+      <div className={`admin-layout${sidebarCollapsed ? " admin-layout--collapsed" : ""}`}>
         {mobileMenuOpen && (
           <button
             className="admin-mobile-backdrop"
@@ -98,8 +105,11 @@ export default function AdminShell({ account, children }: AdminShellProps) {
             href="/admin"
             aria-label="Fabrielle admin overview"
           >
-            <span className="admin-brand__name">FABRIELLE</span>
-            <span className="admin-brand__descriptor">administration</span>
+            <span className="admin-brand__mark" aria-hidden="true">F</span>
+            <span>
+              <span className="admin-brand__name">Fabrielle</span>
+              <span className="admin-brand__descriptor">Administration</span>
+            </span>
           </Link>
 
           <button
@@ -133,22 +143,25 @@ export default function AdminShell({ account, children }: AdminShellProps) {
                   key={item.href}
                   className="admin-nav__link"
                   href={item.href}
+                  aria-label={item.label}
+                  title={sidebarCollapsed ? item.label : undefined}
                   aria-current={active ? "page" : undefined}
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   <Icon size={18} strokeWidth={1.7} />
-                  {item.label}
+                  <span className="admin-nav__label">{item.label}</span>
                 </Link>
               );
             })}
           </nav>
 
           <div className="admin-sidebar__footer">
-            <span className="admin-sidebar__footer-label">Signed in as</span>
-            <span className="admin-sidebar__footer-value">
-              {account.role === "SUPER_ADMIN"
-                ? "Super administrator"
-                : "Administrator"}
+            <span className="admin-sidebar__avatar" aria-hidden="true">{initials}</span>
+            <span className="admin-sidebar__identity">
+              <span className="admin-sidebar__footer-value">{account.name}</span>
+              <span className="admin-sidebar__footer-label">
+                {account.role === "SUPER_ADMIN" ? "Super administrator" : "Administrator"}
+              </span>
             </span>
           </div>
         </aside>
@@ -157,6 +170,15 @@ export default function AdminShell({ account, children }: AdminShellProps) {
           <AdminHeaderActionContext.Provider value={registerHeaderAction}>
             <header className="admin-header">
               <div className="flex min-w-0 items-center gap-3.5 max-[760px]:gap-3">
+                <button
+                  className="admin-sidebar-toggle"
+                  type="button"
+                  aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                  aria-expanded={!sidebarCollapsed}
+                  onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+                >
+                  {sidebarCollapsed ? <PanelLeftOpenIcon size={19} /> : <PanelLeftCloseIcon size={19} />}
+                </button>
                 <button
                   className="admin-mobile-toggle"
                   type="button"
@@ -205,9 +227,9 @@ export default function AdminShell({ account, children }: AdminShellProps) {
                     </nav>
                   </>
                 ) : (
-                  <h1 className="flex items-center gap-1.5 font-black">
-                    <span>
-                      <TagIcon size={16} />
+                  <h1 className="admin-header__title">
+                    <span className="admin-header__icon">
+                      <PageIcon size={18} aria-hidden="true" />
                     </span>
                     <span>{pageTitle}</span>
                   </h1>
@@ -215,17 +237,20 @@ export default function AdminShell({ account, children }: AdminShellProps) {
               </div>
 
               <div className="admin-header__account">
-                {headerAction ? (
-                  <Button
+                {headerAction && HeaderActionIcon ? (
+                  <HoverBorderGradient
                     type="submit"
+                    variant="primary"
                     form={headerAction.form}
                     disabled={headerAction.disabled}
-                    text={headerAction.text}
-                    icon={headerAction.icon}
-                  />
+                  >
+                    <HeaderActionIcon size={16} aria-hidden="true" />
+                    {headerAction.text}
+                  </HoverBorderGradient>
                 ) : pathname === "/admin/products" ? (
                   <Button
                     type="link"
+                    className={hoverBorderGradientClass("secondary")}
                     href="/admin/products/new"
                     ariaLabel="Add product"
                     text="Product"

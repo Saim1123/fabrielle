@@ -9,6 +9,8 @@ import { requireAdmin } from "@/lib/authorization";
 import { resolveAdminPageAccess } from "@/lib/admin-page-access.mts";
 
 import "./admin.css";
+import "./overview.css";
+import "./workspace-theme.css";
 
 export const metadata: Metadata = {
   title: {
