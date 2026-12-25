@@ -1,0 +1,64 @@
+@property --border-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.hover-border-gradient {
+  --button-surface: #101010;
+  --button-border: #484848;
+  --button-edge: #777;
+  --button-text: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: linear-gradient(var(--button-surface), var(--button-surface)) padding-box,
+    conic-gradient(from var(--border-angle), var(--button-border), var(--button-edge) 25%, var(--button-border) 50%, var(--button-edge) 75%, var(--button-border)) border-box;
+  padding: 0 18px;
+  color: var(--button-text);
+  font-weight: 500 !important;
+  font-size: 14px !important;
+  text-decoration: none;
+  box-shadow: inset 0 1px 2px rgb(255 255 255 / 8%), 0 1px 3px rgb(0 0 0 / 18%);
+  cursor: pointer;
+  transition: --border-angle .5s ease, box-shadow .2s ease, color .2s ease;
+}
+.hover-border-gradient--primary {
+  --button-surface: #101010;
+  --button-border: #484848;
+  --button-edge: #777;
+  --button-text: #fff;
+}
+.hover-border-gradient--secondary {
+  --button-surface: #252525;
+  --button-border: #3c3c3c;
+  --button-edge: #555;
+  --button-text: #d4d4d4;
+}
+.hover-border-gradient:hover {
+  --border-angle: 180deg;
+  background: linear-gradient(var(--button-surface), var(--button-surface)) padding-box,
+    conic-gradient(from var(--border-angle), #a78bfa, #60a5fa, #f0abfc, #fb923c, #a78bfa) border-box;
+  box-shadow: 0 0 18px rgb(139 92 246 / 20%);
+}
+.hover-border-gradient--secondary:hover {
+  --button-text: #fff;
+  box-shadow: 0 0 10px rgb(139 92 246 / 12%);
+}
+.hover-border-gradient:focus-visible {
+  outline: 2px solid #a78bfa;
+  outline-offset: 3px;
+}
+.hover-border-gradient:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hover-border-gradient { transition: none; }
+}
+
