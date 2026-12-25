@@ -8,7 +8,6 @@ import {
   PencilIcon,
   PlusIcon,
   RefreshCwIcon,
-  SaveIcon,
   Trash2Icon,
   XIcon,
 } from "lucide-react";
@@ -107,14 +106,9 @@ export default function CollectionManager() {
   });
 
   useEffect(() => {
-    setHeaderAction({
-      text: pendingAction === "create" ? "Creating…" : pendingAction === "update" ? "Saving…" : editCollection ? "Save collection" : "Create collection",
-      icon: editCollection ? SaveIcon : PlusIcon,
-      form: "collection-form",
-      disabled: pendingAction !== null,
-    });
+    setHeaderAction(null);
     return () => setHeaderAction(null);
-  }, [editCollection, pendingAction, setHeaderAction]);
+  }, [setHeaderAction]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -162,12 +156,6 @@ export default function CollectionManager() {
   function startCreate() {
     setEditCollection(null);
     setValues(toCollectionFormValues());
-    setErrors({});
-  }
-
-  function startEdit(collection: AdminCollection) {
-    setEditCollection(collection);
-    setValues(toCollectionFormValues(collection));
     setErrors({});
   }
 
@@ -271,8 +259,12 @@ export default function CollectionManager() {
   const saving = pendingAction !== null;
 
   return (
-    <div className="admin-collection-manager">
+    <div className="admin-collection-manager admin-collection-manager--list">
       {dialog}
+      <div className="admin-collection-manager__heading">
+        <div><h1 className="admin-page-title">Collections</h1><p className="admin-page-intro">Group products into catalog collections.</p></div>
+        <Button type="link" href="/admin/collections/new" text="New collection" icon={PlusIcon} />
+      </div>
       <section className="admin-collection-form-panel" aria-labelledby="collection-form-title">
         <div className="admin-collection-form-panel__heading">
           {editCollection && (
@@ -398,7 +390,7 @@ export default function CollectionManager() {
         ) : viewState === "empty" ? (
           <div className="admin-collection-state">
             <h3>No collections yet</h3>
-            <p>Add the first collection above to gather related products.</p>
+            <p>Use New collection to group related products.</p>
           </div>
         ) : viewState === "no-results" ? (
           <div className="admin-collection-state">
@@ -433,7 +425,7 @@ export default function CollectionManager() {
                       <td data-label="Products">{collection.productCount}</td>
                       <td data-label="Status"><span className={"admin-collection-status " + (collection.isActive ? "admin-collection-status--active" : "admin-collection-status--inactive")}>{collection.isActive ? "Active" : "Inactive"}</span></td>
                       <td className="admin-collection-table__actions" data-label="Actions">
-                        <Button type="button" disabled={saving} onClick={() => startEdit(collection)} text="Edit" icon={PencilIcon} variant="secondary" />
+                        <Button type="link" href={`/admin/collections/${encodeURIComponent(collection.id)}/edit`} text="Edit" icon={PencilIcon} variant="secondary" />
                         <Button
                           type="button"
                           disabled={saving}

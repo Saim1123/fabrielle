@@ -8,7 +8,6 @@ import {
   PencilIcon,
   PlusIcon,
   RefreshCwIcon,
-  SaveIcon,
   Trash2Icon,
   XIcon,
 } from "lucide-react";
@@ -107,14 +106,9 @@ export default function CategoryManager() {
   });
 
   useEffect(() => {
-    setHeaderAction({
-      text: pendingAction === "create" ? "Creating…" : pendingAction === "update" ? "Saving…" : editCategory ? "Save category" : "Create category",
-      icon: editCategory ? SaveIcon : PlusIcon,
-      form: "category-form",
-      disabled: pendingAction !== null,
-    });
+    setHeaderAction(null);
     return () => setHeaderAction(null);
-  }, [editCategory, pendingAction, setHeaderAction]);
+  }, [setHeaderAction]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -162,12 +156,6 @@ export default function CategoryManager() {
   function startCreate() {
     setEditCategory(null);
     setValues(toCategoryFormValues());
-    setErrors({});
-  }
-
-  function startEdit(category: AdminCategory) {
-    setEditCategory(category);
-    setValues(toCategoryFormValues(category));
     setErrors({});
   }
 
@@ -271,8 +259,12 @@ export default function CategoryManager() {
   const saving = pendingAction !== null;
 
   return (
-    <div className="admin-category-manager">
+    <div className="admin-category-manager admin-category-manager--list">
       {dialog}
+      <div className="admin-category-manager__heading">
+        <div><h1 className="admin-page-title">Categories</h1><p className="admin-page-intro">Organize products in your catalog.</p></div>
+        <Button type="link" href="/admin/categories/new" text="New category" icon={PlusIcon} />
+      </div>
       <section className="admin-category-form-panel" aria-labelledby="category-form-title">
         <div className="admin-category-form-panel__heading">
           {editCategory && (
@@ -399,7 +391,7 @@ export default function CategoryManager() {
         ) : viewState === "empty" ? (
           <div className="admin-category-state">
             <h3>No categories yet</h3>
-            <p>Add the first category above to organize the catalog.</p>
+            <p>Use New category to organize the catalog.</p>
           </div>
         ) : viewState === "no-results" ? (
           <div className="admin-category-state">
@@ -434,7 +426,7 @@ export default function CategoryManager() {
                       <td data-label="Products">{category.productCount}</td>
                       <td data-label="Status"><span className={"admin-category-status " + (category.isActive ? "admin-category-status--active" : "admin-category-status--inactive")}>{category.isActive ? "Active" : "Inactive"}</span></td>
                       <td className="admin-category-table__actions" data-label="Actions">
-                        <Button type="button" disabled={saving} onClick={() => startEdit(category)} text="Edit" icon={PencilIcon} variant="secondary" />
+                        <Button type="link" href={`/admin/categories/${encodeURIComponent(category.id)}/edit`} text="Edit" icon={PencilIcon} variant="secondary" />
                         <Button
                           type="button"
                           disabled={saving}

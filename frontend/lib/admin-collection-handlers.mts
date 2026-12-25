@@ -221,6 +221,27 @@ export function createAdminCollectionListGetHandler(
   };
 }
 
+export function createAdminCollectionGetHandler(
+  dependencies: AdminCollectionHandlerDependencies,
+): (request: Request, context: CollectionRouteContext) => Promise<Response> {
+  return async function GET(_request: Request, context: CollectionRouteContext): Promise<Response> {
+    const authError = await checkAdmin(dependencies);
+    if (authError) return authError;
+    const { id } = await context.params;
+    const parsedId = collectionIdSchema.safeParse(id);
+    if (!parsedId.success) return validationErrorResponse(parsedId.error, "Invalid collection id.");
+    try {
+      const collection = await dependencies.prisma.$transaction((transaction) =>
+        transaction.collection.findUnique({ where: { id: parsedId.data }, select: collectionResponseSelect }),
+      );
+      if (!collection) return errorResponse("Collection not found.", 404);
+      return Response.json({ collection: collectionWithProductCount(collection) });
+    } catch {
+      return errorResponse("Unable to load collection.", 500);
+    }
+  };
+}
+
 export function createAdminCollectionPatchHandler(
   dependencies: AdminCollectionHandlerDependencies,
 ): (request: Request, context: CollectionRouteContext) => Promise<Response> {

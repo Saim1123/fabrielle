@@ -223,6 +223,27 @@ export function createAdminCategoryListGetHandler(
   };
 }
 
+export function createAdminCategoryGetHandler(
+  dependencies: AdminCategoryHandlerDependencies,
+): (request: Request, context: CategoryRouteContext) => Promise<Response> {
+  return async function GET(_request: Request, context: CategoryRouteContext): Promise<Response> {
+    const authError = await checkAdmin(dependencies);
+    if (authError) return authError;
+    const { id } = await context.params;
+    const parsedId = categoryIdSchema.safeParse(id);
+    if (!parsedId.success) return validationErrorResponse(parsedId.error, "Invalid category id.");
+    try {
+      const category = await dependencies.prisma.$transaction((transaction) =>
+        transaction.category.findUnique({ where: { id: parsedId.data }, select: categoryResponseSelect }),
+      );
+      if (!category) return errorResponse("Category not found.", 404);
+      return Response.json({ category: categoryWithProductCount(category) });
+    } catch {
+      return errorResponse("Unable to load category.", 500);
+    }
+  };
+}
+
 export function createAdminCategoryPatchHandler(
   dependencies: AdminCategoryHandlerDependencies,
 ): (request: Request, context: CategoryRouteContext) => Promise<Response> {

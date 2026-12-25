@@ -3458,3 +3458,5 @@
 .admin-product-actions-menu { font-family: var(--font-inter), Inter, Arial, sans-serif; }
 .admin-product-actions-menu [data-slot=dropdown-menu-item] { font-family: inherit; }
 .admin-product-actions-menu [data-slot=dropdown-menu-item] svg { width: 16px; height: 16px; stroke-width: 1.8; }
+.admin-root .admin-category-manager--list > .admin-category-form-panel,
+.admin-root .admin-collection-manager--list > .admin-collection-form-panel { display: none; }
