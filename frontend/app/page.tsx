@@ -45,8 +45,15 @@ async function HomeContent() {
   await connection();
   const catalog = await getHomepageCatalog(prisma);
   const heroImage = catalog.products[0]?.images[0] ?? null;
-  const storyImage = catalog.products[0]?.images[1]
-    ?? (catalog.featuredCollection?.imageUrl ? { url: catalog.featuredCollection.imageUrl, altText: catalog.featuredCollection.name } : catalog.featuredCollection?.productImage ?? null);
+  const mobileHeroImage = catalog.products[0]?.images[1] ?? heroImage;
+  const featuredImage = catalog.featuredCollection?.imageUrl
+    ? { url: catalog.featuredCollection.imageUrl, altText: catalog.featuredCollection.name }
+    : catalog.featuredCollection?.productImage ?? null;
+  const storyCandidates = catalog.products.slice(1).flatMap((product) => product.images);
+  const storyImage = storyCandidates.find((image) => image.url !== heroImage?.url && image.url !== featuredImage?.url)
+    ?? storyCandidates.find((image) => image.url !== featuredImage?.url)
+    ?? (heroImage?.url !== featuredImage?.url ? heroImage : null)
+    ?? featuredImage;
 
   return (
     <main className="storefront-shell storefront-home">
@@ -55,14 +62,24 @@ async function HomeContent() {
 
       <section className="storefront-hero" aria-labelledby="hero-title">
         {heroImage ? (
-          <StorefrontImage
-            src={heroImage.url}
-            alt={heroImage.altText || catalog.products[0]?.name || "Fabrielle ready-to-wear"}
-            fallbackLabel=""
-            className="storefront-hero__image"
-            sizes="100vw"
-            priority
-          />
+          <>
+            <StorefrontImage
+              src={heroImage.url}
+              alt={heroImage.altText || catalog.products[0]?.name || "Fabrielle ready-to-wear"}
+              fallbackLabel=""
+              className="storefront-hero__image storefront-hero__image--desktop"
+              sizes="(max-width: 760px) 100vw, 60vw"
+              priority
+            />
+            <StorefrontImage
+              src={mobileHeroImage?.url ?? heroImage.url}
+              alt={mobileHeroImage?.altText || catalog.products[0]?.name || "Fabrielle ready-to-wear"}
+              fallbackLabel=""
+              className="storefront-hero__image storefront-hero__image--mobile"
+              sizes="100vw"
+              priority
+            />
+          </>
         ) : <div className="storefront-hero__image storefront-hero__image--empty" aria-hidden="true" />}
         <div className="storefront-hero__shade" aria-hidden="true" />
         <div className="storefront-hero__copy">
@@ -83,12 +100,13 @@ async function HomeContent() {
                 <Link className="storefront-product__link" href={`/products/${encodeURIComponent(product.slug)}`}>
                   <span className="storefront-product__media">
                     <StorefrontImage
-                      src={product.images[0]?.url ?? null}
+                      src={product.images[0]?.url ?? product.images[1]?.url ?? null}
                       secondarySrc={product.images[1]?.url ?? null}
                       alt={product.images[0]?.altText || product.name}
                       secondaryAlt={product.images[1]?.altText || product.name}
                       fallbackLabel={product.name}
                       className="storefront-product__image"
+                      fallbackStyle="editorial"
                       sizes={catalog.products.length === 2
                         ? "(max-width: 600px) 46vw, (max-width: 1000px) 45vw, 440px"
                         : "(max-width: 600px) 46vw, (max-width: 1000px) 45vw, (max-width: 1500px) 24vw, 350px"}
@@ -102,7 +120,7 @@ async function HomeContent() {
                   </div>
                   <span className="storefront-product__price">{formatUsd(product.price)}</span>
                 </div>
-                <ProductCardPurchase productId={product.id} productName={product.name} variants={product.variants} />
+                <ProductCardPurchase productId={product.id} productName={product.name} variants={product.variants} quickAdd />
               </article>
             ))}
           </div>
@@ -115,7 +133,7 @@ async function HomeContent() {
         <section className="storefront-featured" aria-labelledby="featured-title">
           <div className="storefront-featured__visual">
             <StorefrontImage
-              src={catalog.featuredCollection.imageUrl ?? catalog.featuredCollection.productImage?.url ?? null}
+              src={featuredImage?.url ?? null}
               alt={catalog.featuredCollection.imageUrl
                 ? catalog.featuredCollection.name
                 : catalog.featuredCollection.productImage?.altText || catalog.featuredCollection.name}
@@ -163,7 +181,7 @@ async function HomeContent() {
         {storyImage ? (
           <StorefrontImage
             src={storyImage.url}
-            alt={storyImage.altText || catalog.products[0]?.name || "Fabrielle ready-to-wear"}
+            alt={storyImage.altText || "Fabrielle ready-to-wear"}
             fallbackLabel=""
             className="storefront-about__image"
             sizes="(max-width: 760px) 100vw, 48vw"

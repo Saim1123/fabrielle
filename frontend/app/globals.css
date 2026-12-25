@@ -1254,3 +1254,130 @@
   .storefront-shell *::before,
   .storefront-shell *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* Home page composition */
+.storefront-home .storefront-hero {
+  display: grid;
+  width: min(calc(100% - var(--storefront-gutter) * 2), var(--storefront-container));
+  height: min(720px, calc(100svh - 126px));
+  min-height: 560px;
+  max-height: 760px;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  margin: 24px auto 0;
+  background: var(--fabrielle-canvas);
+}
+
+.storefront-home .storefront-hero__image {
+  position: relative;
+  inset: auto;
+  min-height: 0;
+  grid-column: 2;
+  grid-row: 1;
+  overflow: hidden;
+  background: #e7ded5;
+}
+
+.storefront-home .storefront-hero__image img { object-position: center 24%; }
+.storefront-home .storefront-hero__image--mobile { display: none; }
+.storefront-home .storefront-hero__shade { display: none; }
+
+.storefront-home .storefront-hero__copy {
+  position: relative;
+  inset: auto;
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+  padding: clamp(28px, 5vw, 78px) clamp(18px, 4.8vw, 68px) clamp(28px, 5vw, 78px) 0;
+  color: var(--fabrielle-ink);
+}
+
+.storefront-home .storefront-hero h1 {
+  max-width: 8ch;
+  color: var(--fabrielle-ink);
+  font-size: clamp(54px, 6vw, 88px);
+  letter-spacing: -0.055em;
+  line-height: 0.99;
+}
+
+.storefront-home .storefront-hero h1 span { white-space: normal; }
+.storefront-home .storefront-hero .storefront-button { margin-top: 28px; }
+
+.storefront-home .storefront-product__image { aspect-ratio: 4 / 5; }
+
+.storefront-card-purchase--quick { display: block; margin-top: 12px; }
+.storefront-card-purchase__quick-sizes { display: flex; min-height: 44px; flex-wrap: wrap; gap: 6px; }
+.storefront-card-purchase__quick-size {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--fabrielle-border);
+  border-radius: 0;
+  background: transparent;
+  padding: 0 10px;
+  color: var(--fabrielle-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--storefront-text-xs);
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+.storefront-card-purchase__quick-size:hover:not(:disabled),
+.storefront-card-purchase__quick-size:focus-visible { border-color: var(--fabrielle-accent); color: var(--fabrielle-accent); }
+.storefront-card-purchase__quick-size:disabled { cursor: progress; opacity: 0.65; }
+.storefront-card-purchase--quick .storefront-card-purchase__sold-out { margin: 0; color: var(--fabrielle-ink-muted); font-size: var(--storefront-text-sm); }
+.storefront-card-purchase--quick .storefront-card-purchase__message { margin-top: 7px; }
+
+.storefront-image-fallback {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: linear-gradient(145deg, #f0ebe5, #e8dfd7);
+  padding: 22px;
+  text-align: center;
+}
+.storefront-image-fallback__rule { width: 34px; height: 1px; background: var(--fabrielle-accent); }
+.storefront-image-fallback small { color: var(--fabrielle-ink-muted); font-family: var(--fabrielle-sans); font-size: 10px; letter-spacing: 0.08em; }
+.storefront-image-fallback strong { max-width: 15ch; color: var(--fabrielle-ink); font-family: var(--fabrielle-serif); font-size: clamp(22px, 3vw, 36px); font-weight: 400; line-height: 1.05; }
+
+@media (max-width: 760px) {
+  .storefront-home .storefront-hero {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    margin: 0;
+  }
+
+  .storefront-home .storefront-hero__image--desktop { display: none; }
+  .storefront-home .storefront-hero__image--mobile {
+    display: block;
+    min-height: 0;
+    grid-column: 1;
+    grid-row: 1;
+    aspect-ratio: 4 / 5;
+  }
+
+  .storefront-home .storefront-hero__image--mobile img { object-position: center 20%; }
+  .storefront-home .storefront-hero__copy {
+    grid-column: 1;
+    grid-row: 2;
+    padding: 32px 20px 42px;
+  }
+
+  .storefront-home .storefront-hero h1 {
+    max-width: 12ch;
+    font-size: clamp(42px, 11vw, 54px);
+    line-height: 1;
+  }
+
+  .storefront-home .storefront-hero .storefront-button { margin-top: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .storefront-card-purchase__quick-size { transition: none; }
+}

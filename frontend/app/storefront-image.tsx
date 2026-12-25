@@ -9,6 +9,7 @@ type StorefrontImageProps = {
   alt: string;
   secondaryAlt?: string;
   fallbackLabel: string;
+  fallbackStyle?: "letter" | "editorial";
   className: string;
   sizes: string;
   priority?: boolean;
@@ -30,6 +31,7 @@ export default function StorefrontImage({
   alt,
   secondaryAlt = alt,
   fallbackLabel,
+  fallbackStyle = "letter",
   className,
   sizes,
   priority = false,
@@ -50,7 +52,14 @@ export default function StorefrontImage({
           onError={() => setFailedSource(src)}
         />
       ) : (
-        <span aria-hidden="true">{fallbackLabel.trim().charAt(0).toUpperCase() || "F"}</span>
+        fallbackStyle === "editorial" ? (
+          <span className="storefront-image-fallback" aria-hidden="true">
+            <span className="storefront-image-fallback__rule" />
+            <small>Fabrielle</small>
+            <strong>{fallbackLabel}</strong>
+            <small>Ready to wear</small>
+          </span>
+        ) : <span aria-hidden="true">{fallbackLabel.trim().charAt(0).toUpperCase() || "F"}</span>
       )}
       {isWebImageUrl(secondarySrc) && failedSource !== secondarySrc ? (
         <Image

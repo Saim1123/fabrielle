@@ -28,9 +28,14 @@ export function StorefrontHeader() {
 
   useEffect(() => {
     const updateHeader = () => setScrolled(window.scrollY > 24);
+    const openBagDrawer = () => setBagOpen(true);
     updateHeader();
     window.addEventListener("scroll", updateHeader, { passive: true });
-    return () => window.removeEventListener("scroll", updateHeader);
+    window.addEventListener("fabrielle:open-bag-drawer", openBagDrawer);
+    return () => {
+      window.removeEventListener("scroll", updateHeader);
+      window.removeEventListener("fabrielle:open-bag-drawer", openBagDrawer);
+    };
   }, []);
 
   return (
