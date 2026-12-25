@@ -7,7 +7,7 @@ import {
   CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList,
 } from "@/components/ui/command";
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
+  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel,
   DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { parseAdminProductListResponse } from "@/lib/admin-product-listing.mts";
@@ -120,7 +120,9 @@ export function WorkspaceProfile({ name, email, role, collapsed }: {
         {!collapsed && <span className="workspace-profile__identity"><strong>{name}</strong><small>{role}</small></span>}
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="start" className="min-w-52">
-        <DropdownMenuLabel>{email}</DropdownMenuLabel>
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>{email}</DropdownMenuLabel>
+        </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => router.push("/account")}><UserIcon />Account</DropdownMenuItem>
         <DropdownMenuItem onClick={toggleTheme}>{theme === "dark" ? <SunIcon /> : <MoonIcon />}
