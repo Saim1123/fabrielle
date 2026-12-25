@@ -3453,3 +3453,8 @@
 .admin-login-root :where(strong, b) {
   font-weight: 600 !important;
 }
+
+/* Dropdown menus are portaled outside .admin-root; keep their typography in the admin system. */
+.admin-product-actions-menu { font-family: var(--font-inter), Inter, Arial, sans-serif; }
+.admin-product-actions-menu [data-slot=dropdown-menu-item] { font-family: inherit; }
+.admin-product-actions-menu [data-slot=dropdown-menu-item] svg { width: 16px; height: 16px; stroke-width: 1.8; }

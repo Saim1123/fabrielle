@@ -118,7 +118,7 @@ export default function AdminProductsPage() {
     { id: "actions", enableHiding: false, header: () => <span className="sr-only">Actions</span>,
       cell: ({ row }) => <DropdownMenu>
         <DropdownMenuTrigger className={buttonVariants({ variant: "ghost", size: "icon" })} aria-label={`Actions for ${row.original.name}`}><EllipsisIcon /></DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
+        <DropdownMenuContent align="end" className="admin-product-actions-menu">
           <DropdownMenuItem onClick={() => setQuickView(row.original)}><EyeIcon /> Quick view</DropdownMenuItem>
           <DropdownMenuItem onClick={() => router.push(editUrl(row.original.id))}><ArrowUpRightIcon /> Edit product</DropdownMenuItem>
           <DropdownMenuItem onClick={() => {
