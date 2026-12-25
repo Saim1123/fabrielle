@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { StorefrontFooter, StorefrontHeader } from "./storefront-chrome";
 import StorefrontImage from "./storefront-image";
+import ProductCardPurchase from "./product-card-purchase";
 import { formatUsd } from "@/lib/currency.mts";
 import { getHomepageCatalog } from "@/lib/homepage-catalog.mts";
 import { prisma } from "@/lib/prisma";
@@ -76,7 +77,8 @@ async function HomeContent() {
         {catalog.products.length ? (
           <div className={`storefront-product-grid storefront-product-grid--count-${Math.min(catalog.products.length, 4)}`}>
             {catalog.products.map((product) => (
-              <Link className="storefront-product" href={`/products/${encodeURIComponent(product.slug)}`} key={product.id}>
+              <article className="storefront-product" key={product.id}>
+                <Link className="storefront-product__link" href={`/products/${encodeURIComponent(product.slug)}`}>
                 <span className="storefront-product__media">
                   <StorefrontImage
                     src={product.images[0]?.url ?? null}
@@ -94,7 +96,9 @@ async function HomeContent() {
                   <span className="storefront-product__name">{product.name}</span>
                   <span className="storefront-product__price">{formatUsd(product.price)}</span>
                 </span>
-              </Link>
+                </Link>
+                <ProductCardPurchase productId={product.id} productName={product.name} variants={product.variants} />
+              </article>
             ))}
           </div>
         ) : catalog.unavailable ? (

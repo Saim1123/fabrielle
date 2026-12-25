@@ -82,6 +82,7 @@ function SizeOption({
 export default function ProductDetailExperience({ product }: { product: PublicProduct }) {
   const [activeImageId, setActiveImageId] = useState<string | null>(product.images[0]?.id ?? null);
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
+  const [quantity, setQuantity] = useState(1);
   const [addPending, setAddPending] = useState(false);
   const [bagMessage, setBagMessage] = useState<{ kind: "success" | "error"; text: string } | null>(null);
   const { addItem, ready } = useShoppingBag();
@@ -130,7 +131,7 @@ export default function ProductDetailExperience({ product }: { product: PublicPr
         return;
       }
 
-      const addResult = addItem(result.item, {
+      const addResult = addItem({ ...result.item, quantity }, {
         productActive: result.productActive === true,
         variantAvailable: result.variantAvailable === true,
       });
@@ -226,6 +227,13 @@ export default function ProductDetailExperience({ product }: { product: PublicPr
                 {!selectedVariant ? (
                   <p className="storefront-product-detail__choose-note">Select an available size to continue.</p>
                 ) : null}
+                <label className="storefront-product-detail__quantity">
+                  <span>Quantity</span>
+                  <input aria-label="Quantity" type="number" min={1} max={99} value={quantity} onChange={(event) => {
+                    const next = Number(event.target.value);
+                    if (Number.isInteger(next) && next >= 1 && next <= 99) setQuantity(next);
+                  }} />
+                </label>
                 <button
                   className="storefront-product-detail__add-button"
                   disabled={!ready || !selectedVariant?.available || addPending}

@@ -13,6 +13,10 @@ const homepageProductSelect = {
     take: 2,
     select: { url: true, altText: true },
   },
+  variants: {
+    orderBy: [{ sizeType: "asc" }, { sizeLabel: "asc" }, { id: "asc" }],
+    select: { id: true, sizeType: true, sizeLabel: true, stockOnHand: true, stockReserved: true, isAvailable: true },
+  },
 } satisfies Prisma.ProductSelect;
 
 const homepageCategorySelect = {
@@ -63,6 +67,7 @@ export type HomepageProduct = {
   shortDescription: string | null;
   price: string;
   images: { url: string; altText: string | null }[];
+  variants: { id: string; sizeType: "STANDARD" | "CUSTOM"; sizeLabel: string; available: boolean }[];
 };
 
 export type HomepageOccasion = {
@@ -130,6 +135,12 @@ function mapProduct(product: SelectedProduct): HomepageProduct {
     shortDescription: product.shortDescription,
     price: product.price.toString(),
     images: product.images,
+    variants: product.variants.map((variant) => ({
+      id: variant.id,
+      sizeType: variant.sizeType,
+      sizeLabel: variant.sizeLabel,
+      available: variant.isAvailable && variant.stockOnHand - variant.stockReserved > 0,
+    })),
   };
 }
 

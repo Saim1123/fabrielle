@@ -28,6 +28,7 @@ export type PublicBrowseProduct = {
   slug: string;
   price: string;
   image: { url: string; altText: string | null } | null;
+  variants: { id: string; sizeType: "STANDARD" | "CUSTOM"; sizeLabel: string; available: boolean }[];
 };
 
 export type PublicBrowsePagination = {
@@ -71,6 +72,10 @@ const publicProductSelect = {
   name: true,
   slug: true,
   price: true,
+  variants: {
+    orderBy: [{ sizeType: "asc" }, { sizeLabel: "asc" }, { id: "asc" }],
+    select: { id: true, sizeType: true, sizeLabel: true, stockOnHand: true, stockReserved: true, isAvailable: true },
+  },
   images: {
     orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }, { createdAt: "asc" }],
     take: 1,
@@ -133,6 +138,12 @@ function mapPublicProduct(product: SelectedPublicProduct): PublicBrowseProduct {
     slug: product.slug,
     price: product.price.toString(),
     image: product.images[0] ?? null,
+    variants: product.variants.map((variant) => ({
+      id: variant.id,
+      sizeType: variant.sizeType,
+      sizeLabel: variant.sizeLabel,
+      available: variant.isAvailable && variant.stockOnHand - variant.stockReserved > 0,
+    })),
   };
 }
 

@@ -9,6 +9,7 @@ import {
   type PublicProductSort,
 } from "@/lib/public-browse.mts";
 import StorefrontImage from "./storefront-image";
+import ProductCardPurchase from "./product-card-purchase";
 import { StorefrontAnnouncement, StorefrontFooter, StorefrontHeader } from "./storefront-chrome";
 
 function browsePath(kind: PublicBrowseKind): string {
@@ -212,7 +213,8 @@ export function CatalogDetailView({
             <>
               <div className="storefront-product-grid">
                 {products.map((product) => (
-                  <Link className="storefront-product" href={`/products/${encodeURIComponent(product.slug)}`} key={product.id}>
+                  <article className="storefront-product" key={product.id}>
+                    <Link className="storefront-product__link" href={`/products/${encodeURIComponent(product.slug)}`}>
                     <StorefrontImage
                       src={product.image?.url ?? null}
                       alt={product.image?.altText || product.name}
@@ -224,7 +226,9 @@ export function CatalogDetailView({
                       <span className="storefront-product__name">{product.name}</span>
                       <span className="storefront-product__price">{formatUsd(product.price)}</span>
                     </span>
-                  </Link>
+                    </Link>
+                    <ProductCardPurchase productId={product.id} productName={product.name} variants={product.variants} />
+                  </article>
                 ))}
               </div>
               <CatalogPagination
