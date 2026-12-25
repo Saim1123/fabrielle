@@ -74,10 +74,10 @@ function LookupRetry({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-const cardClass = "grid min-w-0 content-start gap-4 rounded-xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-5";
-const fieldClass = "grid min-w-0 content-start gap-1.5 text-sm text-neutral-900";
-const fieldLabelClass = "text-[13px] font-medium text-neutral-800";
-const inputClass = "w-full min-w-0 rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm leading-5 text-neutral-900 outline-none transition focus:border-neutral-500 focus:ring-2 focus:ring-neutral-200 disabled:cursor-not-allowed disabled:bg-neutral-50 disabled:text-neutral-500";
+const cardClass = "grid min-w-0 content-start gap-4 rounded-xl border border-border bg-card p-4 text-card-foreground shadow-sm sm:p-5";
+const fieldClass = "grid min-w-0 content-start gap-1.5 text-sm text-foreground";
+const fieldLabelClass = "text-[13px] font-medium text-foreground";
+const inputClass = "h-9 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-sm leading-5 text-foreground outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/30 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground";
 
 export default function ProductCreateForm() {
   const router = useRouter();
@@ -170,7 +170,7 @@ export default function ProductCreateForm() {
       }
 
       toast.success("Product created.");
-      router.replace("/admin/products");
+      router.replace(`/admin/products/editor?productId=${encodeURIComponent(result.id)}`);
     } finally {
       setSaving(false);
     }
@@ -245,19 +245,20 @@ export default function ProductCreateForm() {
             <label className={fieldClass}>
               <span className={fieldLabelClass}>Short description</span>
               <textarea
-                className={`${inputClass} min-h-24 resize-y`}
+                className={`${inputClass} h-auto min-h-24 resize-y`}
                 maxLength={500}
                 name="shortDescription"
                 rows={3}
                 {...fieldProps("shortDescription")}
               />
+              <span className="text-xs text-muted-foreground">{values.shortDescription.length}/500</span>
               {fieldError(fieldErrors, "shortDescription")}
             </label>
 
             <label className={fieldClass}>
               <span className={fieldLabelClass}>Description</span>
               <textarea
-                className={`${inputClass} min-h-48 resize-y`}
+                className={`${inputClass} h-auto min-h-48 max-h-96 resize-y`}
                 maxLength={10_000}
                 name="description"
                 rows={7}
@@ -275,13 +276,13 @@ export default function ProductCreateForm() {
             <label className={fieldClass}>
               <span className={fieldLabelClass}>SEO title</span>
               <input maxLength={70} className={inputClass} {...fieldProps("seoTitle")} />
-              <span className="text-xs leading-5 text-neutral-500">Up to 70 characters.</span>
+              <span className="text-xs leading-5 text-muted-foreground">{values.seoTitle.length}/70</span>
               {fieldError(fieldErrors, "seoTitle")}
             </label>
             <label className={fieldClass}>
               <span className={fieldLabelClass}>SEO description</span>
               <textarea maxLength={160} rows={3} className={`${inputClass} min-h-20 resize-y`} {...fieldProps("seoDescription")} />
-              <span className="text-xs leading-5 text-neutral-500">Up to 160 characters.</span>
+              <span className="text-xs leading-5 text-muted-foreground">{values.seoDescription.length}/160</span>
               {fieldError(fieldErrors, "seoDescription")}
             </label>
           </section>
@@ -296,7 +297,7 @@ export default function ProductCreateForm() {
             <div className="product-pricing-fields">
               <label className={fieldClass}>
                 <span className={fieldLabelClass}>Base price (USD) <b className="text-red-700">*</b></span>
-                <div className="flex min-h-11 items-center rounded-lg border border-neutral-300 bg-white focus-within:border-neutral-500 focus-within:ring-2 focus-within:ring-neutral-200">
+                <div className="flex min-h-9 items-center rounded-lg border border-input bg-background focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30">
                   <span className="shrink-0 pl-3 text-xs font-medium tracking-wide text-neutral-500" aria-hidden="true">USD</span>
                   <input
                     className="min-w-0 flex-1 border-0 bg-transparent px-3 py-2.5 text-sm text-neutral-900 outline-none"
@@ -316,7 +317,7 @@ export default function ProductCreateForm() {
               </label>
               <label className={fieldClass}>
                 <span className={fieldLabelClass}>Compare-at price (USD)</span>
-                <div className="flex min-h-11 items-center rounded-lg border border-neutral-300 bg-white focus-within:border-neutral-500 focus-within:ring-2 focus-within:ring-neutral-200">
+                <div className="flex min-h-9 items-center rounded-lg border border-input bg-background focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30">
                   <span className="shrink-0 pl-3 text-xs font-medium tracking-wide text-neutral-500" aria-hidden="true">USD</span>
                   <input
                     className="min-w-0 flex-1 border-0 bg-transparent px-3 py-2.5 text-sm text-neutral-900 outline-none"

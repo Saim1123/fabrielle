@@ -389,10 +389,6 @@ export default function ProductVariantManager({ productId }: { productId: string
               <span>{product.variants.length} {product.variants.length === 1 ? "variant" : "variants"}</span>
             </div>
 
-          <p className="admin-products__notice" role="note">
-            Existing base and variant price amounts may have been entered in PKR. Verify their original currency before treating or replacing them as USD; unchanged values are preserved.
-          </p>
-
             {product.variants.length === 0 ? (
               <div className="admin-variant-manager__empty">
                 <h3>No variants have been added.</h3>
@@ -499,7 +495,7 @@ export default function ProductVariantManager({ productId }: { productId: string
 
           <div className="admin-variant-manager__footer">
             <Link href="/admin/products" className="admin-variant-manager__back">Return to products</Link>
-            <span>General product details are not editable on this page.</span>
+            <span>Product details are saved from the editor above.</span>
           </div>
         </>
       ) : null}

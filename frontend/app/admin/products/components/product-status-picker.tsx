@@ -74,7 +74,7 @@ export default function ProductStatusPicker<Value extends string>({
       <button
         ref={triggerRef}
         type="button"
-        className="inline-flex min-h-9 items-center gap-2 rounded-full bg-neutral-100 px-3 text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex min-h-9 items-center gap-2 rounded-full border border-border bg-muted px-3 text-sm font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60"
         aria-label={`Product status: ${selectedOption.label}`}
         aria-haspopup="listbox"
         aria-expanded={open}
@@ -105,7 +105,7 @@ export default function ProductStatusPicker<Value extends string>({
           id={pickerId}
           role="listbox"
           aria-label="Product status"
-          className="absolute left-0 top-full z-30 mt-2 w-full overflow-hidden rounded-2xl border border-neutral-200 bg-white p-1.5 shadow-xl"
+          className="absolute left-0 top-full z-30 mt-2 w-full overflow-hidden rounded-2xl border border-border bg-popover p-1.5 text-popover-foreground shadow-xl"
         >
           {options.map((option, index) => {
             const selected = option.value === value;
@@ -120,7 +120,7 @@ export default function ProductStatusPicker<Value extends string>({
                 role="option"
                 aria-selected={selected}
                 tabIndex={selected ? 0 : -1}
-                className={`flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-neutral-900 ${selected ? "bg-neutral-100 text-neutral-900" : "text-neutral-800 hover:bg-neutral-50"}`}
+                className={`flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring ${selected ? "bg-accent text-accent-foreground" : "text-popover-foreground hover:bg-muted"}`}
                 onClick={() => chooseStatus(option.value)}
                 onKeyDown={(event) => handleOptionKeyDown(event, index)}
               >
@@ -129,7 +129,7 @@ export default function ProductStatusPicker<Value extends string>({
                 </span>
                 <span className="grid min-w-0 gap-1">
                   <span className="text-sm font-medium leading-5">{option.label}</span>
-                  <span className="text-sm leading-5 text-neutral-600">{option.description}</span>
+                  <span className="text-sm leading-5 text-muted-foreground">{option.description}</span>
                 </span>
               </button>
             );

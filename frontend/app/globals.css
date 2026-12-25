@@ -710,3 +710,51 @@
     @apply font-sans;
   }
 }
+
+/* Product editor surfaces follow the active shadcn theme in both modes. */
+.admin-root .product-editor {
+  width: min(100%, 1200px);
+  margin-inline: auto;
+  padding-bottom: 104px;
+  color: var(--foreground);
+}
+.admin-root .product-editor :is(h2, label, p) { color: inherit; }
+.admin-root .product-editor :is(.product-pricing-panel input, .product-editor input) { color: var(--foreground); }
+.admin-root .product-editor :is(.product-pricing-panel input, .product-editor input)::placeholder { color: var(--muted-foreground); }
+.admin-root .product-save-bar {
+  position: fixed;
+  z-index: 40;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  border-top: 1px solid var(--border);
+  background: color-mix(in oklab, var(--background) 94%, transparent);
+  padding: 12px max(20px, calc((100vw - 1200px) / 2));
+  backdrop-filter: blur(12px);
+}
+.admin-root .product-save-bar > p { margin: 0 auto 0 0; color: var(--muted-foreground); font-size: 13px; }
+.admin-root .product-save-bar > p:empty { display: none; }
+.admin-root .product-editor :is(.admin-variant-section, .admin-product-image-section, .admin-variant-manager__empty, .admin-variant-manager__state, .admin-product-image-gallery__state) {
+  border-color: var(--border);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.admin-root .product-editor :is(.admin-variant-section__heading h2, .admin-variant-manager__empty h3, .admin-variant-manager__state h2, .admin-product-image-section__heading h2) { color: var(--foreground); }
+.admin-root .product-editor :is(.admin-variant-manager__empty p, .admin-variant-manager__state p, .admin-page-kicker) { color: var(--muted-foreground); }
+.admin-root .product-editor .admin-products__notice { border-color: var(--border); background: var(--muted); color: var(--foreground); }
+.admin-root .product-editor .admin-variant-table th { color: var(--muted-foreground); }
+.admin-root .product-editor .admin-variant-table td { color: var(--foreground); }
+.admin-root .product-editor .admin-variant-form__price-input { background: var(--background); border-color: var(--input); }
+.admin-root .product-editor .admin-variant-form__price-input > span { background: transparent; color: var(--muted-foreground); }
+.admin-root .product-editor .admin-variant-manager__footer { color: var(--muted-foreground); }
+.admin-root .product-editor .admin-product-image-card { border-color: var(--border); background: var(--card); color: var(--foreground); }
+.admin-root .product-editor :is(.admin-product-image-card__alt, .admin-product-image-card__order) { color: var(--muted-foreground); }
+@media (max-width: 640px) {
+  .admin-root .product-save-bar { flex-wrap: wrap; gap: 8px; padding: 10px 14px; }
+  .admin-root .product-save-bar > p { flex-basis: 100%; }
+  .admin-root .product-save-bar > :is(a, button) { flex: 1; justify-content: center; }
+  .admin-root .product-editor { padding-bottom: 132px; }
+}

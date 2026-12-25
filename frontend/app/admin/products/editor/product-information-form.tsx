@@ -33,10 +33,10 @@ function fieldError(errors: ProductEditFormErrors, name: string) {
   return message ? <span className="text-sm leading-5 text-red-800" id={name + "-error"}>{message}</span> : null;
 }
 
-const cardClass = "grid min-w-0 content-start gap-4 rounded-xl bg-white p-4 sm:p-5";
-const fieldClass = "grid min-w-0 content-start gap-1.5 text-sm text-neutral-900";
-const fieldLabelClass = "text-[13px] font-medium text-neutral-800";
-const inputClass = "w-full min-w-0 rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm leading-5 text-neutral-900 outline-none transition focus:border-neutral-500 focus:ring-2 focus:ring-neutral-200 disabled:cursor-not-allowed disabled:bg-neutral-50 disabled:text-neutral-500";
+const cardClass = "grid min-w-0 content-start gap-4 rounded-xl border border-border bg-card p-4 text-card-foreground shadow-sm sm:p-5";
+const fieldClass = "grid min-w-0 content-start gap-1.5 text-sm text-foreground";
+const fieldLabelClass = "text-[13px] font-medium text-foreground";
+const inputClass = "h-9 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-sm leading-5 text-foreground outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/30 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground";
 
 const editStatusOptions = [
   { value: "ACTIVE", label: "Active", description: "Available to customers in your store." },
@@ -196,6 +196,7 @@ export default function ProductInformationForm({
   const currentCategoryFallback = currentCategoryMissing
     ? { id: values.categoryId, name: "Current category", slug: "" }
     : null;
+  const hasUnsavedChanges = JSON.stringify(values) !== JSON.stringify(toProductEditFormValues(original));
 
   return (
     <div className="product-editor product-edit-layout grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
@@ -230,14 +231,14 @@ export default function ProductInformationForm({
 
             <label className={fieldClass}>
               <span className={fieldLabelClass}>Short description</span>
-              <textarea className={`${inputClass} min-h-24 resize-y`} maxLength={500} rows={3} {...fieldProps("shortDescription")} />
-              <span className="text-xs leading-5 text-neutral-500">Up to 500 characters.</span>
+              <textarea className={`${inputClass} h-auto min-h-24 resize-y`} maxLength={500} rows={3} {...fieldProps("shortDescription")} />
+              <span className="text-xs leading-5 text-muted-foreground">{values.shortDescription.length}/500</span>
               {fieldError(errors, "shortDescription")}
             </label>
 
             <label className={fieldClass}>
               <span className={fieldLabelClass}>Description</span>
-              <textarea className={`${inputClass} min-h-48 resize-y`} maxLength={10_000} rows={7} {...fieldProps("description")} />
+              <textarea className={`${inputClass} h-auto min-h-48 max-h-96 resize-y`} maxLength={10_000} rows={7} {...fieldProps("description")} />
               {fieldError(errors, "description")}
             </label>
           </section>
@@ -250,13 +251,13 @@ export default function ProductInformationForm({
             <label className={fieldClass}>
               <span className={fieldLabelClass}>SEO title</span>
               <input className={inputClass} maxLength={70} {...fieldProps("seoTitle")} />
-              <span className="text-xs leading-5 text-neutral-500">Up to 70 characters.</span>
+              <span className="text-xs leading-5 text-muted-foreground">{values.seoTitle.length}/70</span>
               {fieldError(errors, "seoTitle")}
             </label>
             <label className={fieldClass}>
               <span className={fieldLabelClass}>SEO description</span>
-              <textarea className={`${inputClass} min-h-20 resize-y`} maxLength={160} rows={3} {...fieldProps("seoDescription")} />
-              <span className="text-xs leading-5 text-neutral-500">Up to 160 characters.</span>
+              <textarea className={`${inputClass} h-auto min-h-20 resize-y`} maxLength={160} rows={3} {...fieldProps("seoDescription")} />
+              <span className="text-xs leading-5 text-muted-foreground">{values.seoDescription.length}/160</span>
               {fieldError(errors, "seoDescription")}
             </label>
           </section>
@@ -274,7 +275,7 @@ export default function ProductInformationForm({
             <div className="product-pricing-fields">
               <label className={fieldClass}>
                 <span className={fieldLabelClass}>Base price (USD) <b className="text-red-700">*</b></span>
-                <div className="flex min-h-11 items-center rounded-lg border border-neutral-300 bg-white focus-within:border-neutral-500 focus-within:ring-2 focus-within:ring-neutral-200">
+                <div className="flex min-h-9 items-center rounded-lg border border-input bg-background focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30">
                   <span className="shrink-0 pl-3 text-xs font-medium tracking-wide text-neutral-500" aria-hidden="true">USD</span>
                   <input className="min-w-0 flex-1 border-0 bg-transparent px-3 py-2.5 text-sm text-neutral-900 outline-none disabled:text-neutral-500" type="number" inputMode="decimal" min="0" step="0.01" {...fieldProps("price")} />
                 </div>
@@ -282,7 +283,7 @@ export default function ProductInformationForm({
               </label>
               <label className={fieldClass}>
                 <span className={fieldLabelClass}>Compare-at price (USD)</span>
-                <div className="flex min-h-11 items-center rounded-lg border border-neutral-300 bg-white focus-within:border-neutral-500 focus-within:ring-2 focus-within:ring-neutral-200">
+                <div className="flex min-h-9 items-center rounded-lg border border-input bg-background focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30">
                   <span className="shrink-0 pl-3 text-xs font-medium tracking-wide text-neutral-500" aria-hidden="true">USD</span>
                   <input className="min-w-0 flex-1 border-0 bg-transparent px-3 py-2.5 text-sm text-neutral-900 outline-none disabled:text-neutral-500" type="number" inputMode="decimal" min="0" step="0.01" {...fieldProps("compareAtPrice")} />
                 </div>
@@ -347,11 +348,16 @@ export default function ProductInformationForm({
           </section>
         </aside>
 
-        <footer className="product-save-bar">
-          <p>{JSON.stringify(values) !== JSON.stringify(toProductEditFormValues(original)) ? "You have unsaved changes." : "Product information is up to date."}</p>
-          <Button type="link" href="/admin/products" text="Return to products" icon={ArrowLeftIcon} variant="secondary" />
-          <StatefulButton type="submit" state={saving ? "loading" : saved ? "success" : "idle"}>Save changes</StatefulButton>
-        </footer>
+        {hasUnsavedChanges ? (
+          <footer className="product-save-bar">
+            <p>Unsaved changes</p>
+            <Button type="button" text="Discard" icon={ArrowLeftIcon} variant="secondary" disabled={saving} onClick={() => {
+              setValues(toProductEditFormValues(original));
+              setErrors({});
+            }} />
+            <StatefulButton type="submit" state={saving ? "loading" : saved ? "success" : "idle"}>Save changes</StatefulButton>
+          </footer>
+        ) : null}
       </form>
     </div>
   );
