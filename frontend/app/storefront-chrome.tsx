@@ -1,9 +1,14 @@
-import Link from "next/link";
-import { io } from "next/cache";
-import { Suspense } from "react";
+"use client";
 
-import { AccountIcon, SearchIcon } from "./storefront-icons";
-import ShoppingBagLink from "./shopping-bag-link";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import { MenuIcon, XIcon } from "lucide-react";
+
+import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { formatUsd } from "@/lib/currency.mts";
+import { useShoppingBag } from "./shopping-bag-provider";
+import { AccountIcon, BagIcon } from "./storefront-icons";
 
 export function StorefrontAnnouncement() {
   return (
@@ -13,68 +18,98 @@ export function StorefrontAnnouncement() {
   );
 }
 
-export function StorefrontHeader() {
+export function StorefrontHeader({ showOccasions = true }: { showOccasions?: boolean }) {
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [bagOpen, setBagOpen] = useState(false);
+  const { items, count, subtotalCents, ready } = useShoppingBag();
+
+  useEffect(() => {
+    const updateHeader = () => setScrolled(window.scrollY > 24);
+    updateHeader();
+    window.addEventListener("scroll", updateHeader, { passive: true });
+    return () => window.removeEventListener("scroll", updateHeader);
+  }, []);
+
   return (
-    <header className="storefront-header">
+    <header className={`storefront-header${scrolled ? " is-scrolled" : ""}`}>
       <div className="storefront-header__inner">
-        <details className="storefront-mobile-menu">
-          <summary aria-label="Open navigation menu">
-            <span className="storefront-menu-mark" aria-hidden="true"><i /><i /></span>
-            <span>Menu</span>
-          </summary>
-          <nav className="storefront-mobile-menu__panel" aria-label="Mobile navigation">
-            <Link href="/collections">Shop</Link>
-            <Link href="/categories">By Occasion</Link>
-            <Link href="/#about">About</Link>
-            <Link href="/search">Search</Link>
-            <Link href="/account">Account</Link>
-            <ShoppingBagLink mobile />
-          </nav>
-        </details>
-
-        <Link className="storefront-wordmark" href="/" aria-label="Fabrielle home">Fabrielle</Link>
-
         <nav className="storefront-main-nav" aria-label="Main navigation">
           <Link href="/collections">Shop</Link>
-          <Link href="/categories">By Occasion</Link>
+          {showOccasions ? <Link href="/#occasions">By occasion</Link> : null}
           <Link href="/#about">About</Link>
         </nav>
 
-        <nav className="storefront-utilities" aria-label="Your account and bag">
-          <Link aria-label="Search" className="storefront-utility-icon" href="/search" title="Search">
-            <SearchIcon />
-          </Link>
-          <Link aria-label="Account" className="storefront-utility-icon" href="/account" title="Account">
-            <AccountIcon />
-          </Link>
-          <ShoppingBagLink />
+        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+          <SheetTrigger className="storefront-mobile-menu" aria-label="Open navigation menu">
+            <MenuIcon aria-hidden="true" />
+          </SheetTrigger>
+          <SheetContent side="left" showCloseButton={false} className="storefront-mobile-drawer">
+            <div className="storefront-mobile-drawer__head">
+              <SheetTitle className="storefront-wordmark">Fabrielle</SheetTitle>
+              <button className="storefront-mobile-drawer__close" type="button" aria-label="Close navigation menu" onClick={() => setMenuOpen(false)}><XIcon /></button>
+            </div>
+            <nav aria-label="Mobile navigation">
+              <Link href="/collections" onClick={() => setMenuOpen(false)}>Shop</Link>
+              {showOccasions ? <Link href="/#occasions" onClick={() => setMenuOpen(false)}>By occasion</Link> : null}
+              <Link href="/#about" onClick={() => setMenuOpen(false)}>About</Link>
+              <Link href="/account" onClick={() => setMenuOpen(false)}>Account</Link>
+              <Link href="/bag" onClick={() => setMenuOpen(false)}>Shopping bag</Link>
+            </nav>
+          </SheetContent>
+        </Sheet>
+
+        <Link className="storefront-wordmark" href="/" aria-label="Fabrielle home">Fabrielle</Link>
+
+        <nav className="storefront-utilities" aria-label="Account and shopping bag">
+          <Link aria-label="Account" className="storefront-utility-icon" href="/account" title="Account"><AccountIcon /></Link>
+          <Sheet open={bagOpen} onOpenChange={setBagOpen}>
+            <SheetTrigger className="storefront-utility-icon storefront-bag-trigger" aria-label={`Shopping bag${count ? `, ${count} items` : ""}`} title="Shopping bag">
+              <BagIcon />{count ? <span className="storefront-bag-link__count">{count}</span> : null}
+            </SheetTrigger>
+            <SheetContent side="right" className="storefront-bag-drawer">
+              <div className="storefront-bag-drawer__heading">
+                <SheetTitle>Shopping bag <span>({count})</span></SheetTitle>
+                <SheetDescription>Your selected pieces.</SheetDescription>
+              </div>
+              {!ready ? <p className="storefront-bag-drawer__empty">Loading your bag…</p> : items.length ? (
+                <div className="storefront-bag-drawer__items">
+                  {items.map((item) => (
+                    <div className="storefront-bag-drawer__item" key={item.variantId}>
+                      <div className="storefront-bag-drawer__image">
+                        {item.productImage ? <Image src={item.productImage} alt="" fill sizes="72px" unoptimized /> : null}
+                      </div>
+                      <div><p>{item.productName}</p><span>{item.sizeLabel} · Qty {item.quantity}</span></div>
+                      <strong>{formatUsd(Number(item.unitPrice) * item.quantity)}</strong>
+                    </div>
+                  ))}
+                  <div className="storefront-bag-drawer__subtotal"><span>Subtotal</span><strong>{formatUsd(subtotalCents / 100)}</strong></div>
+                </div>
+              ) : <p className="storefront-bag-drawer__empty">Your bag is empty.</p>}
+              <Link className="storefront-bag-drawer__link" href="/bag" onClick={() => setBagOpen(false)}>View shopping bag</Link>
+            </SheetContent>
+          </Sheet>
         </nav>
       </div>
     </header>
   );
 }
 
-export function StorefrontFooter() {
+export function StorefrontFooter({ showOccasions = true }: { showOccasions?: boolean }) {
   return (
     <footer className="storefront-footer">
       <div className="storefront-footer__brand">
         <Link className="storefront-wordmark" href="/">Fabrielle</Link>
-        <p>Pakistani ready-to-wear, for the moments that matter.</p>
+        <p>Pakistani womenswear ready-to-wear.</p>
       </div>
       <nav className="storefront-footer__nav" aria-label="Footer navigation">
         <Link href="/collections">Shop</Link>
-        <Link href="/categories">By Occasion</Link>
+        {showOccasions ? <Link href="/#occasions">By occasion</Link> : null}
         <Link href="/#about">About</Link>
-        <Link href="/search">Search</Link>
+        <Link href="/account">Account</Link>
+        <Link href="/bag">Shopping bag</Link>
       </nav>
-      <Suspense fallback={<p className="storefront-footer__copyright">© Fabrielle</p>}>
-        <CopyrightNotice />
-      </Suspense>
+      <p className="storefront-footer__copyright">© Fabrielle</p>
     </footer>
   );
-}
-
-async function CopyrightNotice() {
-  await io();
-  return <p className="storefront-footer__copyright">© {new Date().getFullYear()} Fabrielle</p>;
 }

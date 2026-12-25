@@ -5,7 +5,9 @@ import { useState } from "react";
 
 type StorefrontImageProps = {
   src: string | null;
+  secondarySrc?: string | null;
   alt: string;
+  secondaryAlt?: string;
   fallbackLabel: string;
   className: string;
   sizes: string;
@@ -24,7 +26,9 @@ function isWebImageUrl(value: string | null): value is string {
 
 export default function StorefrontImage({
   src,
+  secondarySrc = null,
   alt,
+  secondaryAlt = alt,
   fallbackLabel,
   className,
   sizes,
@@ -34,7 +38,7 @@ export default function StorefrontImage({
   const isAvailable = isWebImageUrl(src) && failedSource !== src;
 
   return (
-    <div className={className}>
+    <div className={`${className}${isWebImageUrl(secondarySrc) ? " has-secondary-image" : ""}`}>
       {isAvailable ? (
         <Image
           src={src}
@@ -48,6 +52,18 @@ export default function StorefrontImage({
       ) : (
         <span aria-hidden="true">{fallbackLabel.trim().charAt(0).toUpperCase() || "F"}</span>
       )}
+      {isWebImageUrl(secondarySrc) && failedSource !== secondarySrc ? (
+        <Image
+          src={secondarySrc}
+          alt={secondaryAlt}
+          fill
+          sizes={sizes}
+          unoptimized
+          aria-hidden="true"
+          className="storefront-image-secondary"
+          onError={() => setFailedSource(secondarySrc)}
+        />
+      ) : null}
     </div>
   );
 }

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
+import { GeistSerif } from "geist/font/serif";
 import "./globals.css";
 import { ShoppingBagProvider } from "./shopping-bag-provider";
+
 
 export const metadata: Metadata = {
   title: {
@@ -17,7 +19,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}
+      className={`${GeistSans.variable} ${GeistMono.variable} ${GeistSerif.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <ShoppingBagProvider>{children}</ShoppingBagProvider>

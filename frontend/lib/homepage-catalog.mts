@@ -10,7 +10,7 @@ const homepageProductSelect = {
   price: true,
   images: {
     orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }, { createdAt: "asc" }],
-    take: 1,
+    take: 2,
     select: { url: true, altText: true },
   },
 } satisfies Prisma.ProductSelect;
@@ -62,7 +62,7 @@ export type HomepageProduct = {
   slug: string;
   shortDescription: string | null;
   price: string;
-  image: { url: string; altText: string | null } | null;
+  images: { url: string; altText: string | null }[];
 };
 
 export type HomepageOccasion = {
@@ -129,7 +129,7 @@ function mapProduct(product: SelectedProduct): HomepageProduct {
     slug: product.slug,
     shortDescription: product.shortDescription,
     price: product.price.toString(),
-    image: product.images[0] ?? null,
+    images: product.images,
   };
 }
 
