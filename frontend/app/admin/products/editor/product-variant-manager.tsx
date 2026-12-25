@@ -19,9 +19,9 @@ import {
 import type { ProductEditRecord } from "@/lib/admin-product-edit-form.mts";
 import ProductImageManager from "./product-image-manager";
 import ProductInformationForm from "./product-information-form";
-import { LoaderIcon } from "lucide-react";
 import { toast } from "sonner";
 import { useConfirmAction } from "@/components/ui/confirm-action";
+import { Skeleton } from "@/components/ui/skeleton";
 
 type VariantFieldName = keyof ProductVariantFormValues;
 type PendingOperation = { kind: "create" } | { kind: "update" | "delete"; variantId: string } | null;
@@ -355,8 +355,39 @@ export default function ProductVariantManager({ productId }: { productId: string
     <section className="admin-variant-manager" aria-labelledby="admin-variant-title">
       {dialog}
       {pageState === "loading" ? (
-        <div className="admin-variant-manager__state" role="status">
-          <LoaderIcon />
+        <div className="product-editor-loading" role="status" aria-label="Loading product editor">
+          <span className="sr-only">Loading product editor…</span>
+          <div className="product-editor-loading__header" aria-hidden="true">
+            <Skeleton className="h-9 w-9 rounded-lg" />
+            <Skeleton className="h-6 w-48" />
+          </div>
+          <div className="product-editor-loading__grid" aria-hidden="true">
+            <div className="product-editor-loading__main">
+              <section className="product-editor-loading__card">
+                <Skeleton className="h-6 w-36" />
+                <Skeleton className="h-9 w-full" />
+                <Skeleton className="h-9 w-3/4" />
+                <Skeleton className="h-24 w-full" />
+                <Skeleton className="h-40 w-full" />
+              </section>
+              <section className="product-editor-loading__card">
+                <Skeleton className="h-6 w-32" />
+                <Skeleton className="h-32 w-full" />
+              </section>
+            </div>
+            <aside className="product-editor-loading__side">
+              <section className="product-editor-loading__card">
+                <Skeleton className="h-6 w-24" />
+                <Skeleton className="h-9 w-full" />
+                <Skeleton className="h-9 w-full" />
+              </section>
+              <section className="product-editor-loading__card">
+                <Skeleton className="h-6 w-32" />
+                <Skeleton className="h-9 w-full" />
+                <Skeleton className="h-9 w-4/5" />
+              </section>
+            </aside>
+          </div>
         </div>
       ) : pageState === "error" ? (
         <div className="admin-variant-manager__state" role="alert">

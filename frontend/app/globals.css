@@ -712,6 +712,35 @@
 }
 
 /* Product editor surfaces follow the active shadcn theme in both modes. */
+.admin-root .product-editor-loading {
+  width: min(100%, 1200px);
+  margin-inline: auto;
+  padding: 8px 0 32px;
+  color: var(--foreground);
+}
+.product-editor-loading__header { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+.product-editor-loading__grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; gap: 22px; }
+.product-editor-loading__main, .product-editor-loading__side { display: grid; min-width: 0; gap: 16px; }
+.product-editor-loading__card {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  padding: 20px;
+}
+@media (max-width: 900px) {
+  .product-editor-loading__grid { grid-template-columns: minmax(0, 1fr) 290px; gap: 16px; }
+}
+@media (max-width: 680px) {
+  .product-editor-loading__grid { grid-template-columns: minmax(0, 1fr); }
+  .product-editor-loading__side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 440px) {
+  .product-editor-loading__side { grid-template-columns: minmax(0, 1fr); }
+  .product-editor-loading__card { padding: 15px; }
+}
 .admin-root .product-editor {
   width: min(100%, 1200px);
   margin-inline: auto;
