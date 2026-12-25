@@ -50,7 +50,7 @@ export function StorefrontHeader() {
           <SheetTrigger className="storefront-mobile-menu" aria-label="Open navigation menu">
             <MenuIcon aria-hidden="true" />
           </SheetTrigger>
-          <SheetContent side="left" showCloseButton={false} className="storefront-mobile-drawer">
+          <SheetContent side="left" showCloseButton={false} overlayClassName="storefront-sheet-overlay" className="storefront-mobile-drawer">
             <div className="storefront-mobile-drawer__head">
               <SheetTitle className="storefront-wordmark">Fabrielle</SheetTitle>
               <button className="storefront-mobile-drawer__close" type="button" aria-label="Close navigation menu" onClick={() => setMenuOpen(false)}><XIcon /></button>
@@ -76,7 +76,7 @@ export function StorefrontHeader() {
             <SheetTrigger className="storefront-utility-icon storefront-bag-trigger" aria-label={`Shopping bag${count ? `, ${count} items` : ""}`} title="Shopping bag">
               <BagIcon />{count ? <span className="storefront-bag-link__count">{count}</span> : null}
             </SheetTrigger>
-            <SheetContent side="right" className="storefront-bag-drawer">
+            <SheetContent side="right" overlayClassName="storefront-sheet-overlay" className="storefront-bag-drawer">
               <div className="storefront-bag-drawer__heading">
                 <SheetTitle>Shopping bag <span>({count})</span></SheetTitle>
                 <SheetDescription>Your selected pieces.</SheetDescription>
